@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poupa Fralda – preços de fraldas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafaf7;--card:#fff;--tx:#1f2a24;--mut:#69746d;--ac:#2f7d5b;--acx:#fff;--bd:#e3e6e0;--warn:#fff4d6;--warnx:#6b4e00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2420;--tx:#e8ede9;--mut:#9aa69f;--ac:#5fc08f;--acx:#0d1a13;--bd:#2c3631;--warn:#3a3112;--warnx:#f0d98a}}
+:root[data-theme="dark"]{--bg:#141816;--card:#1d2420;--tx:#e8ede9;--mut:#9aa69f;--ac:#5fc08f;--acx:#0d1a13;--bd:#2c3631;--warn:#3a3112;--warnx:#f0d98a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+select,input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:16px;font-weight:600}
+button:disabled{opacity:.6}
+.warn{background:var(--warn);color:var(--warnx);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rank{font-weight:700;color:var(--ac);margin-right:6px}
+.name{font-weight:600}
+.meta{color:var(--mut);font-size:13px}
+.price{text-align:right;white-space:nowrap}
+.price b{font-size:18px}
+.best{border-color:var(--ac)}
+input[type=checkbox]{width:auto;margin-right:8px;vertical-align:middle}
+.chk{display:flex;align-items:center;font-size:15px;color:var(--tx);margin:0}
+.tag{display:inline-block;font-size:12px;background:var(--ac);color:var(--acx);border-radius:6px;padding:1px 6px;margin-left:6px}
+.msg{color:var(--mut);text-align:center;padding:16px 0;font-size:14px}
+a.card{display:block;color:inherit;text-decoration:none}
+.f{margin-bottom:10px}
+button.lnk{width:auto;background:none;color:var(--ac);padding:4px 0;font-size:14px;font-weight:600}
+.go{color:var(--ac);font-size:13px;font-weight:600;margin-top:6px}
+</style>
+<style>
+:root{--bg:#EEF4FF;--card:#fff;--tx:#14213D;--mut:#5B6785;--ac:#2F6FED;--acx:#fff;--bd:#D3E0FA;--coin:#FFC53D;--coinx:#4A3300;--navy:#14213D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1730;--card:#17224A;--tx:#EAF0FF;--mut:#9DAAD0;--ac:#6B9BFF;--acx:#0E1730;--bd:#2A3A6E;--navy:#0A1226}}
+:root[data-theme="dark"]{--bg:#0E1730;--card:#17224A;--tx:#EAF0FF;--mut:#9DAAD0;--ac:#6B9BFF;--acx:#0E1730;--bd:#2A3A6E;--navy:#0A1226}
+body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-family:Fredoka,"DM Sans",system-ui,sans-serif;font-weight:600;font-size:26px;letter-spacing:-.2px}
+.hd{background:var(--navy);color:#fff;position:relative}
+.hd .in{max-width:640px;margin:0 auto;padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
+.hd svg{width:52px;height:52px;flex:none}
+.hd .bn{font-family:Fredoka,"DM Sans",sans-serif;font-weight:600;font-size:26px;line-height:1}
+.hd .tg{font-size:13px;color:#BFD0F5;margin-top:4px}
+.hd::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:radial-gradient(circle at 10px 0,var(--navy) 9px,transparent 10px) 0 0/20px 12px repeat-x}
+main{padding-top:28px}
+.card{border:2px solid var(--bd);border-radius:18px;box-shadow:0 3px 0 var(--bd)}
+select,input{border:2px solid var(--bd);border-radius:12px}
+select:focus-visible,input:focus-visible,button:focus-visible,a.card:focus-visible{outline:3px solid var(--coin);outline-offset:1px}
+button{border-radius:14px;font-family:Fredoka,"DM Sans",sans-serif;font-size:17px;box-shadow:0 4px 0 rgba(20,33,61,.35)}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(20,33,61,.35)}
+button.lnk{box-shadow:none;font-family:inherit;font-size:14px}
+button.lnk:active{transform:none}
+a.card.best{border-color:var(--coin);box-shadow:0 4px 0 var(--coin)}
+.badge{display:inline-block;background:var(--coin);color:var(--coinx);font-weight:700;font-size:12px;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.price{border-left:2px dashed var(--bd);padding-left:12px}
+.price b{font-family:Fredoka,"DM Sans",sans-serif;font-size:20px}
+.best .price b{display:inline-block;background:var(--coin);color:var(--coinx);border-radius:999px;padding:2px 10px}
+.ind{height:8px;border-radius:99px;background:#FFE08A;overflow:hidden;margin-top:10px}
+.ind i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.ind+.meta{margin-top:4px}
+.eco{display:flex;gap:10px;align-items:center;background:var(--navy);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.coinb{flex:none;width:34px;height:34px;border-radius:50%;background:var(--coin);color:var(--coinx);display:grid;place-items:center;font:600 13px Fredoka,sans-serif;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45)}
+@media (prefers-reduced-motion:no-preference){.best .price b{animation:pop .5s ease-out}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+button.tab{background:var(--card);color:var(--tx);border:2px solid var(--bd);box-shadow:0 3px 0 var(--bd);font-size:15px;padding:11px}
+button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-shadow:0 3px 0 rgba(20,33,61,.35)}
+.h2{font-family:Fredoka,"DM Sans",sans-serif;font-size:18px;font-weight:600;margin:18px 0 8px}
+</style>
+</head>
+<body>
+<header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="#fff"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#2F6FED"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
+
+<main id="gate">
+<h1>Bem-vindo</h1>
+<p class="sub">Entre com seu e-mail e senha ou crie seu cadastro para comparar preços de fraldas.</p>
+<div id="g-tabs" class="tabs"><button id="t-in" class="tab on">Entrar</button><button id="t-cad" class="tab">Criar cadastro</button></div>
+<div id="gmsg" class="msg" style="text-align:left"></div>
+
+<div id="g-login">
+<div class="card">
+<div class="f"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" autocapitalize="none"></div>
+<div class="f"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password"></div>
+<button id="l-entrar">Entrar</button>
+</div>
+<button id="l-forgot" class="lnk">Esqueci minha senha</button>
+</div>
+
+<div id="g-cad" style="display:none">
+<div class="card">
+<div class="f"><label for="c-nome">Nome completo</label><input id="c-nome" autocomplete="name"></div>
+<div class="f"><label for="c-cpf">CPF</label><input id="c-cpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+<div class="f"><label for="c-cel">Celular</label><input id="c-cel" inputmode="tel" autocomplete="tel" placeholder="(00) 90000-0000"></div>
+<div class="f"><label for="c-email">E-mail (será o seu login)</label><input id="c-email" type="email" autocomplete="email"></div>
+</div>
+<div class="card">
+<div class="f"><label for="c-rua">Nome da rua</label><input id="c-rua" autocomplete="address-line1"></div>
+<div class="row"><div><label for="c-num">Número</label><input id="c-num"></div><div><label for="c-comp">Complemento (se houver)</label><input id="c-comp"></div></div>
+<div class="f"><label for="c-cep">CEP</label><input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></div>
+</div>
+<div class="card">
+<div class="row"><div><label for="c-senha">Senha</label><input id="c-senha" type="password" autocomplete="new-password"></div><div><label for="c-senha2">Repetir senha</label><input id="c-senha2" type="password" autocomplete="new-password"></div></div>
+<div class="meta">Mínimo de 8 caracteres, com letras e números.</div>
+</div>
+<label class="chk" style="margin-bottom:12px"><input id="c-ok" type="checkbox">Concordo em salvar estes dados neste app.</label>
+<button id="c-salvar">Criar cadastro</button>
+<p class="meta">Seus dados ficam em um banco protegido, visíveis só para você. A senha é guardada de forma criptografada. Só o CEP é usado nas pesquisas de frete.</p>
+</div>
+
+<div id="g-rec" style="display:none">
+<div class="card">
+<h2 class="h2" style="margin-top:0">Esqueci minha senha</h2>
+<div id="r1">
+<p class="meta">Informe o e-mail do cadastro e enviaremos um código para criar uma nova senha.</p>
+<div class="f"><label for="r-email">E-mail do cadastro</label><input id="r-email" type="email" autocomplete="email"></div>
+<button id="r-enviar">Enviar código</button>
+</div>
+<div id="r2" style="display:none">
+<div class="f"><label for="r-code">Código recebido por e-mail</label><input id="r-code" inputmode="numeric" autocomplete="one-time-code"></div>
+<div class="row"><div><label for="r-s1">Nova senha</label><input id="r-s1" type="password" autocomplete="new-password"></div><div><label for="r-s2">Repetir senha</label><input id="r-s2" type="password" autocomplete="new-password"></div></div>
+<button id="r-ok">Redefinir senha</button>
+</div>
+</div>
+<button id="r-voltar" class="lnk">Voltar para o login</button>
+</div>
+</main>
+
+<main id="app" style="display:none">
+<div style="text-align:right"><button id="sair" class="lnk">Sair</button></div>
+<p class="sub">Escolha o tamanho e veja onde cada fralda sai mais barata.</p>
+<div class="tabs"><button id="n-busca" class="tab on">Buscar preços</button><button id="n-hist" class="tab">Histórico</button></div>
+
+<section id="v-busca">
+<div class="card">
+<div class="row">
+<div><label for="tam">Tamanho</label>
+<select id="tam"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select></div>
+<div><label for="tipo">Tipo</label>
+<select id="tipo"><option>Descartável</option><option>Ecológica/premium</option><option>Calça (pants)</option></select></div>
+</div>
+<label for="marca">Marca</label>
+<select id="marca" style="margin-bottom:12px"><option value="">Todas as marcas</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Babysec</option><option>Personal</option><option>Cremer</option></select>
+<div id="cep-info" class="meta" style="margin-bottom:12px"></div>
+<button id="go">Buscar melhor preço</button>
+</div>
+
+<div id="filtros" class="card" style="display:none">
+<div class="row"><div><label for="fmarca">Marca</label><select id="fmarca"></select></div><div><label for="floja">Loja</label><select id="floja"></select></div></div>
+<div class="row"><div><label for="fmin">Mín. por fralda (R$)</label><input id="fmin" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="fmax">Máx. por fralda (R$)</label><input id="fmax" type="number" inputmode="decimal" step="0.01" min="0"></div></div>
+<label for="ford">Ordenar por</label><select id="ford" style="margin-bottom:12px"><option value="pu">Preço por fralda</option><option value="pt">Custo total com frete</option></select>
+<label class="chk"><input id="ffrete" type="checkbox">Só frete grátis</label>
+</div>
+<div id="aviso"></div>
+<div id="res"><div class="msg">Escolha o tamanho e toque em Buscar melhor preço.</div></div>
+</section>
+
+<section id="v-hist" style="display:none">
+<div class="card">
+<h2 class="h2" style="margin-top:0">Registrar compra</h2>
+<div class="row"><div><label for="h-data">Data</label><input id="h-data" type="date"></div><div><label for="h-loja">Loja</label><input id="h-loja"></div></div>
+<div class="f"><label for="h-prod">Marca e produto</label><input id="h-prod" placeholder="Ex.: Pampers Confort Sec"></div>
+<div class="row"><div><label for="h-tam">Tamanho</label><select id="h-tam"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select></div><div><label for="h-un">Fraldas no pacote</label><input id="h-un" type="number" inputmode="numeric" min="1"></div></div>
+<div class="f"><label for="h-preco">Preço pago (R$)</label><input id="h-preco" type="number" inputmode="decimal" step="0.01" min="0"></div>
+<button id="h-add">Salvar compra</button>
+<div id="h-msg" class="meta" style="margin-top:8px"></div>
+</div>
+<div id="h-resumo"></div>
+<h2 class="h2">Minhas compras</h2><div id="h-compras"></div>
+<h2 class="h2">Melhores preços das buscas</h2><div id="h-pesq"></div>
+<button id="h-del" class="lnk" style="margin-top:20px">Excluir minha conta e dados</button>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== CONFIGURAÇÃO (veja o README.md) ===== */
+var SUPABASE_URL = "COLE_AQUI_A_URL_DO_PROJETO";
+var SUPABASE_ANON_KEY = "COLE_AQUI_A_CHAVE_ANON_PUBLICA";
+</script>
+<script>
+(function () {
+"use strict";
+var $ = function (i) { return document.getElementById(i); };
+var d = function (s) { return String(s || "").replace(/\D/g, ""); };
+var key = function (s) { return String(s || "").trim().toLowerCase(); };
+var brl = function (n) { return Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
+function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+
+var cfgOk = SUPABASE_URL.indexOf("http") === 0 && SUPABASE_ANON_KEY.length > 20;
+var sb = cfgOk ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+var profile = null, recEmail = "", armed = false, all = [], last = {};
+
+/* ---------- telas ---------- */
+function msg(t, ok) { var m = $("gmsg"); m.textContent = t || ""; m.style.color = ok ? "var(--ac)" : "#c0392b"; }
+function show(w) {
+  ["login", "cad", "rec"].forEach(function (v) { $("g-" + v).style.display = w === v ? "block" : "none"; });
+  $("g-tabs").style.display = (w === "cad" || w === "login") ? "grid" : "none";
+  $("t-in").className = "tab" + (w === "login" ? " on" : "");
+  $("t-cad").className = "tab" + (w === "cad" ? " on" : "");
+  $("gate").style.display = w === "app" ? "none" : "block";
+  $("app").style.display = w === "app" ? "block" : "none";
+  msg("");
+}
+async function run(btn, fn) {
+  if (!sb) { msg("Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo (veja o README)."); return; }
+  btn.disabled = true;
+  try { await fn(); } catch (e) { msg("Algo deu errado. Tente novamente."); } finally { btn.disabled = false; }
+}
+
+/* ---------- máscaras e validações ---------- */
+function mask(id, fn) { $(id).addEventListener("input", function () { this.value = fn(d(this.value)); }); }
+mask("c-cpf", function (v) { v = v.slice(0, 11); return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); });
+mask("c-cel", function (v) { v = v.slice(0, 11); if (v.length > 7) return "(" + v.slice(0, 2) + ") " + v.slice(2, 7) + "-" + v.slice(7); if (v.length > 2) return "(" + v.slice(0, 2) + ") " + v.slice(2); return v; });
+mask("c-cep", function (v) { v = v.slice(0, 8); return v.length > 5 ? v.slice(0, 5) + "-" + v.slice(5) : v; });
+function cpfOk(c) {
+  c = d(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+  for (var t = 9; t < 11; t++) { var s = 0; for (var i = 0; i < t; i++) s += Number(c[i]) * (t + 1 - i); if ((s * 10) % 11 % 10 !== Number(c[t])) return false; }
+  return true;
+}
+function senhaErr(a, b) {
+  if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) return "A senha deve ter 8 ou mais caracteres, com letras e números.";
+  return a !== b ? "As senhas não conferem." : "";
+}
+
+/* ---------- autenticação ---------- */
+async function enter(u) {
+  var p = await sb.from("profiles").select("*").eq("id", u.id).maybeSingle();
+  profile = p.data || null;
+  var ci = profile ? d(profile.cep) : "";
+  $("cep-info").textContent = ci.length === 8 ? "Frete e prazo calculados para o CEP do seu cadastro: " + ci.slice(0, 5) + "-" + ci.slice(5) : "";
+  ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
+  show("app"); showTab("busca");
+}
+$("t-in").onclick = function () { show("login"); };
+$("t-cad").onclick = function () { show("cad"); };
+$("l-forgot").onclick = function () { show("rec"); $("r1").style.display = "block"; $("r2").style.display = "none"; };
+$("r-voltar").onclick = function () { show("login"); };
+
+$("l-entrar").onclick = function () { run(this, async function () {
+  var em = $("l-email").value.trim().toLowerCase(), pw = $("l-senha").value;
+  if (!em || !pw) { msg("Informe e-mail e senha."); return; }
+  var r = await sb.auth.signInWithPassword({ email: em, password: pw });
+  if (r.error) { msg(r.error.message === "Email not confirmed" ? "Confirme seu e-mail antes de entrar." : "E-mail ou senha incorretos."); return; }
+  await enter(r.data.user);
+}); };
+
+$("c-salvar").onclick = function () { run(this, async function () {
+  var v = function (i) { return $(i).value.trim(); };
+  var nome = v("c-nome"), cpf = d(v("c-cpf")), cel = d(v("c-cel")), email = v("c-email").toLowerCase(), rua = v("c-rua"), num = v("c-num"), comp = v("c-comp"), cep = d(v("c-cep")), s1 = $("c-senha").value, s2 = $("c-senha2").value;
+  var err = nome.split(/\s+/).length < 2 ? "Informe o nome completo." :
+    !cpfOk(cpf) ? "CPF inválido." :
+    !/^\d{2}9\d{8}$/.test(cel) ? "Celular inválido. Use DDD + 9 dígitos." :
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "E-mail inválido." :
+    !rua ? "Informe o nome da rua." : !num ? "Informe o número." :
+    cep.length !== 8 ? "CEP inválido." :
+    senhaErr(s1, s2) || (!$("c-ok").checked ? "É necessário concordar em salvar os dados." : "");
+  if (err) { msg(err); return; }
+  msg("Criando cadastro…", true);
+  var r = await sb.auth.signUp({ email: email, password: s1, options: { data: { nome: nome, cpf: cpf, celular: cel, rua: rua, numero: num, complemento: comp, cep: cep } } });
+  if (r.error) { msg("Não foi possível criar o cadastro. " + r.error.message); return; }
+  if (r.data.session) { await enter(r.data.session.user); }
+  else { show("login"); msg("Cadastro criado. Confirme o e-mail que enviamos e depois entre com e-mail e senha.", true); }
+}); };
+
+$("r-enviar").onclick = function () { run(this, async function () {
+  var em = $("r-email").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg("Informe um e-mail válido."); return; }
+  var r = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false } });
+  if (r.error && r.error.status === 429) { msg("Aguarde um minuto para pedir outro código."); return; }
+  recEmail = em; $("r1").style.display = "none"; $("r2").style.display = "block";
+  msg("Se o e-mail estiver cadastrado, enviamos um código. Digite-o abaixo.", true);
+}); };
+
+$("r-ok").onclick = function () { run(this, async function () {
+  var code = d($("r-code").value), s1 = $("r-s1").value, s2 = $("r-s2").value;
+  if (code.length < 6) { msg("Digite o código recebido por e-mail."); return; }
+  var e = senhaErr(s1, s2); if (e) { msg(e); return; }
+  var v = await sb.auth.verifyOtp({ email: recEmail, token: code, type: "email" });
+  if (v.error) { msg("Código inválido ou expirado."); return; }
+  var u = await sb.auth.updateUser({ password: s1 });
+  if (u.error) { msg("Não foi possível salvar a nova senha. Tente novamente."); return; }
+  await enter(v.data.user);
+}); };
+
+$("sair").onclick = async function () { await sb.auth.signOut(); profile = null; show("login"); };
+$("h-del").onclick = async function () {
+  if (!armed) { armed = true; this.textContent = "Toque de novo para excluir conta e dados"; return; }
+  var r = await sb.rpc("excluir_minha_conta");
+  armed = false; this.textContent = "Excluir minha conta e dados";
+  if (r.error) { alert("Não foi possível excluir a conta."); return; }
+  await sb.auth.signOut(); profile = null; show("login"); msg("Conta e dados excluídos.", true);
+};
+
+/* ---------- busca de preços ---------- */
+var LOJAS = [["mercado livre", "https://lista.mercadolivre.com.br/{d}"], ["amazon", "https://www.amazon.com.br/s?k={q}"], ["drogasil", "https://www.drogasil.com.br/search?w={q}"], ["raia", "https://www.drogaraia.com.br/search?w={q}"], ["magazine luiza", "https://www.magazineluiza.com.br/busca/{q}/"], ["magalu", "https://www.magazineluiza.com.br/busca/{q}/"], ["americanas", "https://www.americanas.com.br/busca/{q}"], ["carrefour", "https://www.carrefour.com.br/busca/{q}"], ["pao de acucar", "https://www.paodeacucar.com/busca?terms={q}"], ["shopee", "https://shopee.com.br/search?keyword={q}"], ["casas bahia", "https://www.casasbahia.com.br/{d}/b"]];
+function storeSearch(loja, q) {
+  var n = key(loja).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  for (var i = 0; i < LOJAS.length; i++) if (n.indexOf(LOJAS[i][0]) > -1)
+    return LOJAS[i][1].replace("{q}", encodeURIComponent(q)).replace("{d}", encodeURIComponent(q.trim().replace(/\s+/g, "-")));
+  return "";
+}
+function safeUrl(u) { try { var p = new URL(String(u || "").trim()); return (p.protocol === "https:" || p.protocol === "http:") ? p.href : ""; } catch (e) { return ""; } }
+
+$("go").onclick = function () { run(this, async function () {
+  $("aviso").innerHTML = ""; $("filtros").style.display = "none";
+  $("res").innerHTML = '<div class="msg">Buscando ofertas, pode levar até um minuto…</div>';
+  var btn = $("go"); btn.textContent = "Pesquisando…";
+  try {
+    var r = await sb.functions.invoke("buscar-precos", { body: { tam: $("tam").value, tipo: $("tipo").value, marca: $("marca").value, cep: profile ? d(profile.cep) : "" } });
+    if (r.error) {
+      var m = "Não foi possível concluir a pesquisa. Tente novamente.";
+      try { var j = await r.error.context.json(); if (j && j.erro) m = j.erro; } catch (e) {}
+      $("res").innerHTML = ""; $("res").appendChild(el("div", "msg", m)); return;
+    }
+    render(r.data);
+  } finally { btn.textContent = "Buscar melhor preço"; }
+}); };
+
+function fill(id, k) {
+  var sel = $(id), seen = {}, names = [];
+  all.forEach(function (x) { var v = key(x[k]); if (v && !seen[v]) { seen[v] = 1; names.push(String(x[k]).trim()); } });
+  names.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+  sel.innerHTML = ""; var o = el("option", "", "Todas"); o.value = ""; sel.appendChild(o);
+  names.forEach(function (n) { var p = el("option", "", n); p.value = key(n); sel.appendChild(p); });
+}
+function render(data) {
+  last = data || {};
+  all = (last.itens || []).filter(function (x) { return x && x.unidades > 0 && x.preco_total > 0; });
+  all.forEach(function (x) {
+    x.pu = x.preco_total / x.unidades;
+    x.gratis = x.frete_gratis === true || x.frete_valor === 0;
+    x.fv = x.gratis ? 0 : (typeof x.frete_valor === "number" && x.frete_valor >= 0 ? x.frete_valor : null);
+    x.pt = x.fv === null ? null : (x.preco_total + x.fv) / x.unidades;
+  });
+  fill("fmarca", "marca"); fill("floja", "loja");
+  $("fmin").value = ""; $("fmax").value = ""; $("ffrete").checked = false;
+  $("filtros").style.display = all.length ? "block" : "none";
+  draw();
+}
+function draw() {
+  var fm = $("fmarca").value, fl = $("floja").value, mn = parseFloat($("fmin").value), mx = parseFloat($("fmax").value), fg = $("ffrete").checked, ord = $("ford").value;
+  var itens = all.filter(function (x) {
+    if (fm && key(x.marca) !== fm) return false;
+    if (fl && key(x.loja) !== fl) return false;
+    if (!isNaN(mn) && x.pu < mn) return false;
+    if (!isNaN(mx) && x.pu > mx) return false;
+    if (fg && !x.gratis) return false;
+    return true;
+  });
+  itens.sort(function (a, b) {
+    var ka = ord === "pt" ? (a.pt === null ? Infinity : a.pt) : a.pu, kb = ord === "pt" ? (b.pt === null ? Infinity : b.pt) : b.pu;
+    return (ka - kb) || (a.pu - b.pu);
+  });
+  var av = $("aviso"); av.innerHTML = "";
+  if (itens.some(function (x) { return typeof x.prazo_dias === "number" || (x.fv !== null && !x.gratis); })) av.appendChild(el("div", "warn", "Frete e prazo são estimativas para o seu CEP. Confirme no carrinho da loja."));
+  if (last.ao_vivo === false) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
+  var res = $("res"); res.innerHTML = "";
+  if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhuma oferta com esses filtros. Ajuste ou limpe os filtros." : "Nenhuma oferta encontrada. Tente outra marca ou tamanho.")); return; }
+  var maxpu = 0, minpu = Infinity;
+  itens.forEach(function (x) { if (x.pu > maxpu) maxpu = x.pu; if (x.pu < minpu) minpu = x.pu; });
+  if (itens.length > 1 && (maxpu - minpu) * 100 >= 0.01) {
+    var eco = el("div", "eco"); eco.appendChild(el("span", "coinb", "R$"));
+    eco.appendChild(el("span", "", "Escolhendo a mais barata, você economiza " + brl((maxpu - minpu) * 100) + " a cada 100 fraldas."));
+    res.appendChild(eco);
+  }
+  itens.forEach(function (x, i) {
+    var link = safeUrl(x.url), kind = link ? "direct" : "";
+    if (!link) {
+      var ss = storeSearch(x.loja, [x.marca, x.produto].filter(Boolean).join(" "));
+      if (ss) { link = ss; kind = "store"; }
+      else { link = "https://www.google.com/search?q=" + encodeURIComponent([x.marca, x.produto, x.loja, "comprar"].filter(Boolean).join(" ")); kind = "google"; }
+    }
+    var c = el("a", "card" + (i === 0 ? " best" : "")); c.href = link; c.target = "_blank"; c.rel = "noopener noreferrer";
+    var it = el("div", "item"), l = el("div");
+    var n = el("div", "name"); n.appendChild(el("span", "rank", (i + 1) + "º")); n.appendChild(document.createTextNode((x.marca || "") + " " + (x.produto || "")));
+    var m = el("div", "meta", [x.loja, x.unidades + " un."].filter(Boolean).join(" · "));
+    if (x.gratis) m.appendChild(el("span", "tag", "frete grátis"));
+    l.appendChild(n); l.appendChild(m);
+    if (x.observacao) l.appendChild(el("div", "meta", x.observacao));
+    var fi = [];
+    if (x.fv !== null && !x.gratis) fi.push("frete ~" + brl(x.fv));
+    if (typeof x.prazo_dias === "number" && x.prazo_dias > 0) fi.push("prazo ~" + x.prazo_dias + (x.prazo_dias === 1 ? " dia útil" : " dias úteis"));
+    if (fi.length) l.appendChild(el("div", "meta", fi.join(" · ")));
+    l.appendChild(el("div", "go", kind === "direct" ? "Ver na loja ↗" : kind === "store" ? "Buscar no site da loja ↗" : "Buscar no Google ↗"));
+    var p = el("div", "price"); p.appendChild(el("b", "", brl(x.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pacote " + brl(x.preco_total)));
+    if (x.pt !== null && !x.gratis && x.fv > 0) p.appendChild(el("div", "meta", "com frete " + brl(x.pt) + "/un."));
+    it.appendChild(l); it.appendChild(p); c.appendChild(it);
+    if (i === 0) c.insertBefore(el("div", "badge", ord === "pt" ? "Menor custo com frete" : "Menor preço por fralda"), it);
+    var sv = maxpu > 0 ? Math.round((maxpu - x.pu) / maxpu * 100) : 0;
+    if (itens.length > 1 && sv > 0) {
+      var ind = el("div", "ind"), f2 = document.createElement("i"); f2.style.width = Math.max(sv, 4) + "%"; ind.appendChild(f2);
+      c.appendChild(ind); c.appendChild(el("div", "meta", sv + "% mais barata que a mais cara"));
+    }
+    res.appendChild(c);
+  });
+}
+["fmarca", "floja", "ffrete", "ford"].forEach(function (i) { $(i).addEventListener("change", draw); });
+["fmin", "fmax"].forEach(function (i) { $(i).addEventListener("input", draw); });
+
+/* ---------- histórico ---------- */
+function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
+function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
+function showTab(t) {
+  $("v-busca").style.display = t === "busca" ? "block" : "none";
+  $("v-hist").style.display = t === "hist" ? "block" : "none";
+  $("n-busca").className = "tab" + (t === "busca" ? " on" : "");
+  $("n-hist").className = "tab" + (t === "hist" ? " on" : "");
+  if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); renderHist(); }
+}
+$("n-busca").onclick = function () { showTab("busca"); };
+$("n-hist").onclick = function () { showTab("hist"); };
+
+async function renderHist() {
+  var rc = await sb.from("compras").select("*").order("data", { ascending: true }).order("id", { ascending: true });
+  var rp = await sb.from("pesquisas").select("*").order("ts", { ascending: false }).limit(20);
+  var C = (rc.data || []).map(function (c) { return { id: c.id, data: c.data, loja: c.loja, prod: c.prod, tam: c.tam, un: Number(c.un), preco: Number(c.preco) }; });
+  var prev = {}, vari = {};
+  C.forEach(function (c) { c.pu = c.preco / c.un; var p = prev[c.tam]; if (p) vari[c.id] = (c.pu - p) / p * 100; prev[c.tam] = c.pu; });
+  var res = $("h-resumo"); res.innerHTML = "";
+  if (C.length) {
+    var tot = 0, fr = 0; C.forEach(function (c) { tot += c.preco; fr += c.un; });
+    var eco = el("div", "eco"); eco.appendChild(el("span", "coinb", "R$"));
+    eco.appendChild(el("span", "", brl(tot) + " em " + C.length + (C.length === 1 ? " compra" : " compras") + ". Média de " + brl(tot / fr) + " por fralda."));
+    res.appendChild(eco);
+  }
+  var L = $("h-compras"); L.innerHTML = "";
+  if (!C.length) L.appendChild(el("div", "msg", "Nenhuma compra registrada ainda."));
+  C.slice().reverse().forEach(function (c) {
+    var card = el("div", "card"), it = el("div", "item"), l = el("div"), p = el("div", "price");
+    l.appendChild(el("div", "name", (c.prod || "Fralda") + " " + c.tam));
+    l.appendChild(el("div", "meta", [c.loja, c.un + " un.", fdate(c.data)].join(" · ")));
+    var v = vari[c.id];
+    if (typeof v === "number" && Math.abs(v) >= 0.5) { var vl = el("div", "meta", (v > 0 ? "▲ " : "▼ ") + Math.abs(Math.round(v)) + "% por fralda em relação à compra anterior do tamanho " + c.tam); vl.style.color = v > 0 ? "#c0392b" : "var(--ac)"; l.appendChild(vl); }
+    var del = el("button", "lnk", "Excluir");
+    del.onclick = async function () { await sb.from("compras").delete().eq("id", c.id); renderHist(); };
+    l.appendChild(del);
+    p.appendChild(el("b", "", brl(c.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pago " + brl(c.preco)));
+    it.appendChild(l); it.appendChild(p); card.appendChild(it); L.appendChild(card);
+  });
+  var P = $("h-pesq"); P.innerHTML = "";
+  var ps = rp.data || [];
+  if (!ps.length) P.appendChild(el("div", "msg", "A melhor oferta de cada busca aparece aqui."));
+  ps.forEach(function (s) {
+    var card = el("div", "card"), it = el("div", "item"), l = el("div"), p = el("div", "price");
+    l.appendChild(el("div", "name", (s.marca ? s.marca + " " : "") + "Tamanho " + s.tam));
+    l.appendChild(el("div", "meta", [s.loja, fdate(s.ts) + (s.est ? " (estimado)" : "")].filter(Boolean).join(" · ")));
+    p.appendChild(el("b", "", brl(s.pu))); p.appendChild(el("div", "meta", "por fralda"));
+    it.appendChild(l); it.appendChild(p); card.appendChild(it); P.appendChild(card);
+  });
+}
+$("h-add").onclick = function () { run(this, async function () {
+  var m = $("h-msg"), data = $("h-data").value, loja = $("h-loja").value.trim(), prod = $("h-prod").value.trim(), tam = $("h-tam").value, un = parseInt($("h-un").value, 10), preco = parseFloat($("h-preco").value);
+  if (!data || !loja || !(un > 0) || !(preco > 0)) { m.textContent = "Preencha data, loja, fraldas no pacote e preço pago."; m.style.color = "#c0392b"; return; }
+  var r = await sb.from("compras").insert({ data: data, loja: loja, prod: prod, tam: tam, un: un, preco: preco });
+  if (r.error) { m.textContent = "Não foi possível salvar. Tente de novo."; m.style.color = "#c0392b"; return; }
+  ["h-loja", "h-prod", "h-un", "h-preco"].forEach(function (i) { $(i).value = ""; });
+  m.textContent = "Compra salva."; m.style.color = "var(--ac)"; renderHist();
+}); };
+
+/* ---------- início ---------- */
+(async function () {
+  show("login");
+  if (!sb) { msg("Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo (veja o README)."); return; }
+  var r = await sb.auth.getSession();
+  if (r.data.session) await enter(r.data.session.user);
+})();
+})();
+</script>
+</body>
+</html>
