@@ -1,0 +1,35 @@
+name: Validacao Poupa Fralda
+
+on:
+  push:
+    branches:
+      - teste-v2
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Validar motor de pesquisa
+        run: deno check supabase/functions/buscar-precos/index.ts
+
+      - name: Validar JavaScript da interface
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text()
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, re.S)
+          assert any(s.strip() for s in scripts)
+          Path("/tmp/interface.js").write_text("\n".join(scripts))
+          PY
+          node --check /tmp/interface.js
