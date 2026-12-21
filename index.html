@@ -20,7 +20,7 @@ p.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
 select,input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:16px;font-weight:600}
 button:disabled{opacity:.6}
 .warn{background:var(--warn);color:var(--warnx);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
@@ -72,9 +72,10 @@ a.card.best{border-color:var(--coin);box-shadow:0 4px 0 var(--coin)}
 .coinb{flex:none;width:34px;height:34px;border-radius:50%;background:var(--coin);color:var(--coinx);display:grid;place-items:center;font:600 13px Fredoka,sans-serif;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45)}
 @media (prefers-reduced-motion:no-preference){.best .price b{animation:pop .5s ease-out}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px}
 button.tab{background:var(--card);color:var(--tx);border:2px solid var(--bd);box-shadow:0 3px 0 var(--bd);font-size:15px;padding:11px}
 button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-shadow:0 3px 0 rgba(20,33,61,.35)}
+.row>div,.item>div:first-child{min-width:0}.item>div:first-child{flex:1;overflow-wrap:anywhere}.price{flex-shrink:0}input,select{min-width:0;max-width:100%}input[type=date]{appearance:none;-webkit-appearance:none;min-height:48px}@media(max-width:360px){.item{flex-wrap:wrap}.price{border-left:0;padding-left:0;text-align:left}}
 .h2{font-family:Fredoka,"DM Sans",sans-serif;font-size:18px;font-weight:600;margin:18px 0 8px}
 </style>
 </head>
@@ -313,7 +314,7 @@ function safeUrl(u) { try { var p = new URL(String(u || "").trim()); return (p.p
 
 $("go").onclick = function () { run(this, async function () {
   $("aviso").innerHTML = ""; $("filtros").style.display = "none";
-  $("res").innerHTML = '<div class="msg">Buscando ofertas, pode levar até um minuto…</div>';
+  $("res").innerHTML = '<div class="msg">Comparando preços nas lojas. Pode levar até 90 segundos…</div>';
   var btn = $("go"); btn.textContent = "Pesquisando…";
   try {
     var r = await sb.functions.invoke("buscar-precos", { body: { tam: $("tam").value, tipo: $("tipo").value, marca: $("marca").value, cep: profile ? d(profile.cep) : "" } });
@@ -363,9 +364,10 @@ function draw() {
   });
   var av = $("aviso"); av.innerHTML = "";
   if (itens.some(function (x) { return typeof x.prazo_dias === "number" || (x.fv !== null && !x.gratis); })) av.appendChild(el("div", "warn", "Frete e prazo são estimativas para o seu CEP. Confirme no carrinho da loja."));
+  if (last.aviso) av.appendChild(el("div", "warn", last.aviso));
   if (last.ao_vivo === false) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
   var res = $("res"); res.innerHTML = "";
-  if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhuma oferta com esses filtros. Ajuste ou limpe os filtros." : "Nenhuma oferta encontrada. Tente outra marca ou tamanho.")); return; }
+  if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhum preço com esses filtros. Ajuste ou limpe os filtros." : "Nenhum preço validado nesta pesquisa.")); return; }
   var maxpu = 0, minpu = Infinity;
   itens.forEach(function (x) { if (x.pu > maxpu) maxpu = x.pu; if (x.pu < minpu) minpu = x.pu; });
   if (itens.length > 1 && (maxpu - minpu) * 100 >= 0.01) {
@@ -395,7 +397,7 @@ function draw() {
     var p = el("div", "price"); p.appendChild(el("b", "", brl(x.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pacote " + brl(x.preco_total)));
     if (x.pt !== null && !x.gratis && x.fv > 0) p.appendChild(el("div", "meta", "com frete " + brl(x.pt) + "/un."));
     it.appendChild(l); it.appendChild(p); c.appendChild(it);
-    if (i === 0) c.insertBefore(el("div", "badge", ord === "pt" ? "Menor custo com frete" : "Menor preço por fralda"), it);
+    if (i === 0) c.insertBefore(el("div", "badge", ord === "pt" && x.pt !== null ? "Menor custo com frete" : "Menor preço por fralda"), it);
     var sv = maxpu > 0 ? Math.round((maxpu - x.pu) / maxpu * 100) : 0;
     if (itens.length > 1 && sv > 0) {
       var ind = el("div", "ind"), f2 = document.createElement("i"); f2.style.width = Math.max(sv, 4) + "%"; ind.appendChild(f2);

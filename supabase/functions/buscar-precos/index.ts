@@ -98,16 +98,16 @@ Compare precos atuais de venda de fraldas no Brasil, incluindo precos regulares 
 Tamanho: ${tam}
 Tipo: ${tipo}
 Marca: ${marca || "Todas"}
-CEP: ${cep.length === 8 ? cep : "Nao informado"}
+Nao consulte frete nem prazo: ambos devem ser null; frete_gratis deve ser false.
 
 Pesquise produtos pelo tamanho, marca, quantidade e preco, sem exigir promocao ou desconto.
-Consulte Amazon, Mercado Livre, Drogasil, Droga Raia, Magalu, Carrefour, Shopee, Pague Menos, Drogaria Sao Paulo e outras lojas brasileiras.
+Priorize consultas agrupadas a lojas brasileiras. Busque 3 a 8 produtos com preço e quantidade explícitos. Não é necessário consultar todas as lojas.
 Compare pacotes de diferentes quantidades pelo preco por fralda.
 Retorne ate 10 dos menores precos unitarios encontrados.
 Respeite rigorosamente a marca, o tamanho e o tipo solicitados.
 Use apenas precos e quantidades identificados nas fontes.
 Nao invente precos, quantidades ou links.
-Copie a URL exata da fonte citada.
+Copie a URL exata da página do produto e inclua a citação correspondente.
 Use numeros JSON para unidades e preco_total.
 Nao invente frete ou prazo de entrega.
 Use null quando nao houver informacao.
@@ -140,6 +140,7 @@ Responda apenas com JSON valido:
       "https://api.openai.com/v1/responses",
       {
         method: "POST",
+        signal: AbortSignal.timeout(85000),
         headers: {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
@@ -150,7 +151,8 @@ Responda apenas com JSON valido:
           tool_choice: "required",
           max_tool_calls: 4,
           input: prompt,
-          max_output_tokens: 8000,
+          max_output_tokens: 6000,
+          include: ["web_search_call.action.sources"],
           store: false,
         }),
       }
@@ -180,7 +182,7 @@ Responda apenas com JSON valido:
       .map((c: any) => c.text ?? "")
       .join("\n");
 
-    const fontes = blocks
+    const citacoes = blocks
       .flatMap((c: any) => c.annotations ?? [])
       .filter((a: any) => a.type === "url_citation")
       .map((a: any) => ({
@@ -188,6 +190,10 @@ Responda apenas com JSON valido:
         titulo: a.title,
       }));
 
+    const fontes = [...citacoes, ...output.filter((o: any) => o.type === "web_search_call")
+      .flatMap((o: any) => o.action?.sources ?? [])
+      .filter((a: any) => typeof a.url === "string")
+      .map((a: any) => ({url: a.url, titulo: a.title ?? ""}))];
     const ini = texto.indexOf("{");
     const fim = texto.lastIndexOf("}");
 
@@ -195,11 +201,14 @@ Responda apenas com JSON valido:
       return json({ erro: "Nao foi possivel ler as ofertas." }, 502);
     }
 
-    const out = JSON.parse(texto.slice(ini, fim + 1));
+    let out;
+    try { out = JSON.parse(texto.slice(ini, fim + 1)); }
+    catch { console.error("BUSCA_JSON_INVALIDO", data.status); return json({erro: "A pesquisa retornou dados incompletos. Tente novamente."}, 502); }
 
     const candidatos = Array.isArray(out.itens) ? out.itens : [];
     const rejeitados = { numeros: 0, url: 0, fonte: 0 };
 
+    const vistos = new Set<string>();
     const validos = candidatos.flatMap((x: any) => {
       const unidades = numero(x?.unidades);
       const preco_total = numero(x?.preco_total);
@@ -223,15 +232,18 @@ Responda apenas com JSON valido:
         return [];
       }
 
-      const frete = numero(x.frete_valor);
+      if (vistos.has(url)) return [];
+      vistos.add(url);
+      const limpar = (v: unknown) => String(v ?? "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/https?:\/\/\S+/g, "").trim().slice(0, 160);
 
       return [{
-        ...x,
+        marca: limpar(x.marca), produto: limpar(x.produto), loja: limpar(x.loja),
+        observacao: limpar(x.observacao),
         unidades,
         preco_total,
         url: fonte.url,
         pu: preco_total / unidades,
-        frete_valor: x.frete_gratis === true ? 0 : frete > 0 ? frete : null
+        frete_gratis: false, frete_valor: null, prazo_dias: null
       }];
     }).sort((a: any, b: any) => a.pu - b.pu).slice(0, 10);
 
@@ -260,9 +272,10 @@ Responda apenas com JSON valido:
 
     return json({
       ao_vivo: out.ao_vivo === true,
+      aviso: validos.length ? "Preços encontrados na web; confirme na loja. Frete não consultado." : candidatos.length ? "Foram encontrados produtos, mas não foi possível validar seus links e preços." : "Nenhum preço verificável retornado nesta pesquisa.",
       itens: validos,
       fontes,
-      aviso: "Confirme precos, estoque e frete na loja.",
+
     });
 
   } catch (e) {
