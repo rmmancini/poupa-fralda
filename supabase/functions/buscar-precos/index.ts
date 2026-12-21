@@ -93,25 +93,26 @@ Deno.serve(async (req) => {
     }
 
     const prompt = `
-Pesquise na internet precos atuais de fraldas no Brasil.
+Compare precos atuais de venda de fraldas no Brasil, incluindo precos regulares e promocionais.
 
 Tamanho: ${tam}
 Tipo: ${tipo}
 Marca: ${marca || "Todas"}
 CEP: ${cep.length === 8 ? cep : "Nao informado"}
 
-Busque ate 10 ofertas em lojas brasileiras.
-Priorize Amazon, Mercado Livre, Drogasil,
-Droga Raia, Magalu, Carrefour e Shopee.
-
-Use apenas precos encontrados nas fontes.
+Pesquise produtos pelo tamanho, marca, quantidade e preco, sem exigir promocao ou desconto.
+Consulte Amazon, Mercado Livre, Drogasil, Droga Raia, Magalu, Carrefour, Shopee, Pague Menos, Drogaria Sao Paulo e outras lojas brasileiras.
+Compare pacotes de diferentes quantidades pelo preco por fralda.
+Retorne ate 10 dos menores precos unitarios encontrados.
+Respeite rigorosamente a marca, o tamanho e o tipo solicitados.
+Use apenas precos e quantidades identificados nas fontes.
 Nao invente precos, quantidades ou links.
-Retorne somente ofertas com URL real da fonte.
-Copie a URL exata da fonte citada, sem modificar.
+Copie a URL exata da fonte citada.
 Use numeros JSON para unidades e preco_total.
 Nao invente frete ou prazo de entrega.
 Use null quando nao houver informacao.
-Frete gratis somente quando confirmado.
+Frete gratis somente quando confirmado para o CEP.
+Observacoes curtas, sem URLs ou Markdown.
 
 Responda apenas com JSON valido:
 
