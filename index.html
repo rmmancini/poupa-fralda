@@ -98,7 +98,8 @@ button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-s
 <div class="f"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password"></div>
 <button id="l-entrar">Entrar</button>
 </div>
-<button id="l-forgot" class="lnk">Esqueci minha senha</button>
+<button id="l-forgot" class="lnk">Esqueci minha senha</button><br>
+<button id="l-resend" class="lnk">Reenviar confirmação de cadastro</button>
 </div>
 
 <div id="g-cad" style="display:none">
@@ -203,6 +204,7 @@ function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.cla
 
 var cfgOk = SUPABASE_URL.indexOf("http") === 0 && SUPABASE_ANON_KEY.length > 20;
 var sb = cfgOk ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+var APP_URL = "https://rmmancini.github.io/poupa-fralda/";
 var profile = null, recEmail = "", armed = false, all = [], last = {};
 
 /* ---------- telas ---------- */
@@ -250,6 +252,14 @@ $("t-in").onclick = function () { show("login"); };
 $("t-cad").onclick = function () { show("cad"); };
 $("l-forgot").onclick = function () { show("rec"); $("r1").style.display = "block"; $("r2").style.display = "none"; };
 $("r-voltar").onclick = function () { show("login"); };
+$("l-resend").onclick = function () { run(this, async function () {
+  var em = $("l-email").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg("Informe seu e-mail no campo de login."); return; }
+  var r = await sb.auth.resend({ type: "signup", email: em, options: { emailRedirectTo: APP_URL } });
+  if (r.error && r.error.status === 429) { msg("Aguarde antes de solicitar outro e-mail."); return; }
+  if (r.error && r.error.status >= 500) { msg("Não foi possível enviar o e-mail. Tente novamente mais tarde."); return; }
+  msg("Se houver um cadastro pendente para este e-mail, enviaremos uma nova confirmação.", true);
+}); };
 
 $("l-entrar").onclick = function () { run(this, async function () {
   var em = $("l-email").value.trim().toLowerCase(), pw = $("l-senha").value;
@@ -271,8 +281,11 @@ $("c-salvar").onclick = function () { run(this, async function () {
     senhaErr(s1, s2) || (!$("c-ok").checked ? "É necessário concordar em salvar os dados." : "");
   if (err) { msg(err); return; }
   msg("Criando cadastro…", true);
-  var r = await sb.auth.signUp({ email: email, password: s1, options: { data: { nome: nome, cpf: cpf, celular: cel, rua: rua, numero: num, complemento: comp, cep: cep } } });
-  if (r.error) { msg("Não foi possível criar o cadastro. " + r.error.message); return; }
+  var r = await sb.auth.signUp({ email: email, password: s1, options: { emailRedirectTo: APP_URL, data: { nome: nome, cpf: cpf, celular: cel, rua: rua, numero: num, complemento: comp, cep: cep } } });
+  if (r.error) {
+    var m = r.error.message || "";
+    msg(r.error.status === 429 ? "Muitas tentativas. Aguarde antes de tentar novamente." : /sending confirmation email/i.test(m) ? "Não foi possível enviar o e-mail de confirmação. Tente novamente mais tarde." : /already registered/i.test(m) ? "Este e-mail já está cadastrado. Entre ou recupere sua senha." : "Não foi possível criar o cadastro. Confira os dados e tente novamente."); return;
+  }
   if (r.data.session) { await enter(r.data.session.user); }
   else { show("login"); msg("Cadastro criado. Confirme o e-mail que enviamos e depois entre com e-mail e senha.", true); }
 }); };
@@ -280,8 +293,9 @@ $("c-salvar").onclick = function () { run(this, async function () {
 $("r-enviar").onclick = function () { run(this, async function () {
   var em = $("r-email").value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg("Informe um e-mail válido."); return; }
-  var r = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false } });
-  if (r.error && r.error.status === 429) { msg("Aguarde um minuto para pedir outro código."); return; }
+  var r = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: APP_URL } });
+  if (r.error && r.error.status === 429) { msg("Aguarde antes de pedir outro código."); return; }
+  if (r.error && (r.error.status >= 500 || /sending|smtp/i.test(r.error.message || ""))) { msg("Não foi possível enviar o código. Tente novamente mais tarde."); return; }
   recEmail = em; $("r1").style.display = "none"; $("r2").style.display = "block";
   msg("Se o e-mail estiver cadastrado, enviamos um código. Digite-o abaixo.", true);
 }); };
@@ -293,7 +307,7 @@ $("r-ok").onclick = function () { run(this, async function () {
   var v = await sb.auth.verifyOtp({ email: recEmail, token: code, type: "email" });
   if (v.error) { msg("Código inválido ou expirado."); return; }
   var u = await sb.auth.updateUser({ password: s1 });
-  if (u.error) { msg("Não foi possível salvar a nova senha. Tente novamente."); return; }
+  if (u.error) { await sb.auth.signOut({ scope: "local" }); show("rec"); $("r1").style.display = "block"; $("r2").style.display = "none"; msg("Não foi possível salvar a nova senha. Solicite outro código e tente novamente."); return; }
   await enter(v.data.user);
 }); };
 
@@ -477,7 +491,14 @@ $("h-add").onclick = function () { run(this, async function () {
 (async function () {
   show("login");
   if (!sb) { msg("Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo (veja o README)."); return; }
+  var params = new URLSearchParams(location.hash.slice(1));
+  var query = new URLSearchParams(location.search);
+  var authError = params.get("error") || query.get("error");
   var r = await sb.auth.getSession();
+  if (authError) {
+    history.replaceState(null, "", location.pathname);
+    msg("O link de confirmação é inválido ou expirou. Tente entrar ou solicite um novo e-mail de confirmação."); return;
+  }
   if (r.data.session) await enter(r.data.session.user);
 })();
 })();
