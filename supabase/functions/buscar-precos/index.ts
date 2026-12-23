@@ -35,6 +35,9 @@ function numero(v: unknown): number {
 
 const TAMANHOS = ["RN", "P", "M", "G", "XG", "XXG"];
 const LIMITE_POR_HORA = 30;
+const AMBIENTE = "producao";
+const TTL = 6 * 60 * 60 * 1000;
+
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -67,7 +70,7 @@ Deno.serve(async (req) => {
       .slice(0, 30).replace(/[^\p{L}\p{N} /()]/gu, "");
     const marca = String(body.marca ?? "")
       .slice(0, 40).replace(/[^\p{L}\p{N} ]/gu, "");
-    const cep = String(body.cep ?? "").replace(/\D/g, "");
+
 
     const desde = new Date(Date.now() - 3600000).toISOString();
 
@@ -83,6 +86,43 @@ Deno.serve(async (req) => {
 
     if ((count ?? 0) >= LIMITE_POR_HORA) {
       return json({ erro: "Limite de buscas por hora atingido." }, 429);
+    }
+
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const admin = serviceKey ? createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    }) : null;
+    const norm = (v: string) => v.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+    const chave = JSON.stringify([AMBIENTE, "v1", tam, norm(tipo), norm(marca)]);
+    async function metrica(evento: "hit" | "miss") {
+      if (!admin) return;
+      try {
+        const { error } = await admin.from("cache_metricas").insert({ ambiente: AMBIENTE, evento });
+        if (error) console.warn("CACHE_METRICA", error.code);
+      } catch { console.warn("CACHE_METRICA_FALHA"); }
+    }
+    async function historico(itens: any[], est: boolean) {
+      if (String(AMBIENTE) !== "producao" || !itens.length) return;
+      const m = itens[0];
+      try {
+        const { error } = await sb.from("pesquisas").insert({ user_id: user!.id, tam, marca: m.marca, loja: m.loja, pu: m.pu, est });
+        if (error) console.warn("HISTORICO", error.code);
+      } catch { console.warn("HISTORICO_FALHA"); }
+    }
+    if (admin) {
+      try {
+        const { data: cache, error } = await admin.from("cache_pesquisas")
+          .select("resultado,criado_em,expira_em").eq("chave", chave)
+          .gt("expira_em", new Date().toISOString()).maybeSingle();
+        if (error) console.warn("CACHE_LEITURA", error.code);
+        if (!error && cache && Array.isArray(cache.resultado?.itens) && cache.resultado.itens.length) {
+          await metrica("hit");
+          await historico(cache.resultado.itens, true);
+          return json({ ...cache.resultado, ao_vivo: false, cache: true,
+            atualizado_em: cache.criado_em,
+            aviso: `Preços consultados em ${new Date(cache.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}. Confirme na loja. Frete não consultado.` });
+        }
+      } catch { console.warn("CACHE_LEITURA_FALHA"); }
     }
 
     const modelo = Deno.env.get("OPENAI_MODEL");
@@ -111,7 +151,7 @@ Copie a URL exata da página do produto e inclua a citação correspondente.
 Use numeros JSON para unidades e preco_total.
 Nao invente frete ou prazo de entrega.
 Use null quando nao houver informacao.
-Frete gratis somente quando confirmado para o CEP.
+Nao consulte frete para nenhum CEP.
 Observacoes curtas, sem URLs ou Markdown.
 
 Responda apenas com JSON valido:
@@ -136,6 +176,7 @@ Responda apenas com JSON valido:
 }
 `;
 
+    await metrica("miss");
     const r = await fetch(
       "https://api.openai.com/v1/responses",
       {
@@ -160,6 +201,11 @@ Responda apenas com JSON valido:
 
     if (!r.ok) {
       console.error("OpenAI API", r.status);
+      if (r.status === 429) {
+        const detalhe = await r.json().catch(() => null);
+        console.warn("OPENAI_429", detalhe?.error?.code ?? "desconhecido");
+        return json({ erro: "Busca temporariamente indisponível por limite ou saldo do serviço. Tente mais tarde." }, 503);
+      }
       return json({ erro: "Servico de busca indisponivel." }, 502);
     }
 
@@ -256,27 +302,27 @@ Responda apenas com JSON valido:
       chamadas_web: output.filter((o: any) => o.type === "web_search_call").length,
     }));
 
-    if (validos.length) {
-      const m = validos[0];
-
-      const { error } = await sb.from("pesquisas").insert({
-        tam,
-        marca: m.marca ?? "",
-        loja: m.loja ?? "",
-        pu: m.pu,
-        est: out.ao_vivo === false,
-      });
-
-      if (error) console.error("Historico", error.message);
-    }
-
-    return json({
+    const atualizado_em = new Date().toISOString();
+    const resultado = {
+      cache: false,
+      atualizado_em,
       ao_vivo: out.ao_vivo === true,
       aviso: validos.length ? "Preços encontrados na web; confirme na loja. Frete não consultado." : candidatos.length ? "Foram encontrados produtos, mas não foi possível validar seus links e preços." : "Nenhum preço verificável retornado nesta pesquisa.",
       itens: validos,
       fontes,
-
-    });
+    };
+    if (validos.length && resultado.ao_vivo && admin) {
+      try {
+        const { error } = await admin.from("cache_pesquisas").upsert({
+          chave, tamanho: tam, tipo, marca, resultado,
+          criado_em: atualizado_em,
+          expira_em: new Date(Date.parse(atualizado_em) + TTL).toISOString()
+        }, { onConflict: "chave" });
+        if (error) console.warn("CACHE_GRAVACAO", error.code);
+      } catch { console.warn("CACHE_GRAVACAO_FALHA"); }
+    }
+    await historico(validos, !resultado.ao_vivo);
+    return json(resultado);
 
   } catch (e) {
     console.error(e);
