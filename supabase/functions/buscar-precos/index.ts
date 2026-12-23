@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
     }) : null;
     const norm = (v: string) => v.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
     const chave = JSON.stringify([AMBIENTE, "v1", tam, norm(tipo), norm(marca)]);
-    async function metrica(evento: string) {
+    async function metrica(evento: "hit" | "miss") {
       if (!admin) return;
       try {
         const { error } = await admin.from("cache_metricas").insert({ ambiente: AMBIENTE, evento });
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
           .gt("expira_em", new Date().toISOString()).maybeSingle();
         if (error) console.warn("CACHE_LEITURA", error.code);
         if (!error && cache && Array.isArray(cache.resultado?.itens) && cache.resultado.itens.length) {
-          await metrica("HIT");
+          await metrica("hit");
           await historico(cache.resultado.itens, true);
           return json({ ...cache.resultado, ao_vivo: false, cache: true,
             atualizado_em: cache.criado_em,
@@ -176,7 +176,7 @@ Responda apenas com JSON valido:
 }
 `;
 
-    await metrica("MISS");
+    await metrica("miss");
     const r = await fetch(
       "https://api.openai.com/v1/responses",
       {
