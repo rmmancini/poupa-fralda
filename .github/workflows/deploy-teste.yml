@@ -1,14 +1,21 @@
+
 name: Deploy Poupa Fralda V2
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - teste-v2
     paths:
       - '.github/workflows/deploy-teste.yml'
+      - 'supabase/functions/buscar-precos/**'
 
 permissions:
   contents: read
+
+concurrency:
+  group: deploy-poupa-fralda-v2
+  cancel-in-progress: false
 
 jobs:
   deploy-teste:
@@ -30,13 +37,26 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path("supabase/functions/buscar-precos/index.ts")
           s = p.read_text()
-          inicio = s.index("    if (validos.length) {")
-          fim = s.index("    return json({", inicio)
-          assert '.insert(' in s[inicio:fim]
-          s = s[:inicio] + s[fim:]
-          assert '.insert(' not in s
+
+          marcador = 'const AMBIENTE = "producao";'
+
+          if marcador in s:
+              assert s.count(marcador) == 1
+              s = s.replace(
+                  marcador,
+                  'const AMBIENTE = "teste";',
+                  1
+              )
+          else:
+              inicio = s.index("    if (validos.length) {")
+              fim = s.index("    return json({", inicio)
+              assert '.insert(' in s[inicio:fim]
+              s = s[:inicio] + s[fim:]
+              assert '.insert(' not in s
+
           destino = Path("supabase/functions/buscar-precos-v2/index.ts")
           destino.parent.mkdir(parents=True, exist_ok=True)
           destino.write_text(s)
