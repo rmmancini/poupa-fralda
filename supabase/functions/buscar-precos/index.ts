@@ -38,6 +38,9 @@ const LIMITE_POR_HORA = 30;
 const AMBIENTE = "producao";
 const TTL = 6 * 60 * 60 * 1000;
 
+// Somente as opcoes conhecidas da interface entram nas metricas de demanda.
+const TIPOS_METRICAS = new Set(["descartável", "descartavel", "ecológica/premium", "calça (pants)"]);
+const MARCAS_METRICAS = new Set(["", "pampers", "huggies", "mamypoko", "turma da mônica", "pom pom", "babysec", "personal", "cremer"]);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -71,7 +74,6 @@ Deno.serve(async (req) => {
     const marca = String(body.marca ?? "")
       .slice(0, 40).replace(/[^\p{L}\p{N} ]/gu, "");
 
-
     const desde = new Date(Date.now() - 3600000).toISOString();
 
     const { count, error: countError } = await sb
@@ -94,10 +96,21 @@ Deno.serve(async (req) => {
     }) : null;
     const norm = (v: string) => v.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
     const chave = JSON.stringify([AMBIENTE, "v1", tam, norm(tipo), norm(marca)]);
+
+    // Guarda a chave exata do cache, sem CEP, email ou ID do cliente.
+    // Valores fora das opcoes conhecidas continuam contando como hit/miss,
+    // mas nao entram no ranking de demanda.
+    const chaveMetrica = TIPOS_METRICAS.has(norm(tipo)) && MARCAS_METRICAS.has(norm(marca))
+      ? chave : null;
+
     async function metrica(evento: "hit" | "miss") {
       if (!admin) return;
       try {
-        const { error } = await admin.from("cache_metricas").insert({ ambiente: AMBIENTE, evento });
+        const { error } = await admin.from("cache_metricas").insert({
+          ambiente: AMBIENTE,
+          evento,
+          chave_busca: chaveMetrica
+        });
         if (error) console.warn("CACHE_METRICA", error.code);
       } catch { console.warn("CACHE_METRICA_FALHA"); }
     }
