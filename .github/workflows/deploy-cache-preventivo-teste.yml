@@ -1,0 +1,45 @@
+name: Deploy Cache Preventivo Teste
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - teste-v2
+    paths:
+      - 'supabase/functions/cache-preventivo-v2/**'
+      - '.github/workflows/deploy-cache-preventivo-teste.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cache-preventivo-teste
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/teste-v2'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validar agente
+        run: deno check supabase/functions/cache-preventivo-v2/index.ts
+
+      - name: Publicar agente de testes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy cache-preventivo-v2 \
+            --project-ref opiwcoxnsttvdbsjcqnz \
+            --no-verify-jwt \
+            --yes
