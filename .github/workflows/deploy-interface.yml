@@ -1,0 +1,122 @@
+name: Deploy Interface Poupa Fralda
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - teste-v2
+    paths:
+      - 'index.html'
+      - 'admin.html'
+      - '*.png'
+      - 'manifest.webmanifest'
+      - '.github/workflows/deploy-interface.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: poupa-fralda-pages
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar producao
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: producao
+
+      - name: Baixar ambiente de testes
+        uses: actions/checkout@v4
+        with:
+          ref: teste-v2
+          path: testes
+
+      - name: Preparar interfaces
+        run: |
+          mkdir -p public
+          cp producao/index.html public/
+          cp producao/admin.html public/
+          cp producao/*.png public/
+          cp producao/manifest.webmanifest public/
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          html = Path("testes/index.html").read_text()
+
+          origem = 'sb.functions.invoke("buscar-precos",'
+          destino = 'sb.functions.invoke("buscar-precos-v2",'
+
+          assert html.count(origem) == 1
+          html = html.replace(origem, destino)
+
+          faixa = '''
+          <div style="position:fixed;bottom:0;left:0;right:0;
+          z-index:9999;background:#80501B;color:white;
+          text-align:center;padding:12px;font-size:12px;
+          padding-bottom:calc(12px + env(safe-area-inset-bottom))">
+          POUPA FRALDA V2 — AMBIENTE DE TESTES
+          </div>
+          <style>main{padding-bottom:100px}</style>
+          '''
+
+          assert html.count("</body>") == 1
+          html = html.replace("</body>", faixa + "</body>")
+
+          Path("public/teste.html").write_text(html)
+
+          assert destino in html
+          assert origem not in html
+          assert destino not in Path("public/index.html").read_text()
+          PY
+
+      - name: Validar interfaces
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          for nome in ["index", "teste", "admin"]:
+              html = Path(f"public/{nome}.html").read_text()
+              scripts = re.findall(
+                  r"<script\b[^>]*>(.*?)</script>",
+                  html, re.S
+              )
+              assert any(s.strip() for s in scripts)
+              Path(f"/tmp/{nome}.js").write_text(
+                  "\n".join(scripts)
+              )
+          PY
+
+          node --check /tmp/index.js
+          node --check /tmp/teste.js
+          node --check /tmp/admin.js
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar publicacao
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publicar interfaces
+        id: deployment
+        uses: actions/deploy-pages@v4
