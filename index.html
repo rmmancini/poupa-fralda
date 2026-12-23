@@ -82,6 +82,15 @@ button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-s
 .row>div,.item>div:first-child{min-width:0}.item>div:first-child{flex:1;overflow-wrap:anywhere}.price{flex-shrink:0}input,select{min-width:0;max-width:100%}input[type=date]{appearance:none;-webkit-appearance:none;min-height:48px}@media(max-width:360px){.item{flex-wrap:wrap}.price{border-left:0;padding-left:0;text-align:left}}
 .h2{font-family:Fredoka,"DM Sans",sans-serif;font-size:18px;font-weight:600;margin:18px 0 8px}
 </style>
+<style>
+.password-wrap{position:relative;min-width:0}
+.password-wrap input{padding-right:48px}
+button.password-toggle{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:10px;background:transparent;color:var(--mut);box-shadow:none;border:0;display:grid;place-items:center}
+button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
+.password-toggle svg{width:22px;height:22px;pointer-events:none}
+.password-toggle .eye-slash{display:none}
+.password-toggle[aria-pressed="true"] .eye-slash{display:block}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="#fff"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#2F6FED"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -95,7 +104,7 @@ button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-s
 <div id="g-login">
 <div class="card">
 <div class="f"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" autocapitalize="none"></div>
-<div class="f"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password"></div>
+<div class="f"><label for="l-senha">Senha</label><div class="password-wrap"><input id="l-senha" type="password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="l-senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div>
 <button id="l-entrar">Entrar</button>
 </div>
 <button id="l-forgot" class="lnk">Esqueci minha senha</button><br>
@@ -115,7 +124,7 @@ button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-s
 <div class="f"><label for="c-cep">CEP</label><input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></div>
 </div>
 <div class="card">
-<div class="row"><div><label for="c-senha">Senha</label><input id="c-senha" type="password" autocomplete="new-password"></div><div><label for="c-senha2">Repetir senha</label><input id="c-senha2" type="password" autocomplete="new-password"></div></div>
+<div class="row"><div><label for="c-senha">Senha</label><div class="password-wrap"><input id="c-senha" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="c-senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div><div><label for="c-senha2">Repetir senha</label><div class="password-wrap"><input id="c-senha2" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="c-senha2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div></div>
 <div class="meta">Mínimo de 8 caracteres, com letras e números.</div>
 </div>
 <label class="chk" style="margin-bottom:12px"><input id="c-ok" type="checkbox">Concordo em salvar estes dados neste app.</label>
@@ -133,7 +142,7 @@ button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-s
 </div>
 <div id="r2" style="display:none">
 <div class="f"><label for="r-code">Código recebido por e-mail</label><input id="r-code" inputmode="numeric" autocomplete="one-time-code"></div>
-<div class="row"><div><label for="r-s1">Nova senha</label><input id="r-s1" type="password" autocomplete="new-password"></div><div><label for="r-s2">Repetir senha</label><input id="r-s2" type="password" autocomplete="new-password"></div></div>
+<div class="row"><div><label for="r-s1">Nova senha</label><div class="password-wrap"><input id="r-s1" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="r-s1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div><div><label for="r-s2">Repetir senha</label><div class="password-wrap"><input id="r-s2" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="r-s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div></div>
 <button id="r-ok">Redefinir senha</button>
 </div>
 </div>
@@ -209,7 +218,18 @@ var profile = null, recEmail = "", armed = false, all = [], last = {};
 
 /* ---------- telas ---------- */
 function msg(t, ok) { var m = $("gmsg"); m.textContent = t || ""; m.style.color = ok ? "var(--ac)" : "#c0392b"; }
+function setPasswordVisibility(btn, visible) {
+  $(btn.getAttribute("aria-controls")).type = visible ? "text" : "password";
+  btn.setAttribute("aria-pressed", String(visible));
+  btn.setAttribute("aria-label", visible ? "Ocultar senha" : "Mostrar senha");
+}
+var passwordToggles = document.querySelectorAll(".password-toggle");
+passwordToggles.forEach(function (btn) {
+  btn.addEventListener("click", function () { setPasswordVisibility(btn, btn.getAttribute("aria-pressed") !== "true"); });
+});
+function hidePasswords() { passwordToggles.forEach(function (btn) { setPasswordVisibility(btn, false); }); }
 function show(w) {
+  hidePasswords();
   ["login", "cad", "rec"].forEach(function (v) { $("g-" + v).style.display = w === v ? "block" : "none"; });
   $("g-tabs").style.display = (w === "cad" || w === "login") ? "grid" : "none";
   $("t-in").className = "tab" + (w === "login" ? " on" : "");
