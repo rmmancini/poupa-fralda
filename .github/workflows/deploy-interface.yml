@@ -76,6 +76,21 @@ jobs:
           assert destino in html
           assert origem not in html
           assert destino not in Path("public/index.html").read_text()
+
+          crm = Path("testes/admin.html").read_text()
+
+          marcador = "V1.2 · acesso restrito"
+          assert marcador in crm
+
+          crm = crm.replace(
+              marcador,
+              "V1.2 · AMBIENTE DE TESTES · acesso restrito",
+              1
+          )
+
+          Path("public/admin-teste.html").write_text(crm)
+
+          assert Path("public/admin.html").read_bytes() == Path("producao/admin.html").read_bytes()
           PY
 
       - name: Validar interfaces
@@ -84,7 +99,7 @@ jobs:
           import re
           from pathlib import Path
 
-          for nome in ["index", "teste", "admin"]:
+          for nome in ["index", "teste", "admin", "admin-teste"]:
               html = Path(f"public/{nome}.html").read_text()
               scripts = re.findall(
                   r"<script\b[^>]*>(.*?)</script>",
@@ -99,6 +114,7 @@ jobs:
           node --check /tmp/index.js
           node --check /tmp/teste.js
           node --check /tmp/admin.js
+          node --check /tmp/admin-teste.js
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5
