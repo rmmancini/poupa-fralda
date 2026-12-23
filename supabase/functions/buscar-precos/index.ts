@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
       } catch { console.warn("CACHE_METRICA_FALHA"); }
     }
     async function historico(itens: any[], est: boolean) {
-      if (AMBIENTE !== "producao" || !itens.length) return;
+      if (String(AMBIENTE) !== "producao" || !itens.length) return;
       const m = itens[0];
       try {
         const { error } = await sb.from("pesquisas").insert({ user_id: user!.id, tam, marca: m.marca, loja: m.loja, pu: m.pu, est });
