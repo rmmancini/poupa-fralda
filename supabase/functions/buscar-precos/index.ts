@@ -189,8 +189,49 @@ Responda apenas com JSON valido:
 }
 `;
 
+    // Telemetria de consumo: apenas dados tecnicos, sem prompt, CEP ou usuario.
+    // Valores ausentes permanecem null; zero nao significa consumo desconhecido.
+    const inteiro = (v: unknown): number | null =>
+      typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
+
+    async function registrarConsumo(
+      statusHttp: number | null,
+      statusResposta: string,
+      resposta: any,
+      duracaoMs: number
+    ) {
+      if (!admin) return;
+      try {
+        const uso = resposta?.usage;
+        const chamadas = Array.isArray(resposta?.output)
+          ? resposta.output.filter((o: any) => o?.type === "web_search_call")
+          : null;
+        const { error } = await admin.from("busca_consumo_api").insert({
+          ambiente: AMBIENTE,
+          origem: "usuario",
+          modelo_solicitado: modelo,
+          modelo_resposta: typeof resposta?.model === "string" ? resposta.model : null,
+          status_http: statusHttp,
+          status_resposta: statusResposta,
+          input_tokens: inteiro(uso?.input_tokens),
+          cached_input_tokens: inteiro(uso?.input_tokens_details?.cached_tokens),
+          output_tokens: inteiro(uso?.output_tokens),
+          reasoning_tokens: inteiro(uso?.output_tokens_details?.reasoning_tokens),
+          total_tokens: inteiro(uso?.total_tokens),
+          chamadas_web: chamadas === null ? null : chamadas.length,
+          chamadas_web_concluidas: chamadas === null ? null :
+            chamadas.filter((o: any) => o.status === "completed").length,
+          duracao_ms: Math.max(0, Math.round(duracaoMs)),
+        }).abortSignal(AbortSignal.timeout(3000));
+        if (error) console.warn("CONSUMO_API", error.code);
+      } catch { console.warn("CONSUMO_API_FALHA"); }
+    }
+
     await metrica("miss");
-    const r = await fetch(
+    const inicioApi = performance.now();
+    let r: Response;
+    try {
+      r = await fetch(
       "https://api.openai.com/v1/responses",
       {
         method: "POST",
@@ -210,19 +251,39 @@ Responda apenas com JSON valido:
           store: false,
         }),
       }
-    );
+      );
+    } catch (e) {
+      const status = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")
+        ? "timeout" : "erro_rede";
+      await registrarConsumo(null, status, null, performance.now() - inicioApi);
+      throw e;
+    }
 
     if (!r.ok) {
+      const detalhe = await r.json().catch(() => null);
+      await registrarConsumo(r.status, "erro_http", detalhe, performance.now() - inicioApi);
       console.error("OpenAI API", r.status);
       if (r.status === 429) {
-        const detalhe = await r.json().catch(() => null);
         console.warn("OPENAI_429", detalhe?.error?.code ?? "desconhecido");
         return json({ erro: "Busca temporariamente indisponível por limite ou saldo do serviço. Tente mais tarde." }, 503);
       }
       return json({ erro: "Servico de busca indisponivel." }, 502);
     }
 
-    const data = await r.json();
+    let data: any;
+    try {
+      data = await r.json();
+    } catch (e) {
+      await registrarConsumo(r.status, "resposta_ilegivel", null, performance.now() - inicioApi);
+      throw e;
+    }
+
+    await registrarConsumo(
+      r.status,
+      typeof data?.status === "string" ? data.status : "desconhecido",
+      data,
+      performance.now() - inicioApi
+    );
     const output = data.output ?? [];
 
     if (!output.some((o: any) =>
