@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
           ambiente: AMBIENTE,
           evento,
           chave_busca: chaveMetrica
-        });
+        }).abortSignal(AbortSignal.timeout(3000));
         if (error) console.warn("CACHE_METRICA", error.code);
       } catch { console.warn("CACHE_METRICA_FALHA"); }
     }
@@ -189,6 +189,43 @@ Responda apenas com JSON valido:
 }
 `;
 
+    // Autoriza somente consultas externas. Cache valido retorna antes deste bloco.
+    // Se o Supabase nao puder confirmar a reserva, nao chama a OpenAI.
+    if (!admin) {
+      return json({ erro: "Busca temporariamente indisponível. Tente mais tarde." }, 503);
+    }
+    let reservaId: string;
+    try {
+      const { data: autorizacao, error } = await admin.rpc("busca_reservar_api", {
+        p_ambiente: AMBIENTE,
+        p_origem: "usuario",
+        p_modelo: modelo,
+        p_simular: false,
+      }).abortSignal(AbortSignal.timeout(5000));
+      if (error || !autorizacao || autorizacao.ambiente !== AMBIENTE) {
+        console.warn("ORCAMENTO_AUTORIZACAO_FALHA", error?.code ?? "resposta_invalida");
+        return json({ erro: "Busca temporariamente indisponível. Tente mais tarde." }, 503);
+      }
+      if (autorizacao.autorizado !== true) {
+        const motivo = autorizacao.motivo;
+        console.info("ORCAMENTO_BLOQUEIO", motivo);
+        if (motivo === "limite_diario") {
+          return json({ erro: "Limite diário de novas consultas atingido. Ofertas já consultadas continuam disponíveis quando o cache estiver válido.", codigo: "LIMITE_DIARIO" }, 429);
+        }
+        return json({ erro: "Novas consultas temporariamente indisponíveis. Tente outra combinação já consultada ou volte mais tarde.", codigo: "BUSCA_INDISPONIVEL" }, 503);
+      }
+      if (autorizacao.simulacao !== false ||
+          typeof autorizacao.id_reserva !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(autorizacao.id_reserva)) {
+        console.warn("ORCAMENTO_RESERVA_INVALIDA");
+        return json({ erro: "Busca temporariamente indisponível. Tente mais tarde." }, 503);
+      }
+      reservaId = autorizacao.id_reserva;
+    } catch {
+      console.warn("ORCAMENTO_AUTORIZACAO_FALHA");
+      return json({ erro: "Busca temporariamente indisponível. Tente mais tarde." }, 503);
+    }
+
     // Telemetria de consumo: apenas dados tecnicos, sem prompt, CEP ou usuario.
     // Valores ausentes permanecem null; zero nao significa consumo desconhecido.
     const inteiro = (v: unknown): number | null =>
@@ -206,10 +243,7 @@ Responda apenas com JSON valido:
         const chamadas = Array.isArray(resposta?.output)
           ? resposta.output.filter((o: any) => o?.type === "web_search_call")
           : null;
-        const { error } = await admin.from("busca_consumo_api").insert({
-          ambiente: AMBIENTE,
-          origem: "usuario",
-          modelo_solicitado: modelo,
+        const consumo = {
           modelo_resposta: typeof resposta?.model === "string" ? resposta.model : null,
           status_http: statusHttp,
           status_resposta: statusResposta,
@@ -222,8 +256,20 @@ Responda apenas com JSON valido:
           chamadas_web_concluidas: chamadas === null ? null :
             chamadas.filter((o: any) => o.status === "completed").length,
           duracao_ms: Math.max(0, Math.round(duracaoMs)),
-        }).abortSignal(AbortSignal.timeout(3000));
-        if (error) console.warn("CONSUMO_API", error.code);
+        };
+        // A finalizacao e idempotente. Nunca insere telemetria avulsa:
+        // se ambas as tentativas falharem, a reserva continua comprometida.
+        for (let tentativa = 0; tentativa < 2; tentativa++) {
+          try {
+            const { data: finalizacao, error } = await admin.rpc("busca_finalizar_api", {
+              p_reserva: reservaId,
+              p_consumo: consumo,
+            }).abortSignal(AbortSignal.timeout(3000));
+            if (!error && finalizacao?.finalizado === true) return;
+            console.warn("ORCAMENTO_FINALIZACAO", error?.code ?? "resposta_invalida");
+          } catch { console.warn("ORCAMENTO_FINALIZACAO_FALHA"); }
+        }
+        console.warn("ORCAMENTO_RESERVA_PENDENTE", reservaId);
       } catch { console.warn("CONSUMO_API_FALHA"); }
     }
 
