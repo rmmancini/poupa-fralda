@@ -79,12 +79,12 @@ jobs:
 
           crm = Path("testes/admin.html").read_text()
 
-          marcador = "V1.2 · acesso restrito"
-          assert marcador in crm
+          marcador = " · acesso restrito"
+          assert crm.count(marcador) == 1
 
           crm = crm.replace(
               marcador,
-              "V1.2 · AMBIENTE DE TESTES · acesso restrito",
+              " · AMBIENTE DE TESTES · acesso restrito",
               1
           )
 
