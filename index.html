@@ -90,6 +90,10 @@ button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
 .password-toggle svg{width:22px;height:22px;pointer-events:none}
 .password-toggle .eye-slash{display:none}
 .password-toggle[aria-pressed="true"] .eye-slash{display:block}
+.eng-privacy summary{cursor:pointer;font-weight:700;color:var(--ac)}
+.eng-privacy p{margin:10px 0}
+.eng-privacy .chk{align-items:flex-start}
+.eng-privacy input{flex:none;accent-color:var(--ac);margin-top:4px}
 </style>
 </head>
 <body>
@@ -129,7 +133,7 @@ button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
 </div>
 <label class="chk" style="margin-bottom:12px"><input id="c-ok" type="checkbox">Concordo em salvar estes dados neste app.</label>
 <button id="c-salvar">Criar cadastro</button>
-<p class="meta">Seus dados ficam em um banco protegido, visíveis só para você. A senha é guardada de forma criptografada. Só o CEP é usado nas pesquisas de frete.</p>
+<p class="meta">Seu cadastro e histórico são acessíveis à administração autorizada para suporte e gestão do app. Frete e prazo não são consultados. O monitoramento opcional de pesquisas e cliques pode ser ativado ou desativado após entrar.</p>
 </div>
 
 <div id="g-rec" style="display:none">
@@ -153,6 +157,14 @@ button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
 <main id="app" style="display:none">
 <div style="text-align:right"><button id="sair" class="lnk">Sair</button></div>
 <p class="sub">Escolha o tamanho e veja onde cada fralda sai mais barata.</p>
+<details class="card eng-privacy" id="eng-privacy">
+<summary>Privacidade e uso do app</summary>
+<p class="meta">Se você permitir, registraremos as pesquisas que retornam ofertas, as marcas, produtos e lojas exibidos e os cliques nos links, associados à sua conta, para melhorar o app. Não enviamos CPF, endereço, CEP ou links completos nesse monitoramento.</p>
+<label class="chk"><input id="eng-permitir" type="checkbox" disabled>Permitir monitoramento de pesquisas e cliques</label>
+<p class="meta">É opcional. Ao desativar, os registros desse monitoramento são apagados; seu cadastro e histórico normal permanecem.</p>
+<div id="eng-status" class="meta" role="status" aria-live="polite"></div>
+<button id="eng-retry" type="button" class="lnk" hidden>Consultar preferência novamente</button>
+</details>
 <div class="tabs"><button id="n-busca" class="tab on">Buscar preços</button><button id="n-hist" class="tab">Histórico</button></div>
 
 <section id="v-busca">
@@ -215,6 +227,91 @@ var cfgOk = SUPABASE_URL.indexOf("http") === 0 && SUPABASE_ANON_KEY.length > 20;
 var sb = cfgOk ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 var APP_URL = "https://rmmancini.github.io/poupa-fralda/";
 var profile = null, recEmail = "", armed = false, all = [], last = {};
+var sessionEpoch = 0, currentUserId = null, consentEpoch = 0;
+var engPermit = false, engTrack = null;
+var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
+  /\/poupa-fralda\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
+
+function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
+function resetSessao(uid) {
+  sessionEpoch++; consentEpoch++; currentUserId = uid || null;
+  engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
+  $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
+  $("eng-status").textContent = ""; $("eng-retry").hidden = true; $("eng-privacy").open = false;
+  $("filtros").style.display = "none"; $("aviso").replaceChildren();
+  $("res").replaceChildren(el("div", "msg", "Escolha o tamanho e toque em Buscar melhor preço."));
+  ["h-resumo", "h-compras", "h-pesq", "h-msg"].forEach(function(i){ $(i).replaceChildren(); });
+  $("h-del").textContent = "Excluir minha conta e dados";
+}
+async function carregarPreferencia() {
+  var ep = sessionEpoch, uid = currentUserId, ce = ++consentEpoch;
+  engPermit = false; engTrack = null;
+  $("eng-permitir").disabled = true; $("eng-permitir").checked = false;
+  $("eng-retry").hidden = true; $("eng-status").textContent = "Consultando preferência…";
+  try {
+    var r = await sb.rpc("engajamento_preferencia", {p_permitir: null});
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    if (r.error || typeof r.data !== "boolean") throw Error("preferencia");
+    engPermit = r.data;
+    $("eng-permitir").checked = engPermit; $("eng-permitir").disabled = false;
+    $("eng-status").textContent = engPermit ? "Monitoramento ativado." : "Monitoramento desativado.";
+  } catch(e) {
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    $("eng-status").textContent = "Não foi possível consultar a preferência. Nenhum monitoramento será enviado nesta sessão até confirmar.";
+    $("eng-retry").hidden = false;
+  }
+}
+$("eng-retry").onclick = carregarPreferencia;
+$("eng-permitir").onchange = async function() {
+  var ep = sessionEpoch, uid = currentUserId, novo = this.checked;
+  if (!uid || this.disabled) return;
+  if (!novo && !confirm("Desativar e apagar os registros de monitoramento desta conta?")) { this.checked = true; return; }
+  var ce = ++consentEpoch;
+  engPermit = false; engTrack = null; this.disabled = true;
+  $("eng-status").textContent = "Salvando preferência…";
+  try {
+    var r = await sb.rpc("engajamento_preferencia", {p_permitir: novo});
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    if (r.error || r.data !== novo) throw Error("preferencia");
+    engPermit = novo; this.checked = novo; this.disabled = false;
+    $("eng-status").textContent = novo ? "Ativado para as próximas pesquisas." : "Monitoramento desativado e registros apagados.";
+  } catch(e) {
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    this.checked = false;
+    $("eng-status").textContent = "Não foi possível confirmar a alteração. Monitoramento pausado nesta sessão. Consulte a preferência e tente novamente.";
+    $("eng-retry").hidden = false;
+  }
+};
+function autorizadoEng(t) {
+  return !!t && engPermit && mesmaSessao(t.ep,t.uid) && t.ce === consentEpoch;
+}
+function prepararEng(pedido, ep, uid, ce, permitido) {
+  if (!engAmbiente || !permitido || !engPermit || ce !== consentEpoch ||
+      !mesmaSessao(ep,uid) || !all.length || typeof crypto.randomUUID !== "function") return null;
+  var ids = new Map(), ofertas = all.slice(0,10).map(function(x,i) {
+    ids.set(x,i+1);
+    return {marca:String(x.marca||"").slice(0,160), produto:String(x.produto||"").slice(0,160),
+      loja:String(x.loja||"").slice(0,160), tipo_link:ofertaDestino(x).kind};
+  });
+  return {id:crypto.randomUUID(),ep:ep,uid:uid,ce:ce,ids:ids,ofertas:ofertas,pedido:pedido,
+    origem:last.cache === true ? "cache" : last.cache === false ? "externa" : "desconhecida", promise:null};
+}
+function registrarBuscaEng(t) {
+  if (!autorizadoEng(t)) return;
+  t.promise = Promise.resolve().then(async function() {
+    if (!autorizadoEng(t)) return false;
+    var r = await sb.rpc("engajamento_registrar_busca", {
+      p_id:t.id,p_ambiente:engAmbiente,p_tamanho:t.pedido.tam,p_tipo:t.pedido.tipo,
+      p_marca_solicitada:t.pedido.marca,p_origem:t.origem,p_ofertas:t.ofertas});
+    return !r.error && r.data === true;
+  }).catch(function(){return false;});
+}
+function registrarCliqueEng(t,id) {
+  if (!id || !autorizadoEng(t) || !t.promise) return;
+  t.promise.then(function(ok) {
+    if (ok && autorizadoEng(t)) return sb.rpc("engajamento_registrar_clique", {p_busca_id:t.id,p_oferta_id:id});
+  }).catch(function(){});
+}
 
 /* ---------- telas ---------- */
 function msg(t, ok) { var m = $("gmsg"); m.textContent = t || ""; m.style.color = ok ? "var(--ac)" : "#c0392b"; }
@@ -261,12 +358,14 @@ function senhaErr(a, b) {
 
 /* ---------- autenticação ---------- */
 async function enter(u) {
+  resetSessao(u.id);
+  var ep = sessionEpoch;
   var p = await sb.from("profiles").select("*").eq("id", u.id).maybeSingle();
+  if (!mesmaSessao(ep,u.id)) return;
   profile = p.data || null;
-  var ci = profile ? d(profile.cep) : "";
-  $("cep-info").textContent = ci.length === 8 ? "Frete e prazo calculados para o CEP do seu cadastro: " + ci.slice(0, 5) + "-" + ci.slice(5) : "";
+  $("cep-info").textContent = "Frete e prazo não consultados. Confirme na loja.";
   ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
-  show("app"); showTab("busca");
+  show("app"); showTab("busca"); carregarPreferencia();
 }
 $("t-in").onclick = function () { show("login"); };
 $("t-cad").onclick = function () { show("cad"); };
@@ -331,13 +430,13 @@ $("r-ok").onclick = function () { run(this, async function () {
   await enter(v.data.user);
 }); };
 
-$("sair").onclick = async function () { await sb.auth.signOut(); profile = null; show("login"); };
+$("sair").onclick = async function () { resetSessao(null); show("login"); await sb.auth.signOut(); };
 $("h-del").onclick = async function () {
   if (!armed) { armed = true; this.textContent = "Toque de novo para excluir conta e dados"; return; }
   var r = await sb.rpc("excluir_minha_conta");
   armed = false; this.textContent = "Excluir minha conta e dados";
   if (r.error) { alert("Não foi possível excluir a conta."); return; }
-  await sb.auth.signOut(); profile = null; show("login"); msg("Conta e dados excluídos.", true);
+  resetSessao(null); await sb.auth.signOut(); show("login"); msg("Conta e dados excluídos.", true);
 };
 
 /* ---------- busca de preços ---------- */
@@ -350,18 +449,32 @@ function storeSearch(loja, q) {
 }
 function safeUrl(u) { try { var p = new URL(String(u || "").trim()); return (p.protocol === "https:" || p.protocol === "http:") ? p.href : ""; } catch (e) { return ""; } }
 
+function ofertaDestino(x) {
+    var link = safeUrl(x.url), kind = link ? "direct" : "";
+    if (!link) {
+      var ss = storeSearch(x.loja, [x.marca, x.produto].filter(Boolean).join(" "));
+      if (ss) { link = ss; kind = "store"; }
+      else { link = "https://www.google.com/search?q=" + encodeURIComponent([x.marca, x.produto, x.loja, "comprar"].filter(Boolean).join(" ")); kind = "google"; }
+    }
+  return {link:link,kind:kind};
+}
 $("go").onclick = function () { run(this, async function () {
+  var ep = sessionEpoch, uid = currentUserId, ce = consentEpoch, permitido = engPermit;
+  var pedido = {tam:$("tam").value,tipo:$("tipo").value,marca:$("marca").value};
+  engTrack = null;
   $("aviso").innerHTML = ""; $("filtros").style.display = "none";
   $("res").innerHTML = '<div class="msg">Comparando preços nas lojas. Pode levar até 90 segundos…</div>';
   var btn = $("go"); btn.textContent = "Pesquisando…";
   try {
-    var r = await sb.functions.invoke("buscar-precos", { body: { tam: $("tam").value, tipo: $("tipo").value, marca: $("marca").value, cep: profile ? d(profile.cep) : "" } });
+    var r = await sb.functions.invoke("buscar-precos", { body: pedido });
+    if (!mesmaSessao(ep,uid)) return;
     if (r.error) {
       var m = "Não foi possível concluir a pesquisa. Tente novamente.";
       try { var j = await r.error.context.json(); if (j && j.erro) m = j.erro; } catch (e) {}
+      if (!mesmaSessao(ep,uid)) return;
       $("res").innerHTML = ""; $("res").appendChild(el("div", "msg", m)); return;
     }
-    render(r.data);
+    render(r.data,pedido,ep,uid,ce,permitido);
   } finally { btn.textContent = "Buscar melhor preço"; }
 }); };
 
@@ -372,9 +485,9 @@ function fill(id, k) {
   sel.innerHTML = ""; var o = el("option", "", "Todas"); o.value = ""; sel.appendChild(o);
   names.forEach(function (n) { var p = el("option", "", n); p.value = key(n); sel.appendChild(p); });
 }
-function render(data) {
+function render(data,pedido,ep,uid,ce,permitido) {
   last = data || {};
-  all = (last.itens || []).filter(function (x) { return x && x.unidades > 0 && x.preco_total > 0; });
+  all = (Array.isArray(last.itens) ? last.itens : []).filter(function (x) { return x && x.unidades > 0 && x.preco_total > 0; });
   all.forEach(function (x) {
     x.pu = x.preco_total / x.unidades;
     x.gratis = x.frete_gratis === true || x.frete_valor === 0;
@@ -384,7 +497,9 @@ function render(data) {
   fill("fmarca", "marca"); fill("floja", "loja");
   $("fmin").value = ""; $("fmax").value = ""; $("ffrete").checked = false;
   $("filtros").style.display = all.length ? "block" : "none";
+  try { engTrack = prepararEng(pedido,ep,uid,ce,permitido); } catch(e) { engTrack = null; }
   draw();
+  if (engTrack) registrarBuscaEng(engTrack);
 }
 function draw() {
   var fm = $("fmarca").value, fl = $("floja").value, mn = parseFloat($("fmin").value), mx = parseFloat($("fmax").value), fg = $("ffrete").checked, ord = $("ford").value;
@@ -403,7 +518,7 @@ function draw() {
   var av = $("aviso"); av.innerHTML = "";
   if (itens.some(function (x) { return typeof x.prazo_dias === "number" || (x.fv !== null && !x.gratis); })) av.appendChild(el("div", "warn", "Frete e prazo são estimativas para o seu CEP. Confirme no carrinho da loja."));
   if (last.aviso) av.appendChild(el("div", "warn", last.aviso));
-  if (last.ao_vivo === false) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
+  if (last.ao_vivo === false && last.cache !== true) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
   var res = $("res"); res.innerHTML = "";
   if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhum preço com esses filtros. Ajuste ou limpe os filtros." : "Nenhum preço validado nesta pesquisa.")); return; }
   var maxpu = 0, minpu = Infinity;
@@ -414,13 +529,13 @@ function draw() {
     res.appendChild(eco);
   }
   itens.forEach(function (x, i) {
-    var link = safeUrl(x.url), kind = link ? "direct" : "";
-    if (!link) {
-      var ss = storeSearch(x.loja, [x.marca, x.produto].filter(Boolean).join(" "));
-      if (ss) { link = ss; kind = "store"; }
-      else { link = "https://www.google.com/search?q=" + encodeURIComponent([x.marca, x.produto, x.loja, "comprar"].filter(Boolean).join(" ")); kind = "google"; }
-    }
+    var destino = ofertaDestino(x), link = destino.link, kind = destino.kind;
     var c = el("a", "card" + (i === 0 ? " best" : "")); c.href = link; c.target = "_blank"; c.rel = "noopener noreferrer";
+    var tracking = engTrack, ofertaId = tracking && tracking.ids.get(x);
+    if (ofertaId) {
+      c.addEventListener("click", function(){ registrarCliqueEng(tracking,ofertaId); });
+      c.addEventListener("auxclick", function(e){ if(e.button === 1) registrarCliqueEng(tracking,ofertaId); });
+    }
     var it = el("div", "item"), l = el("div");
     var n = el("div", "name"); n.appendChild(el("span", "rank", (i + 1) + "º")); n.appendChild(document.createTextNode((x.marca || "") + " " + (x.produto || "")));
     var m = el("div", "meta", [x.loja, x.unidades + " un."].filter(Boolean).join(" · "));
@@ -461,8 +576,10 @@ $("n-busca").onclick = function () { showTab("busca"); };
 $("n-hist").onclick = function () { showTab("hist"); };
 
 async function renderHist() {
+  var ep = sessionEpoch, uid = currentUserId;
   var rc = await sb.from("compras").select("*").order("data", { ascending: true }).order("id", { ascending: true });
   var rp = await sb.from("pesquisas").select("*").order("ts", { ascending: false }).limit(20);
+  if (!mesmaSessao(ep,uid)) return;
   var C = (rc.data || []).map(function (c) { return { id: c.id, data: c.data, loja: c.loja, prod: c.prod, tam: c.tam, un: Number(c.un), preco: Number(c.preco) }; });
   var prev = {}, vari = {};
   C.forEach(function (c) { c.pu = c.preco / c.un; var p = prev[c.tam]; if (p) vari[c.id] = (c.pu - p) / p * 100; prev[c.tam] = c.pu; });
@@ -508,6 +625,11 @@ $("h-add").onclick = function () { run(this, async function () {
 }); };
 
 /* ---------- início ---------- */
+if (sb) sb.auth.onAuthStateChange(function(event, session) {
+  if (currentUserId && (event === "SIGNED_OUT" || (session && session.user && session.user.id !== currentUserId))) {
+    resetSessao(null); show("login");
+  }
+});
 (async function () {
   show("login");
   if (!sb) { msg("Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo (veja o README)."); return; }
