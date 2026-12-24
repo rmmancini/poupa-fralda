@@ -19,7 +19,7 @@ body{line-height:1.45} .toolbar>*{min-width:0} .scroll{max-width:100%} table{min
 .perf-day .perf-track{height:10px}.perf-day small{text-align:right;font-variant-numeric:tabular-nums}
 #perfDaily{max-height:440px;overflow:auto}
 @media(max-width:700px){.perf-controls{grid-template-columns:minmax(0,1fr)}.perf-controls>div{min-width:0}.perf-controls input[type=date]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}.perf-controls input[type=date]::-webkit-date-and-time-value{text-align:left}.perf-day{grid-template-columns:72px minmax(0,1fr) 68px;gap:6px}}
-</style></head><body><header><div><h1>Poupa Fralda CRM</h1><small>Painel administrativo · V1.2 · acesso restrito</small></div></header><main><p id="msg" role="status"></p><section id="login"><h2>Entrar no CRM</h2><form id="form"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password" required><button id="enter">Entrar</button></form></section><div id="app" hidden><div class="toolbar"><p id="who"></p><button id="refresh" class="secondary">Atualizar</button><button id="logout" class="secondary">Sair</button></div><section><h2>Visão geral</h2><label for="scope">Base dos indicadores</label><select id="scope"><option value="commercial">Excluir conta administrativa atual</option><option value="all">Todas as contas</option></select><label for="period">Período de cadastro</label><select id="period"><option value="0">Todo o histórico</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select><div id="metrics" class="grid"></div><h2>Cadastros por mês</h2><div id="growth"></div><h2>Inteligência comercial</h2><button id="rankLoad" class="secondary">Carregar rankings e evolução de atividades</button><p id="rankStatus" class="muted"></p><div id="rankings"></div><p class="muted">Compras informadas pelos clientes; pesquisas salvas, não todas as tentativas. Atividade medida pelo último login. O período filtra a data de cadastro, não a data das compras ou pesquisas. Contas de teste não são identificadas automaticamente.</p></section><section id="performance">
+#financial h3{font-size:16px;margin-top:22px}#finProjection{margin-top:12px}#financial .muted{font-size:13px}#performance details{margin-top:20px}#performance summary{cursor:pointer;font-weight:600;color:#49338c}#financial .scroll{margin-bottom:14px}#financial .perf-controls{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){#financial .perf-controls{grid-template-columns:1fr}}</style></head><body><header><div><h1>Poupa Fralda CRM</h1><small>Painel administrativo · V1.3 · acesso restrito</small></div></header><main><p id="msg" role="status"></p><section id="login"><h2>Entrar no CRM</h2><form id="form"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password" required><button id="enter">Entrar</button></form></section><div id="app" hidden><div class="toolbar"><p id="who"></p><button id="refresh" class="secondary">Atualizar</button><button id="logout" class="secondary">Sair</button></div><section><h2>Visão geral</h2><label for="scope">Base dos indicadores</label><select id="scope"><option value="commercial">Excluir conta administrativa atual</option><option value="all">Todas as contas</option></select><label for="period">Período de cadastro</label><select id="period"><option value="0">Todo o histórico</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select><div id="metrics" class="grid"></div><h2>Cadastros por mês</h2><div id="growth"></div><h2>Inteligência comercial</h2><button id="rankLoad" class="secondary">Carregar rankings e evolução de atividades</button><p id="rankStatus" class="muted"></p><div id="rankings"></div><p class="muted">Compras informadas pelos clientes; pesquisas salvas, não todas as tentativas. Atividade medida pelo último login. O período filtra a data de cadastro, não a data das compras ou pesquisas. Contas de teste não são identificadas automaticamente.</p></section><section id="performance">
   <h2>Performance das pesquisas</h2>
   <p class="muted">Indicadores do motor de busca em produção, independentes dos filtros de clientes.</p>
   <div class="perf-controls">
@@ -38,11 +38,30 @@ body{line-height:1.45} .toolbar>*{min-width:0} .scroll{max-width:100%} table{min
     <h3>Cache atual</h3>
     <div id="perfCache" class="grid"></div>
     <p class="muted">O estoque de cache é uma fotografia do momento da consulta, não do período escolhido.</p>
-    <h3>Estimativa de custo e economia</h3>
+    <details><summary>Simulador manual de custo e economia</summary>
     <label for="perfCost">Custo médio estimado por consulta externa (US$)</label>
     <input id="perfCost" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Ex.: 0.10">
     <div id="perfCosts" class="grid"></div>
-    <p class="muted">Estimativa baseada no valor informado. Um miss representa uma tentativa de consulta externa, não necessariamente uma chamada bem-sucedida ou cobrada. O valor real depende do consumo registrado pela OpenAI. Hits indicam reutilização de resultados.</p>
+    <p class="muted">Estimativa baseada no valor informado. Um miss representa uma tentativa de consulta externa, não necessariamente uma chamada bem-sucedida ou cobrada. O valor real depende do consumo registrado pela OpenAI. Hits indicam reutilização de resultados.</p></details>
+  </div>
+</section>
+<section id="financial">
+  <h2>Gestão financeira das pesquisas</h2>
+  <p class="muted">Consumo registrado em produção e valores estimados pelas tarifas cadastradas. Usa o período selecionado em Performance das pesquisas; não consulta a OpenAI.</p>
+  <p id="finStatus" class="muted" role="status"></p>
+  <div id="finResult" hidden>
+    <div id="finMetrics" class="grid"></div>
+    <p id="finCoverage" class="muted"></p>
+    <h3>Custo diário estimado</h3><div id="finDaily" class="scroll"></div>
+    <h3>Consolidado mensal</h3><div id="finMonthly" class="scroll"></div>
+    <button id="finExport" class="secondary" disabled>Exportar financeiro CSV</button>
+    <h3>Projeção mensal</h3>
+    <div class="perf-controls">
+      <div><label for="finVolume">Pesquisas por mês</label><input id="finVolume" type="number" min="0" max="1000000000" step="1" inputmode="numeric" value="1000"></div>
+      <div><label for="finRate">Taxa de cache simulada (%)</label><input id="finRate" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="80"></div>
+    </div>
+    <div id="finProjection" class="grid"></div>
+    <p class="muted">Simulação usando o custo médio das consultas precificadas no período. Não inclui atualizações preventivas, câmbio, tributos ou outros serviços. A taxa simulada não altera o cache.</p>
   </div>
 </section>
 <section><h2>Base de clientes</h2><div class="toolbar"><input id="query" placeholder="Nome, e-mail, celular ou CEP" aria-label="Pesquisar clientes"><select id="filter" aria-label="Filtrar clientes"><option value="all">Todos</option><option value="buyers">Com compras</option><option value="none">Sem compras</option><option value="active">Login nos últimos 30 dias</option><option value="inactive">Sem login nos últimos 30 dias</option></select><button id="export">Exportar CSV</button></div><p id="count" class="muted"></p><div id="clients" class="scroll"></div></section><section id="detail" hidden><div class="toolbar"><h2 id="name"></h2><button id="close" class="secondary">Fechar ficha</button></div><div id="profile"></div><h2>Compras registradas</h2><button id="exportHistory" class="secondary" disabled>Exportar compras CSV</button><div id="purchases" class="scroll"></div><h2>Pesquisas salvas</h2><div id="searches" class="scroll"></div></section></div></main><footer>Uso administrativo · Dados pessoais de acesso restrito</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
@@ -61,7 +80,8 @@ function perfPreset(){
   if(value==='custom')return;
   const end=perfToday();$('perfEnd').value=end;$('perfStart').value=perfAgo(end,Number(value)-1);
 }
-function perfClear(){
+function perfClear(clearFinance=true){
+  if(clearFinance)financeClear();
   perfEpoch++;perfData=null;perfRange=null;
   $('perfResult').hidden=true;$('perfExport').disabled=true;$('perfLoad').disabled=false;
   for(const id of ['perfMetrics','perfSplit','perfDaily','perfCache','perfCosts','perfStatus'])$(id).replaceChildren();
@@ -115,8 +135,9 @@ async function perfLoad(){
   if($('app').hidden)return;
   const run=perfEpoch,start=$('perfStart').value,end=$('perfEnd').value;
   const interval=(Date.parse(end)-Date.parse(start))/86400000;
-  if(!start||!end||!Number.isFinite(interval)||interval<0||interval>366){$('perfStatus').textContent='Escolha um intervalo válido de até 367 dias incluindo as duas datas.';return}
+  if(!start||!end||!Number.isFinite(interval)||interval<0||interval>365){$('perfStatus').textContent='Escolha um intervalo válido de até 366 dias incluindo as duas datas.';return}
   $('perfLoad').disabled=true;$('perfStatus').textContent='Consultando métricas…';
+  void financeLoad(start,end);
   try{
     const d=await rpc('crm_performance',{data_inicio:start,data_fim:end});
     if(run!==perfEpoch||$('app').hidden)return;
@@ -125,7 +146,7 @@ async function perfLoad(){
   }catch(e){
     if(run!==perfEpoch)return;
     if(e?.code==='42501'){fail(e);return}
-    perfClear();$('perfStatus').textContent='Não foi possível consultar as métricas. Tente novamente.';
+    perfClear(false);$('perfStatus').textContent='Não foi possível consultar as métricas. Tente novamente.';
   }finally{if(run===perfEpoch)$('perfLoad').disabled=false}
 }
 $('perfPeriod').onchange=()=>{perfPreset();if($('perfPeriod').value!=='custom')perfLoad();else perfClear()};
@@ -143,6 +164,94 @@ $('perfExport').onclick=()=>{
     [],['Dia','Hits','Misses','Total'],...[...evolucao].sort((a,b)=>a.dia.localeCompare(b.dia)).map(r=>[r.dia,r.hits,r.misses,r.hits+r.misses])
   ]);
 };
+let finEpoch=0,finData=null,finRange=null;
+const finUsd=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:6});
+function finNumber(v,integer=false){
+  if(v===null||v===undefined||v==='')return null;
+  if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)))throw Error('Valor financeiro inválido');
+  const n=Number(v);if(!Number.isFinite(n)||n<0||(integer&&!Number.isSafeInteger(n)))throw Error('Valor financeiro inválido');return n;
+}
+function finCount(v){const n=finNumber(v,true);if(n===null)throw Error('Contagem ausente');return n}
+const finInt=n=>n==null?'—':perfInt(n);
+function financeClear(){
+  finEpoch++;finData=null;finRange=null;$('finResult').hidden=true;$('finExport').disabled=true;
+  for(const id of ['finMetrics','finCoverage','finDaily','finMonthly','finProjection','finStatus'])$(id).replaceChildren();
+}
+function financeValidate(d){
+  if(!d||!Array.isArray(d.diario)||!Array.isArray(d.mensal))throw Error('Resposta financeira inválida');
+  const out={};
+  for(const k of ['consultas','precificadas','sem_estimativa','hits'])out[k]=finCount(d[k]);
+  if(out.precificadas+out.sem_estimativa!==out.consultas)throw Error('Totais inconsistentes');
+  for(const k of ['tokens','chamadas_web'])out[k]=finNumber(d[k],true);
+  for(const k of ['custo_total_usd','custo_medio_usd','tempo_medio_segundos','economia_estimada_usd'])out[k]=finNumber(d[k]);
+  if(!out.precificadas){out.custo_total_usd=null;out.custo_medio_usd=null;out.economia_estimada_usd=null}
+  out.monitoramento_desde=d.monitoramento_desde&&Number.isFinite(Date.parse(d.monitoramento_desde))?d.monitoramento_desde:null;
+  for(const [key,field,pattern] of [['diario','dia',/^\d{4}-\d{2}-\d{2}$/],['mensal','mes',/^\d{4}-\d{2}(?:-01)?$/]]){
+    out[key]=d[key].map(r=>{
+      if(typeof r[field]!=='string'||!pattern.test(r[field]))throw Error('Data financeira inválida');
+      const consultas=finCount(r.consultas),precificadas=finCount(r.precificadas);
+      if(precificadas>consultas)throw Error('Totais financeiros inválidos');
+      return {[field]:r[field],consultas,precificadas,tokens:finNumber(r.tokens,true),custo_usd:precificadas?finNumber(r.custo_usd):null}
+    }).sort((a,b)=>a[field].localeCompare(b[field]));
+  }
+  return out;
+}
+function financeProjection(){
+  if(!finData)return;
+  const v=$('finVolume').value,r=$('finRate').value,volume=Number(v),rate=Number(r),avg=finData.custo_medio_usd;
+  const ok=v!==''&&r!==''&&Number.isSafeInteger(volume)&&volume>=0&&volume<=1000000000&&Number.isFinite(rate)&&rate>=0&&rate<=100;
+  const external=ok?volume*(1-rate/100):null;
+  perfTiles('finProjection',[
+    ['Consultas externas previstas',external==null?'—':external.toLocaleString('pt-BR',{maximumFractionDigits:1})],
+    ['Custo mensal sem cache',ok&&avg!=null?finUsd(volume*avg):'—'],
+    ['Custo mensal com cache',ok&&avg!=null?finUsd(external*avg):'—'],
+    ['Economia mensal estimada',ok&&avg!=null?finUsd((volume-external)*avg):'—']
+  ]);
+}
+function financeRender(){
+  const d=finData;
+  perfTiles('finMetrics',[
+    ['Consultas externas registradas',finInt(d.consultas)],
+    ['Consultas precificadas',finInt(d.precificadas)],
+    ['Consultas sem estimativa',finInt(d.sem_estimativa)],
+    ['Custo total estimado (USD)',finUsd(d.custo_total_usd)],
+    ['Custo médio estimado (USD)',finUsd(d.custo_medio_usd)],
+    ['Economia estimada pelo cache (USD)',finUsd(d.economia_estimada_usd)],
+    ['Tokens registrados',finInt(d.tokens)],
+    ['Chamadas web registradas',finInt(d.chamadas_web)],
+    ['Tempo médio',d.tempo_medio_segundos==null?'—':d.tempo_medio_segundos.toLocaleString('pt-BR',{maximumFractionDigits:1})+' s'],
+    ['Hits no período monitorado',finInt(d.hits)]
+  ]);
+  $('finCoverage').textContent=(d.monitoramento_desde?'Monitoramento desde '+new Date(d.monitoramento_desde).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'. ':'Início do monitoramento não disponível. ')+(d.sem_estimativa?'O custo mostrado é parcial: há consultas sem tarifa ou consumo precificável. ':'')+'Os valores são estimativas, não a fatura da OpenAI. A economia é uma projeção baseada em hits e custo médio das consultas de usuários precificadas.';
+  table($('finDaily'),['Dia','Consultas','Precificadas','Tokens','Custo estimado'],d.diario.map(r=>[date(r.dia),finInt(r.consultas),finInt(r.precificadas),finInt(r.tokens),finUsd(r.custo_usd)]));
+  table($('finMonthly'),['Mês','Consultas','Precificadas','Custo estimado'],d.mensal.map(r=>[r.mes.slice(0,7),finInt(r.consultas),finInt(r.precificadas),finUsd(r.custo_usd)]));
+  financeProjection();$('finResult').hidden=false;$('finExport').disabled=false;
+}
+async function financeLoad(start,end){
+  financeClear();const run=finEpoch;$('finStatus').textContent='Consultando consumo e tarifas…';
+  try{
+    const d=await rpc('crm_financeiro',{data_inicio:start,data_fim:end});
+    if(run!==finEpoch||$('app').hidden)return;
+    finData=financeValidate(d);finRange={start,end};financeRender();
+    $('finStatus').textContent='Período: '+date(start)+' a '+date(end)+' · horário de Brasília';
+  }catch(e){
+    if(run!==finEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    financeClear();$('finStatus').textContent='Não foi possível consultar o financeiro. Toque em Atualizar performance para tentar novamente.';
+  }
+}
+$('finVolume').oninput=financeProjection;$('finRate').oninput=financeProjection;
+$('finExport').onclick=()=>{
+  if(!finData||!finRange)return;
+  const d=finData,fmt=v=>v==null?'':String(v).replace('.',',');
+  csv('poupa-fralda-financeiro.csv',[
+    ['Início','Fim','Consultas','Precificadas','Sem estimativa','Tokens','Chamadas web','Custo total estimado USD','Custo médio estimado USD','Hits monitorados','Economia estimada USD','Tempo médio segundos','Monitoramento desde'],
+    [finRange.start,finRange.end,d.consultas,d.precificadas,d.sem_estimativa,d.tokens,d.chamadas_web,fmt(d.custo_total_usd),fmt(d.custo_medio_usd),d.hits,fmt(d.economia_estimada_usd),fmt(d.tempo_medio_segundos),d.monitoramento_desde],
+    [],['Dia','Consultas','Precificadas','Tokens','Custo estimado USD'],...d.diario.map(r=>[r.dia,r.consultas,r.precificadas,r.tokens,fmt(r.custo_usd)]),
+    [],['Mês','Consultas','Precificadas','Custo estimado USD'],...d.mensal.map(r=>[r.mes,r.consultas,r.precificadas,fmt(r.custo_usd)])
+  ]);
+};
+
 perfPreset();
 
 if(sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')clear()});
