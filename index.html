@@ -1,527 +1,634 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Poupa Fralda">
-<title>Poupa Fralda – preços de fraldas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fafaf7;--card:#fff;--tx:#1f2a24;--mut:#69746d;--ac:#2f7d5b;--acx:#fff;--bd:#e3e6e0;--warn:#fff4d6;--warnx:#6b4e00;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2420;--tx:#e8ede9;--mut:#9aa69f;--ac:#5fc08f;--acx:#0d1a13;--bd:#2c3631;--warn:#3a3112;--warnx:#f0d98a}}
-:root[data-theme="dark"]{--bg:#141816;--card:#1d2420;--tx:#e8ede9;--mut:#9aa69f;--ac:#5fc08f;--acx:#0d1a13;--bd:#2c3631;--warn:#3a3112;--warnx:#f0d98a}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:22px;margin:0 0 4px}
-p.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
-select,input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font-size:16px;font-weight:600}
-button:disabled{opacity:.6}
-.warn{background:var(--warn);color:var(--warnx);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.item{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.rank{font-weight:700;color:var(--ac);margin-right:6px}
-.name{font-weight:600}
-.meta{color:var(--mut);font-size:13px}
-.price{text-align:right;white-space:nowrap}
-.price b{font-size:18px}
-.best{border-color:var(--ac)}
-input[type=checkbox]{width:auto;margin-right:8px;vertical-align:middle}
-.chk{display:flex;align-items:center;font-size:15px;color:var(--tx);margin:0}
-.tag{display:inline-block;font-size:12px;background:var(--ac);color:var(--acx);border-radius:6px;padding:1px 6px;margin-left:6px}
-.msg{color:var(--mut);text-align:center;padding:16px 0;font-size:14px}
-a.card{display:block;color:inherit;text-decoration:none}
-.f{margin-bottom:10px}
-button.lnk{width:auto;background:none;color:var(--ac);padding:4px 0;font-size:14px;font-weight:600}
-.go{color:var(--ac);font-size:13px;font-weight:600;margin-top:6px}
-</style>
-<style>
-:root{--bg:#EEF4FF;--card:#fff;--tx:#14213D;--mut:#5B6785;--ac:#2F6FED;--acx:#fff;--bd:#D3E0FA;--coin:#FFC53D;--coinx:#4A3300;--navy:#14213D}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1730;--card:#17224A;--tx:#EAF0FF;--mut:#9DAAD0;--ac:#6B9BFF;--acx:#0E1730;--bd:#2A3A6E;--navy:#0A1226}}
-:root[data-theme="dark"]{--bg:#0E1730;--card:#17224A;--tx:#EAF0FF;--mut:#9DAAD0;--ac:#6B9BFF;--acx:#0E1730;--bd:#2A3A6E;--navy:#0A1226}
-body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1{font-family:Fredoka,"DM Sans",system-ui,sans-serif;font-weight:600;font-size:26px;letter-spacing:-.2px}
-.hd{background:var(--navy);color:#fff;position:relative}
-.hd .in{max-width:640px;margin:0 auto;padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
-.hd svg{width:52px;height:52px;flex:none}
-.hd .bn{font-family:Fredoka,"DM Sans",sans-serif;font-weight:600;font-size:26px;line-height:1}
-.hd .tg{font-size:13px;color:#BFD0F5;margin-top:4px}
-.hd::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:radial-gradient(circle at 10px 0,var(--navy) 9px,transparent 10px) 0 0/20px 12px repeat-x}
-main{padding-top:28px}
-.card{border:2px solid var(--bd);border-radius:18px;box-shadow:0 3px 0 var(--bd)}
-select,input{border:2px solid var(--bd);border-radius:12px}
-select:focus-visible,input:focus-visible,button:focus-visible,a.card:focus-visible{outline:3px solid var(--coin);outline-offset:1px}
-button{border-radius:14px;font-family:Fredoka,"DM Sans",sans-serif;font-size:17px;box-shadow:0 4px 0 rgba(20,33,61,.35)}
-button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(20,33,61,.35)}
-button.lnk{box-shadow:none;font-family:inherit;font-size:14px}
-button.lnk:active{transform:none}
-a.card.best{border-color:var(--coin);box-shadow:0 4px 0 var(--coin)}
-.badge{display:inline-block;background:var(--coin);color:var(--coinx);font-weight:700;font-size:12px;border-radius:999px;padding:3px 10px;margin-bottom:8px}
-.price{border-left:2px dashed var(--bd);padding-left:12px}
-.price b{font-family:Fredoka,"DM Sans",sans-serif;font-size:20px}
-.best .price b{display:inline-block;background:var(--coin);color:var(--coinx);border-radius:999px;padding:2px 10px}
-.ind{height:8px;border-radius:99px;background:#FFE08A;overflow:hidden;margin-top:10px}
-.ind i{display:block;height:100%;background:var(--ac);border-radius:99px}
-.ind+.meta{margin-top:4px}
-.eco{display:flex;gap:10px;align-items:center;background:var(--navy);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px}
-.coinb{flex:none;width:34px;height:34px;border-radius:50%;background:var(--coin);color:var(--coinx);display:grid;place-items:center;font:600 13px Fredoka,sans-serif;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45)}
-@media (prefers-reduced-motion:no-preference){.best .price b{animation:pop .5s ease-out}}
-@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
-.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px}
-button.tab{background:var(--card);color:var(--tx);border:2px solid var(--bd);box-shadow:0 3px 0 var(--bd);font-size:15px;padding:11px}
-button.tab.on{background:var(--ac);color:var(--acx);border-color:var(--ac);box-shadow:0 3px 0 rgba(20,33,61,.35)}
-.row>div,.item>div:first-child{min-width:0}.item>div:first-child{flex:1;overflow-wrap:anywhere}.price{flex-shrink:0}input,select{min-width:0;max-width:100%}input[type=date]{appearance:none;-webkit-appearance:none;min-height:48px}@media(max-width:360px){.item{flex-wrap:wrap}.price{border-left:0;padding-left:0;text-align:left}}
-.h2{font-family:Fredoka,"DM Sans",sans-serif;font-size:18px;font-weight:600;margin:18px 0 8px}
-</style>
-<style>
-.password-wrap{position:relative;min-width:0}
-.password-wrap input{padding-right:48px}
-button.password-toggle{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:10px;background:transparent;color:var(--mut);box-shadow:none;border:0;display:grid;place-items:center}
-button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
-.password-toggle svg{width:22px;height:22px;pointer-events:none}
-.password-toggle .eye-slash{display:none}
-.password-toggle[aria-pressed="true"] .eye-slash{display:block}
-</style>
-</head>
-<body>
-<header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="#fff"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#2F6FED"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
-
-<main id="gate">
-<h1>Bem-vindo</h1>
-<p class="sub">Entre com seu e-mail e senha ou crie seu cadastro para comparar preços de fraldas.</p>
-<div id="g-tabs" class="tabs"><button id="t-in" class="tab on">Entrar</button><button id="t-cad" class="tab">Criar cadastro</button></div>
-<div id="gmsg" class="msg" style="text-align:left"></div>
-
-<div id="g-login">
-<div class="card">
-<div class="f"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" autocapitalize="none"></div>
-<div class="f"><label for="l-senha">Senha</label><div class="password-wrap"><input id="l-senha" type="password" autocomplete="current-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="l-senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div>
-<button id="l-entrar">Entrar</button>
-</div>
-<button id="l-forgot" class="lnk">Esqueci minha senha</button><br>
-<button id="l-resend" class="lnk">Reenviar confirmação de cadastro</button>
-</div>
-
-<div id="g-cad" style="display:none">
-<div class="card">
-<div class="f"><label for="c-nome">Nome completo</label><input id="c-nome" autocomplete="name"></div>
-<div class="f"><label for="c-cpf">CPF</label><input id="c-cpf" inputmode="numeric" placeholder="000.000.000-00"></div>
-<div class="f"><label for="c-cel">Celular</label><input id="c-cel" inputmode="tel" autocomplete="tel" placeholder="(00) 90000-0000"></div>
-<div class="f"><label for="c-email">E-mail (será o seu login)</label><input id="c-email" type="email" autocomplete="email"></div>
-</div>
-<div class="card">
-<div class="f"><label for="c-rua">Nome da rua</label><input id="c-rua" autocomplete="address-line1"></div>
-<div class="row"><div><label for="c-num">Número</label><input id="c-num"></div><div><label for="c-comp">Complemento (se houver)</label><input id="c-comp"></div></div>
-<div class="f"><label for="c-cep">CEP</label><input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"></div>
-</div>
-<div class="card">
-<div class="row"><div><label for="c-senha">Senha</label><div class="password-wrap"><input id="c-senha" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="c-senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div><div><label for="c-senha2">Repetir senha</label><div class="password-wrap"><input id="c-senha2" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="c-senha2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div></div>
-<div class="meta">Mínimo de 8 caracteres, com letras e números.</div>
-</div>
-<label class="chk" style="margin-bottom:12px"><input id="c-ok" type="checkbox">Concordo em salvar estes dados neste app.</label>
-<button id="c-salvar">Criar cadastro</button>
-<p class="meta">Seus dados ficam em um banco protegido, visíveis só para você. A senha é guardada de forma criptografada. Só o CEP é usado nas pesquisas de frete.</p>
-</div>
-
-<div id="g-rec" style="display:none">
-<div class="card">
-<h2 class="h2" style="margin-top:0">Esqueci minha senha</h2>
-<div id="r1">
-<p class="meta">Informe o e-mail do cadastro e enviaremos um código para criar uma nova senha.</p>
-<div class="f"><label for="r-email">E-mail do cadastro</label><input id="r-email" type="email" autocomplete="email"></div>
-<button id="r-enviar">Enviar código</button>
-</div>
-<div id="r2" style="display:none">
-<div class="f"><label for="r-code">Código recebido por e-mail</label><input id="r-code" inputmode="numeric" autocomplete="one-time-code"></div>
-<div class="row"><div><label for="r-s1">Nova senha</label><div class="password-wrap"><input id="r-s1" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="r-s1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div><div><label for="r-s2">Repetir senha</label><div class="password-wrap"><input id="r-s2" type="password" autocomplete="new-password"><button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" aria-controls="r-s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div></div></div>
-<button id="r-ok">Redefinir senha</button>
-</div>
-</div>
-<button id="r-voltar" class="lnk">Voltar para o login</button>
-</div>
-</main>
-
-<main id="app" style="display:none">
-<div style="text-align:right"><button id="sair" class="lnk">Sair</button></div>
-<p class="sub">Escolha o tamanho e veja onde cada fralda sai mais barata.</p>
-<div class="tabs"><button id="n-busca" class="tab on">Buscar preços</button><button id="n-hist" class="tab">Histórico</button></div>
-
-<section id="v-busca">
-<div class="card">
-<div class="row">
-<div><label for="tam">Tamanho</label>
-<select id="tam"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select></div>
-<div><label for="tipo">Tipo</label>
-<select id="tipo"><option>Descartável</option><option>Ecológica/premium</option><option>Calça (pants)</option></select></div>
-</div>
-<label for="marca">Marca</label>
-<select id="marca" style="margin-bottom:12px"><option value="">Todas as marcas</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Babysec</option><option>Personal</option><option>Cremer</option></select>
-<div id="cep-info" class="meta" style="margin-bottom:12px"></div>
-<button id="go">Buscar melhor preço</button>
-</div>
-
-<div id="filtros" class="card" style="display:none">
-<div class="row"><div><label for="fmarca">Marca</label><select id="fmarca"></select></div><div><label for="floja">Loja</label><select id="floja"></select></div></div>
-<div class="row"><div><label for="fmin">Mín. por fralda (R$)</label><input id="fmin" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="fmax">Máx. por fralda (R$)</label><input id="fmax" type="number" inputmode="decimal" step="0.01" min="0"></div></div>
-<label for="ford">Ordenar por</label><select id="ford" style="margin-bottom:12px"><option value="pu">Preço por fralda</option><option value="pt">Custo total com frete</option></select>
-<label class="chk"><input id="ffrete" type="checkbox">Só frete grátis</label>
-</div>
-<div id="aviso"></div>
-<div id="res"><div class="msg">Escolha o tamanho e toque em Buscar melhor preço.</div></div>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Poupa Fralda | CRM</title><link rel="icon" href="./icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4fa;color:#25213a;font:15px system-ui,sans-serif}header{background:#49338c;color:white;padding:20px}header div,main{max-width:1100px;margin:auto}h1{font-size:24px;margin:0}h2{font-size:19px}small,.muted{color:#716b80}header small{color:#e0d8fa}main{padding:20px 14px}section,.tile{background:white;border:1px solid #e5e0ef;border-radius:14px;padding:18px;margin-bottom:16px}#login{max-width:420px;margin:35px auto}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;border-radius:8px;padding:12px;border:1px solid #d6cfe5;max-width:100%}input,select{width:100%;background:white}button{background:#6246aa;color:white;border:0;cursor:pointer;font-weight:600}button:disabled{opacity:.5}button.secondary{background:#eee9fa;color:#49338c}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar>*{flex:1;min-width:120px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile{margin:0}.tile strong{display:block;font-size:24px;margin-top:8px;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #eee;vertical-align:top}th{color:#716b80;white-space:nowrap}td{overflow-wrap:anywhere}#msg{color:#a12436;white-space:pre-wrap} [hidden]{display:none!important}#detail{scroll-margin-top:12px}footer{text-align:center;color:#716b80;padding:20px;font-size:12px}form button{width:100%;margin-top:16px}.bar{height:8px;background:#eee9fa;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:#6246aa} 
+body{line-height:1.45} .toolbar>*{min-width:0} .scroll{max-width:100%} table{min-width:650px} td{overflow-wrap:normal} .tile strong{font-size:clamp(19px,4vw,26px)} .tile{min-width:0} .rank{margin:12px 0}.rank p{margin:4px 0} #profile p{overflow-wrap:anywhere} .mobile-label{display:none}
+@media(max-width:700px){main{padding:12px}section{padding:14px} .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .tile{padding:12px} .toolbar{display:grid;grid-template-columns:1fr} .toolbar>*{width:100%;min-width:0} table,tbody,tr,td{display:block;width:100%;min-width:0} thead{display:none} tbody tr{border:1px solid #e5e0ef;border-radius:12px;padding:10px;margin:10px 0} td{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;overflow-wrap:anywhere;align-items:start} td>*{min-width:0;text-align:right} td:before{content:attr(data-label);color:#716b80;flex:0 0 34%;font-size:12px} td:last-child:has(button){display:block} td:last-child:has(button):before{display:none} td button{width:100%} input,select{font-size:16px} }
+.perf-controls{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.perf-controls input{min-width:0;min-height:46px}
+.perf-actions{margin-top:12px}
+#performance h3{font-size:15px;margin:22px 0 10px}
+#performance .muted{font-size:13px}
+#perfCosts{margin-top:12px}
+#perfCost{max-width:320px}
+.perf-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:8px 0}
+.perf-legend span{display:flex;align-items:center;gap:6px}
+.perf-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.hit-color{background:#21856b}.miss-color{background:#7957be}
+.perf-track{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#eee9fa}
+.perf-track span{height:100%;display:block}
+.perf-day{display:grid;grid-template-columns:85px minmax(0,1fr) 78px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
+.perf-day .perf-track{height:10px}.perf-day small{text-align:right;font-variant-numeric:tabular-nums}
+#perfDaily{max-height:440px;overflow:auto}
+@media(max-width:700px){.perf-controls{grid-template-columns:minmax(0,1fr)}.perf-controls>div{min-width:0}.perf-controls input[type=date]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}.perf-controls input[type=date]::-webkit-date-and-time-value{text-align:left}.perf-day{grid-template-columns:72px minmax(0,1fr) 68px;gap:6px}}
+#financial h3{font-size:16px;margin-top:22px}#finProjection{margin-top:12px}#financial .muted{font-size:13px}#performance details{margin-top:20px}#performance summary{cursor:pointer;font-weight:600;color:#49338c}#financial .scroll{margin-bottom:14px}#financial .perf-controls{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){#financial .perf-controls{grid-template-columns:1fr}}#budget h3{font-size:16px;margin:20px 0 8px}.budget-toolbar{align-items:end}.budget-state{padding:12px;border-radius:8px;font-weight:600;margin-bottom:16px}.budget-track{height:14px;background:#eee9fa;border-radius:9px;overflow:hidden}.budget-track span{display:block;height:100%;max-width:100%}.budget-state.budget-normal{background:#e5f4ee;color:#146247}.budget-state.budget-aviso{background:#fff5d9;color:#735200}.budget-state.budget-atencao{background:#fff0db;color:#914700}.budget-state.budget-critico{background:#fbe5e8;color:#a12436}.budget-track .budget-normal{background:#21856b}.budget-track .budget-aviso{background:#aa8300}.budget-track .budget-atencao{background:#d17117}.budget-track .budget-critico{background:#a12436}.budget-percent{font-weight:600;margin:8px 0 12px}#budget .muted{font-size:13px}#budEdit summary{cursor:pointer;color:#49338c;font-weight:600;padding:10px 0}#preventive h3{font-size:16px;margin:22px 0 10px}#preventive .muted{font-size:13px}.prev-toolbar{align-items:end}.prev-notice{padding:12px;border-radius:8px;margin-bottom:12px;font-weight:600}.prev-ready{background:#e5f4ee;color:#146247}.prev-wait{background:#fff5d9;color:#735200}.prev-demand{padding:12px;border:1px solid #e5e0ef;border-radius:12px;margin:10px 0}.prev-demand-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.prev-pill{font-size:12px;padding:4px 8px;border-radius:6px;font-weight:600}.prev-demand p{margin:6px 0;font-size:13px}.prev-demand p:last-child{color:#716b80}.prev-demand .bar{margin:8px 0}#engagement h3{font-size:16px;margin:24px 0 10px}
+#engagement .muted{font-size:13px}
+#engagement .eng-rank{display:grid;gap:10px}
+#engagement .eng-item{padding:12px;border:1px solid #e5e0ef;border-radius:12px;min-width:0}
+#engagement .eng-item strong{display:block;overflow-wrap:anywhere}
+#engagement .eng-item p{margin:5px 0;font-size:13px}
+#engagement .eng-track{height:9px;background:#eee9fa;border-radius:9px;overflow:hidden;margin:8px 0}
+#engagement .eng-track span{display:block;background:#21856b;height:100%}
+#engagement .eng-empty{border-radius:10px;padding:12px;background:#f3effa;color:#49338c;margin:12px 0}
+#engagement .eng-ambiente{margin-bottom:12px}
+#engagement .eng-ambiente select{max-width:320px}
+#engagement .eng-notes{margin:12px 0}
+#engagement .scroll table{min-width:480px}
+@media(max-width:700px){#engagement .scroll table{min-width:0}#engagement .eng-ambiente select{max-width:none}}
+</style></head><body><header><div><h1>Poupa Fralda CRM</h1><small>Painel administrativo · V1.6 · acesso restrito</small></div></header><main><p id="msg" role="status"></p><section id="login"><h2>Entrar no CRM</h2><form id="form"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password" required><button id="enter">Entrar</button></form></section><div id="app" hidden><div class="toolbar"><p id="who"></p><button id="refresh" class="secondary">Atualizar</button><button id="logout" class="secondary">Sair</button></div><section><h2>Visão geral</h2><label for="scope">Base dos indicadores</label><select id="scope"><option value="commercial">Excluir conta administrativa atual</option><option value="all">Todas as contas</option></select><label for="period">Período de cadastro</label><select id="period"><option value="0">Todo o histórico</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select><div id="metrics" class="grid"></div><h2>Cadastros por mês</h2><div id="growth"></div><h2>Inteligência comercial</h2><button id="rankLoad" class="secondary">Carregar rankings e evolução de atividades</button><p id="rankStatus" class="muted"></p><div id="rankings"></div><p class="muted">Compras informadas pelos clientes; pesquisas salvas, não todas as tentativas. Atividade medida pelo último login. O período filtra a data de cadastro, não a data das compras ou pesquisas. Contas de teste não são identificadas automaticamente.</p></section><section id="performance">
+  <h2>Performance das pesquisas</h2>
+  <p class="muted">Indicadores do motor de busca em produção, independentes dos filtros de clientes.</p>
+  <div class="perf-controls">
+    <div><label for="perfPeriod">Período</label><select id="perfPeriod"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="custom">Personalizado</option></select></div>
+    <div><label for="perfStart">De</label><input type="date" id="perfStart"></div>
+    <div><label for="perfEnd">Até</label><input type="date" id="perfEnd"></div>
+  </div>
+  <div class="toolbar perf-actions"><button id="perfLoad">Atualizar performance</button><button id="perfExport" class="secondary" disabled>Exportar métricas CSV</button></div>
+  <p id="perfStatus" class="muted" role="status"></p>
+  <div id="perfResult" hidden>
+    <div id="perfMetrics" class="grid"></div>
+    <h3>Distribuição das pesquisas</h3>
+    <div class="perf-legend"><span><i class="hit-color"></i> Cache (hit)</span><span><i class="miss-color"></i> Sem cache (miss)</span></div>
+    <div id="perfSplit" class="perf-track" role="img"></div>
+    <h3>Evolução diária</h3><div id="perfDaily"></div>
+    <h3>Cache atual</h3>
+    <div id="perfCache" class="grid"></div>
+    <p class="muted">O estoque de cache é uma fotografia do momento da consulta, não do período escolhido.</p>
+    <details><summary>Simulador manual de custo e economia</summary>
+    <label for="perfCost">Custo médio estimado por consulta externa (US$)</label>
+    <input id="perfCost" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Ex.: 0.10">
+    <div id="perfCosts" class="grid"></div>
+    <p class="muted">Estimativa baseada no valor informado. Um miss representa uma tentativa de consulta externa, não necessariamente uma chamada bem-sucedida ou cobrada. O valor real depende do consumo registrado pela OpenAI. Hits indicam reutilização de resultados.</p></details>
+  </div>
 </section>
-
-<section id="v-hist" style="display:none">
-<div class="card">
-<h2 class="h2" style="margin-top:0">Registrar compra</h2>
-<div class="row"><div><label for="h-data">Data</label><input id="h-data" type="date"></div><div><label for="h-loja">Loja</label><input id="h-loja"></div></div>
-<div class="f"><label for="h-prod">Marca e produto</label><input id="h-prod" placeholder="Ex.: Pampers Confort Sec"></div>
-<div class="row"><div><label for="h-tam">Tamanho</label><select id="h-tam"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select></div><div><label for="h-un">Fraldas no pacote</label><input id="h-un" type="number" inputmode="numeric" min="1"></div></div>
-<div class="f"><label for="h-preco">Preço pago (R$)</label><input id="h-preco" type="number" inputmode="decimal" step="0.01" min="0"></div>
-<button id="h-add">Salvar compra</button>
-<div id="h-msg" class="meta" style="margin-top:8px"></div>
-</div>
-<div id="h-resumo"></div>
-<h2 class="h2">Minhas compras</h2><div id="h-compras"></div>
-<h2 class="h2">Melhores preços das buscas</h2><div id="h-pesq"></div>
-<button id="h-del" class="lnk" style="margin-top:20px">Excluir minha conta e dados</button>
+<section id="financial">
+  <h2>Gestão financeira das pesquisas</h2>
+  <p class="muted">Consumo registrado em produção e valores estimados pelas tarifas cadastradas. Usa o período selecionado em Performance das pesquisas; não consulta a OpenAI.</p>
+  <p id="finStatus" class="muted" role="status"></p>
+  <div id="finResult" hidden>
+    <div id="finMetrics" class="grid"></div>
+    <p id="finCoverage" class="muted"></p>
+    <h3>Custo diário estimado</h3><div id="finDaily" class="scroll"></div>
+    <h3>Consolidado mensal</h3><div id="finMonthly" class="scroll"></div>
+    <button id="finExport" class="secondary" disabled>Exportar financeiro CSV</button>
+    <h3>Projeção mensal</h3>
+    <div class="perf-controls">
+      <div><label for="finVolume">Pesquisas por mês</label><input id="finVolume" type="number" min="0" max="1000000000" step="1" inputmode="numeric" value="1000"></div>
+      <div><label for="finRate">Taxa de cache simulada (%)</label><input id="finRate" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="80"></div>
+    </div>
+    <div id="finProjection" class="grid"></div>
+    <p class="muted">Simulação usando o custo médio das consultas precificadas no período. Não inclui atualizações preventivas, câmbio, tributos ou outros serviços. A taxa simulada não altera o cache.</p>
+  </div>
 </section>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>
-/* ===== CONFIGURAÇÃO (veja o README.md) ===== */
-var SUPABASE_URL = "https://opiwcoxnsttvdbsjcqnz.supabase.co";
-var SUPABASE_ANON_KEY = "sb_publishable_i-BDINw29BmYqDuGJsYWQA_aD3uYvuB";
-</script>
-<script>
-(function () {
-"use strict";
-var $ = function (i) { return document.getElementById(i); };
-var d = function (s) { return String(s || "").replace(/\D/g, ""); };
-var key = function (s) { return String(s || "").trim().toLowerCase(); };
-var brl = function (n) { return Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
-function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
-
-var cfgOk = SUPABASE_URL.indexOf("http") === 0 && SUPABASE_ANON_KEY.length > 20;
-var sb = cfgOk ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-var APP_URL = "https://rmmancini.github.io/poupa-fralda/";
-var profile = null, recEmail = "", armed = false, all = [], last = {};
-
-/* ---------- telas ---------- */
-function msg(t, ok) { var m = $("gmsg"); m.textContent = t || ""; m.style.color = ok ? "var(--ac)" : "#c0392b"; }
-function setPasswordVisibility(btn, visible) {
-  $(btn.getAttribute("aria-controls")).type = visible ? "text" : "password";
-  btn.setAttribute("aria-pressed", String(visible));
-  btn.setAttribute("aria-label", visible ? "Ocultar senha" : "Mostrar senha");
+<section id="budget">
+  <h2>Controle de orçamento</h2>
+  <p class="muted">Mês corrente e dia de hoje no horário de Brasília. Independente do filtro financeiro.</p>
+  <div class="toolbar budget-toolbar">
+    <div><label for="budEnv">Ambiente monitorado</label><select id="budEnv"><option value="producao">Produção</option><option value="teste">Testes</option></select></div>
+    <button id="budLoad" class="secondary">Atualizar orçamento</button>
+  </div>
+  <p id="budStatus" class="muted" role="status"></p>
+  <div id="budResult" hidden>
+    <div id="budState" class="budget-state" role="status"></div>
+    <h3>Orçamento mensal comprometido</h3>
+    <div class="budget-track" role="img" id="budTrack"><span id="budBar"></span></div>
+    <p id="budPercent" class="budget-percent"></p>
+    <div id="budMetrics" class="grid"></div>
+    <h3>Consultas externas hoje</h3>
+    <div class="budget-track" role="img" id="budDayTrack"><span id="budDayBar"></span></div>
+    <p id="budDayText" class="budget-percent"></p>
+    <div id="budDaily" class="grid"></div>
+    <p class="muted">O valor comprometido inclui consumo estimado, provisões para custos desconhecidos e reservas pendentes. Não equivale à fatura e não é um teto garantido de cobrança. Alertas de 50%, 80% e 100% são exibidos neste painel; não há envio automático de mensagens.</p>
+    <p id="budEditNotice" class="muted"></p>
+    <details id="budEdit">
+      <summary>Alterar limites e disponibilidade</summary>
+      <form id="budForm">
+        <label for="budLimit">Orçamento mensal (US$)</label><input type="number" id="budLimit" min="0" max="10000" step="0.000001" inputmode="decimal" required>
+        <label for="budCount">Limite diário de consultas externas</label><input type="number" id="budCount" min="0" max="10000" step="1" inputmode="numeric" required>
+        <label for="budReserve">Reserva por consulta (US$)</label><input type="number" id="budReserve" min="0.01" max="100" step="0.000001" inputmode="decimal" required>
+        <label for="budEnabled">Novas consultas externas</label><select id="budEnabled"><option value="true">Permitidas</option><option value="false">Pausadas</option></select>
+        <p class="muted">Zero no limite ou pausa impede novas consultas externas; o cache válido continua disponível, sujeito às regras normais de acesso. Alterações afetam apenas o ambiente selecionado.</p>
+        <button id="budSave" type="submit" disabled>Salvar configuração</button>
+      </form>
+    </details>
+  </div>
+</section>
+<section id="preventive">
+  <h2>Cache preventivo</h2>
+  <p class="muted">Demanda e consumo dos últimos 7 dias; elegibilidade e validade do cache no momento da consulta.</p>
+  <div class="toolbar prev-toolbar">
+    <div><label for="prevEnv">Ambiente monitorado</label><select id="prevEnv"><option value="producao">Produção</option><option value="teste">Testes</option></select></div>
+    <button id="prevLoad" class="secondary">Atualizar monitoramento</button>
+  </div>
+  <p id="prevStatus" class="muted" role="status"></p>
+  <div id="prevResult" hidden>
+    <div id="prevNotice" class="prev-notice" role="status"></div>
+    <div id="prevMetrics" class="grid"></div>
+    <h3>Combinações monitoradas</h3>
+    <div id="prevDemand"></div>
+    <p class="muted">Até 5 combinações: mínimo de 3 pesquisas em 2 dias distintos; cache ausente, vencido ou a até 30 minutos de expirar. A elegibilidade não garante autorização financeira nem disponibilidade do limite diário.</p>
+    <h3>Histórico de execuções autorizadas</h3>
+    <div id="prevRuns" class="scroll"></div>
+    <p id="prevCostNote" class="muted"></p>
+    <p class="muted">Uma resposta concluída ou reserva conciliada não comprova atualização do cache. Até 20 registros dos últimos 7 dias. Este painel não executa pesquisas nem ativa agendamentos.</p>
+  </div>
+</section>
+<section id="engagement">
+  <h2>Inteligência de engajamento</h2>
+  <p class="muted">Pesquisas com ofertas de contas que autorizaram o monitoramento. Indicadores independentes dos filtros de clientes e de performance.</p>
+  <div class="eng-ambiente"><label for="engEnv">Ambiente monitorado</label><select id="engEnv"><option value="producao">Produção</option><option value="teste">Testes</option></select></div>
+  <div class="perf-controls">
+    <div><label for="engPeriod">Período de pesquisa</label><select id="engPeriod"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="custom">Personalizado</option></select></div>
+    <div><label for="engStart">De</label><input type="date" id="engStart"></div>
+    <div><label for="engEnd">Até</label><input type="date" id="engEnd"></div>
+  </div>
+  <div class="toolbar perf-actions"><button id="engLoad">Atualizar engajamento</button><button id="engExport" class="secondary" disabled>Exportar engajamento CSV</button></div>
+  <p id="engStatus" class="muted" role="status"></p>
+  <div id="engResult" hidden>
+    <p id="engEmpty" class="eng-empty" hidden>Nenhuma pesquisa monitorada no período. Os indicadores não incluem usuários que não autorizaram a coleta.</p>
+    <div id="engMetrics" class="grid"></div>
+    <p class="muted eng-notes">Taxa por oferta = ofertas com clique único ÷ ofertas apresentadas. Taxa por pesquisa = pesquisas com pelo menos um clique ÷ pesquisas monitoradas. Cliques acumulados nas ofertas das pesquisas do período. Cliques não comprovam compras ou comissões; a coleta no navegador pode não registrar todas as interações.</p>
+    <h3>Lojas mais clicadas</h3><div class="eng-rank" id="engStores"></div>
+    <h3>Produtos mais clicados</h3><div class="eng-rank" id="engProducts"></div>
+    <h3>Marcas solicitadas</h3><div id="engBrands" class="scroll"></div>
+    <h3>Desempenho por tamanho</h3><div id="engSizes" class="scroll"></div>
+    <h3>Desempenho por origem</h3><div id="engOrigins" class="scroll"></div>
+    <p class="muted">Rankings: até 10 lojas, produtos e marcas por período. Os registros são agregados, excluídos quando o cliente revoga a autorização, e não incluem identificadores de clientes na exportação.</p>
+  </div>
+</section>
+<section><h2>Base de clientes</h2><div class="toolbar"><input id="query" placeholder="Nome, e-mail, celular ou CEP" aria-label="Pesquisar clientes"><select id="filter" aria-label="Filtrar clientes"><option value="all">Todos</option><option value="buyers">Com compras</option><option value="none">Sem compras</option><option value="active">Login nos últimos 30 dias</option><option value="inactive">Sem login nos últimos 30 dias</option></select><button id="export">Exportar CSV</button></div><p id="count" class="muted"></p><div id="clients" class="scroll"></div></section><section id="detail" hidden><div class="toolbar"><h2 id="name"></h2><button id="close" class="secondary">Fechar ficha</button></div><div id="profile"></div><h2>Compras registradas</h2><button id="exportHistory" class="secondary" disabled>Exportar compras CSV</button><div id="purchases" class="scroll"></div><h2>Pesquisas salvas</h2><div id="searches" class="scroll"></div></section></div></main><footer>Uso administrativo · Dados pessoais de acesso restrito</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+'use strict';const $=id=>document.getElementById(id), url='https://opiwcoxnsttvdbsjcqnz.supabase.co', key='sb_publishable_i-BDINw29BmYqDuGJsYWQA_aD3uYvuB';const sb=window.supabase?.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'poupa-crm'}});let rankEpoch=0;let clients=[],history=[],selected=null,epoch=0,detailEpoch=0;const money=n=>n==null?'—':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),num=n=>Number(n||0),date=v=>!v?'—':/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):new Date(v).toLocaleString('pt-BR'),active=c=>!!c.last_sign_in_at&&Date.now()-Date.parse(c.last_sign_in_at)<=30*86400000;function node(tag,t){const e=document.createElement(tag);if(t!=null)e.textContent=String(t);return e}function msg(t){$('msg').textContent=t||''}function table(target,headers,rows){target.replaceChildren();if(!rows.length){target.append(node('p','Nenhum registro.'));return}const t=node('table'),head=node('thead'),tr=node('tr');headers.forEach(h=>tr.append(node('th',h)));head.append(tr);t.append(head);const body=node('tbody');rows.forEach(r=>{const row=node('tr');r.forEach((v,i)=>{const td=node('td');td.dataset.label=headers[i];td.append(v instanceof Node?v:node('span',v??'—'));row.append(td)});body.append(row)});t.append(body);target.append(t)}async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}function clear(){engClear(true);prevClear(true);budClear(true);perfClear();$('perfCost').value='';rankEpoch++;epoch++;detailEpoch++;clients=[];history=[];selected=null;for(const id of ['metrics','growth','clients','profile','purchases','searches','name','who','count','rankings','rankStatus'])$(id).replaceChildren();$('detail').hidden=true;$('app').hidden=true;$('login').hidden=false;$('pass').value=''}function fail(e){clear();msg(e?.code==='42501'?'Acesso não autorizado.':'Não foi possível consultar o CRM. Verifique a conexão e tente novamente.');sb.auth.signOut({scope:'local'}).catch(()=>{})}async function load(){const run=++epoch;const data=await rpc('crm_clientes');if(run!==epoch)return;if(!Array.isArray(data))throw Error('Resposta inválida');clients=data;render();$('login').hidden=true;$('app').hidden=false;msg('');void perfLoad();void budLoad();void prevLoad();void engLoad()}function cohort(){const days=Number($('period').value);return clients.filter(c=>($('scope').value==='all'||String(c.email||'').toLowerCase()!==$('who').textContent.toLowerCase())&&(!days||Date.parse(c.created_at)>=Date.now()-days*86400000))}function render(){const clients=cohort();$('rankings').replaceChildren();$('rankStatus').textContent='Rankings sob demanda; históricos completos dos clientes selecionados.';rankEpoch++;const sum=k=>clients.reduce((a,c)=>a+num(c[k]),0),u=sum('total_fraldas'),v=sum('valor_total');$('metrics').replaceChildren();[['Clientes cadastrados',clients.length],['Login em 30 dias',clients.filter(active).length],['Taxa de atividade',clients.length?Math.round(100*clients.filter(active).length/clients.length)+'%':'—'],['Compras registradas',sum('total_compras')],['Pesquisas salvas',sum('total_pesquisas')],['Valor registrado',money(v)],['Fraldas registradas',u],['Preço médio ponderado',u?money(v/u):'—']].forEach(([k,v])=>{const d=node('div');d.className='tile';d.append(node('small',k),node('strong',v));$('metrics').append(d)});const months={};clients.forEach(c=>{if(c.created_at){const k=c.created_at.slice(0,7);months[k]=(months[k]||0)+1}});$('growth').replaceChildren();const max=Math.max(1,...Object.values(months));Object.keys(months).sort().forEach(k=>{const d=node('div');d.append(node('p',k+' · '+months[k]));const b=node('div'),s=node('span');b.className='bar';s.style.width=100*months[k]/max+'%';b.append(s);d.append(b);$('growth').append(d)});renderClients()}function filtered(){const q=$('query').value.toLowerCase().trim(),f=$('filter').value;return cohort().filter(c=>[c.nome,c.email,c.celular,c.cep].some(v=>String(v||'').toLowerCase().includes(q))&&(f==='all'||f==='buyers'&&num(c.total_compras)>0||f==='none'&&!num(c.total_compras)||f==='active'&&active(c)||f==='inactive'&&!active(c)))}function renderClients(){const rows=filtered();$('count').textContent=rows.length+' de '+cohort().length+' clientes';table($('clients'),['Cliente','Compras','Valor','Pesquisas','Ficha'],rows.map(c=>{const b=node('button','Abrir');b.onclick=()=>openDetail(c);const n=node('div');n.append(node('strong',c.nome||'Sem nome'),node('div',c.email));return[n,c.total_compras,money(c.valor_total),c.total_pesquisas,b]}))}async function openDetail(c){const run=++detailEpoch;selected=c;history=[];$('exportHistory').disabled=true;$('detail').hidden=false;$('name').textContent=c.nome||'Cliente';$('profile').replaceChildren();[['E-mail',c.email],['Celular',String(c.celular||'').replace(/^(\d{2})(\d{5})(\d{4})$/,'($1) $2-$3')],['CEP',String(c.cep||'').replace(/^(\d{5})(\d{3})$/,'$1-$2')],['Cadastro',date(c.created_at)],['Último login',date(c.last_sign_in_at)]].forEach(([k,v])=>$('profile').append(node('p',k+': '+(v||'—'))));$('purchases').textContent='Carregando…';$('searches').replaceChildren();$('detail').scrollIntoView({behavior:'smooth'});try{const d=await rpc('crm_historico',{cliente_id:c.id});if(run!==detailEpoch)return;history=d.compras||[];table($('purchases'),['Data','Loja','Produto','Tam.','Un.','Valor','R$/un.'],history.map(b=>[date(b.data),b.loja,b.produto,b.tamanho,b.unidades,money(b.preco),money(b.preco_unitario)]));table($('searches'),['Data','Marca','Tam.','Loja','R$/un.'],(d.pesquisas||[]).map(s=>[date(s.data),s.marca,s.tamanho,s.loja,money(s.preco_unitario)]));$('exportHistory').disabled=!history.length}catch(e){if(run===detailEpoch)fail(e)}}function csv(name,rows){if(!confirm('O arquivo contém dados de uso restrito. Deseja exportar?'))return;const cell=v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob),a=node('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}$('form').onsubmit=async e=>{e.preventDefault();if(!sb){msg('Biblioteca de conexão indisponível. Recarregue a página.');return}$('enter').disabled=true;msg('Autenticando…');try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('pass').value='';if(error){msg('Não foi possível entrar. Confira e-mail e senha.');return}if(await rpc('crm_is_admin')!==true)throw {code:'42501'};$('who').textContent=data.user.email;await load()}catch(e){fail(e)}finally{$('enter').disabled=false}};$('refresh').onclick=async()=>{try{detailEpoch++;$('detail').hidden=true;history=[];selected=null;await load()}catch(e){fail(e)}};$('logout').onclick=async()=>{clear();msg('Sessão encerrada.');await sb.auth.signOut({scope:'local'})};$('scope').onchange=render;$('period').onchange=render;$('rankLoad').onclick=async()=>{const run=++rankEpoch, group=cohort();$('rankings').replaceChildren();$('rankStatus').textContent='Consultando históricos…';const counts={marcas:new Map(),tamanhos:new Map(),lojas:new Map(),compras:new Map(),pesquisas:new Map()};const add=(m,k)=>{k=String(k||'Não informado');m.set(k,(m.get(k)||0)+1)};try{for(let i=0;i<group.length;i++){if(run!==rankEpoch)return;const d=await rpc('crm_historico',{cliente_id:group[i].id});if(run!==rankEpoch)return;for(const x of d.pesquisas||[]){add(counts.marcas,x.marca);add(counts.tamanhos,x.tamanho);add(counts.lojas,x.loja);if(x.data)add(counts.pesquisas,x.data.slice(0,7))}for(const x of d.compras||[]){if(x.data)add(counts.compras,x.data.slice(0,7))}$('rankStatus').textContent=`Consultados ${i+1} de ${group.length} clientes`;}for(const [title,map,chron] of [['Marcas pesquisadas',counts.marcas,false],['Tamanhos pesquisados',counts.tamanhos,false],['Lojas nos resultados salvos',counts.lojas,false],['Compras por mês',counts.compras,true],['Pesquisas por mês',counts.pesquisas,true]]){const box=node('div');box.append(node('h2',title));const entries=[...map].sort((a,b)=>chron?a[0].localeCompare(b[0]):b[1]-a[1]);const rows=chron?entries:entries.slice(0,10);const max=Math.max(1,...rows.map(x=>x[1]));if(!rows.length)box.append(node('p','Sem registros'));for(const [k,v] of rows){const d=node('div');d.className='rank';d.append(node('p',k+' · '+v));const b=node('div'),z=node('span');b.className='bar';z.style.width=100*v/max+'%';b.append(z);d.append(b);box.append(d)}$('rankings').append(box)}$('rankStatus').textContent='Históricos completos da base selecionada; não inclui buscas sem resultado salvo.'}catch(e){if(run===rankEpoch)fail(e)}};$('query').oninput=renderClients;$('filter').onchange=renderClients;$('close').onclick=()=>{detailEpoch++;$('detail').hidden=true;history=[];selected=null;for(const id of ['profile','purchases','searches','name'])$(id).replaceChildren()};$('export').onclick=()=>csv('poupa-fralda-clientes.csv',[['Nome','Email','Celular','CEP','Cadastro','Último login','Compras','Valor total','Fraldas','Pesquisas'],...filtered().map(c=>[c.nome,c.email,c.celular,c.cep,date(c.created_at),date(c.last_sign_in_at),c.total_compras,num(c.valor_total).toFixed(2).replace('.',','),c.total_fraldas,c.total_pesquisas])]);$('exportHistory').onclick=()=>csv('poupa-fralda-compras.csv',[['Data','Loja','Produto','Tamanho','Unidades','Preço','Preço unitário'],...history.map(b=>[date(b.data),b.loja,b.produto,b.tamanho,b.unidades,b.preco,b.preco_unitario])]);// Performance: dados agregados fornecidos pela RPC administrativa.
+let perfEpoch=0, perfData=null, perfRange=null;
+const perfInt=n=>Number(n).toLocaleString('pt-BR');
+const perfUsd=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'USD'});
+function perfToday(){
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const get=k=>p.find(x=>x.type===k).value;
+  return get('year')+'-'+get('month')+'-'+get('day');
 }
-var passwordToggles = document.querySelectorAll(".password-toggle");
-passwordToggles.forEach(function (btn) {
-  btn.addEventListener("click", function () { setPasswordVisibility(btn, btn.getAttribute("aria-pressed") !== "true"); });
-});
-function hidePasswords() { passwordToggles.forEach(function (btn) { setPasswordVisibility(btn, false); }); }
-function show(w) {
-  hidePasswords();
-  ["login", "cad", "rec"].forEach(function (v) { $("g-" + v).style.display = w === v ? "block" : "none"; });
-  $("g-tabs").style.display = (w === "cad" || w === "login") ? "grid" : "none";
-  $("t-in").className = "tab" + (w === "login" ? " on" : "");
-  $("t-cad").className = "tab" + (w === "cad" ? " on" : "");
-  $("gate").style.display = w === "app" ? "none" : "block";
-  $("app").style.display = w === "app" ? "block" : "none";
-  msg("");
+function perfAgo(day,n){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)}
+function perfPreset(){
+  const value=$('perfPeriod').value;
+  if(value==='custom')return;
+  const end=perfToday();$('perfEnd').value=end;$('perfStart').value=perfAgo(end,Number(value)-1);
 }
-async function run(btn, fn) {
-  if (!sb) { msg("Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo (veja o README)."); return; }
-  btn.disabled = true;
-  try { await fn(); } catch (e) { msg("Algo deu errado. Tente novamente."); } finally { btn.disabled = false; }
+function perfClear(clearFinance=true){
+  if(clearFinance)financeClear();
+  perfEpoch++;perfData=null;perfRange=null;
+  $('perfResult').hidden=true;$('perfExport').disabled=true;$('perfLoad').disabled=false;
+  for(const id of ['perfMetrics','perfSplit','perfDaily','perfCache','perfCosts','perfStatus'])$(id).replaceChildren();
+  $('perfSplit').removeAttribute('aria-label');
 }
-
-/* ---------- máscaras e validações ---------- */
-function mask(id, fn) { $(id).addEventListener("input", function () { this.value = fn(d(this.value)); }); }
-mask("c-cpf", function (v) { v = v.slice(0, 11); return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); });
-mask("c-cel", function (v) { v = v.slice(0, 11); if (v.length > 7) return "(" + v.slice(0, 2) + ") " + v.slice(2, 7) + "-" + v.slice(7); if (v.length > 2) return "(" + v.slice(0, 2) + ") " + v.slice(2); return v; });
-mask("c-cep", function (v) { v = v.slice(0, 8); return v.length > 5 ? v.slice(0, 5) + "-" + v.slice(5) : v; });
-function cpfOk(c) {
-  c = d(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
-  for (var t = 9; t < 11; t++) { var s = 0; for (var i = 0; i < t; i++) s += Number(c[i]) * (t + 1 - i); if ((s * 10) % 11 % 10 !== Number(c[t])) return false; }
-  return true;
+function perfTiles(id,entries){
+  const target=$(id);target.replaceChildren();
+  for(const [label,value] of entries){const box=node('div');box.className='tile';box.append(node('small',label),node('strong',value));target.append(box)}
 }
-function senhaErr(a, b) {
-  if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) return "A senha deve ter 8 ou mais caracteres, com letras e números.";
-  return a !== b ? "As senhas não conferem." : "";
+function perfBar(target,hits,misses,max){
+  target.replaceChildren();
+  for(const [value,cls] of [[hits,'hit-color'],[misses,'miss-color']]){const s=node('span');s.className=cls;s.style.width=(max?100*value/max:0)+'%';target.append(s)}
 }
-
-/* ---------- autenticação ---------- */
-async function enter(u) {
-  var p = await sb.from("profiles").select("*").eq("id", u.id).maybeSingle();
-  profile = p.data || null;
-  var ci = profile ? d(profile.cep) : "";
-  $("cep-info").textContent = ci.length === 8 ? "Frete e prazo calculados para o CEP do seu cadastro: " + ci.slice(0, 5) + "-" + ci.slice(5) : "";
-  ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
-  show("app"); showTab("busca");
+function perfCount(n){if(typeof n!=='number'||!Number.isSafeInteger(n)||n<0)throw Error('Métrica inválida');return n}
+function perfValidate(d){
+  if(!d||!Array.isArray(d.evolucao))throw Error('Resposta inválida');
+  const h=perfCount(d.hits),m=perfCount(d.misses),t=perfCount(d.total);
+  if(h+m!==t)throw Error('Totais inconsistentes');
+  perfCount(d.cache_ativo);perfCount(d.cache_total);
+  const days=new Set();let sh=0,sm=0;
+  for(const row of d.evolucao){if(!/^\d{4}-\d{2}-\d{2}$/.test(row.dia)||days.has(row.dia))throw Error('Data inválida');days.add(row.dia);sh+=perfCount(row.hits);sm+=perfCount(row.misses)}
+  if(sh!==h||sm!==m)throw Error('Evolução inconsistente');
+  return d;
 }
-$("t-in").onclick = function () { show("login"); };
-$("t-cad").onclick = function () { show("cad"); };
-$("l-forgot").onclick = function () { show("rec"); $("r1").style.display = "block"; $("r2").style.display = "none"; };
-$("r-voltar").onclick = function () { show("login"); };
-$("l-resend").onclick = function () { run(this, async function () {
-  var em = $("l-email").value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg("Informe seu e-mail no campo de login."); return; }
-  var r = await sb.auth.resend({ type: "signup", email: em, options: { emailRedirectTo: APP_URL } });
-  if (r.error && r.error.status === 429) { msg("Aguarde antes de solicitar outro e-mail."); return; }
-  if (r.error && r.error.status >= 500) { msg("Não foi possível enviar o e-mail. Tente novamente mais tarde."); return; }
-  msg("Se houver um cadastro pendente para este e-mail, enviaremos uma nova confirmação.", true);
-}); };
-
-$("l-entrar").onclick = function () { run(this, async function () {
-  var em = $("l-email").value.trim().toLowerCase(), pw = $("l-senha").value;
-  if (!em || !pw) { msg("Informe e-mail e senha."); return; }
-  var r = await sb.auth.signInWithPassword({ email: em, password: pw });
-  if (r.error) { msg(r.error.message === "Email not confirmed" ? "Confirme seu e-mail antes de entrar." : "E-mail ou senha incorretos."); return; }
-  await enter(r.data.user);
-}); };
-
-$("c-salvar").onclick = function () { run(this, async function () {
-  var v = function (i) { return $(i).value.trim(); };
-  var nome = v("c-nome"), cpf = d(v("c-cpf")), cel = d(v("c-cel")), email = v("c-email").toLowerCase(), rua = v("c-rua"), num = v("c-num"), comp = v("c-comp"), cep = d(v("c-cep")), s1 = $("c-senha").value, s2 = $("c-senha2").value;
-  var err = nome.split(/\s+/).length < 2 ? "Informe o nome completo." :
-    !cpfOk(cpf) ? "CPF inválido." :
-    !/^\d{2}9\d{8}$/.test(cel) ? "Celular inválido. Use DDD + 9 dígitos." :
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "E-mail inválido." :
-    !rua ? "Informe o nome da rua." : !num ? "Informe o número." :
-    cep.length !== 8 ? "CEP inválido." :
-    senhaErr(s1, s2) || (!$("c-ok").checked ? "É necessário concordar em salvar os dados." : "");
-  if (err) { msg(err); return; }
-  msg("Criando cadastro…", true);
-  var r = await sb.auth.signUp({ email: email, password: s1, options: { emailRedirectTo: APP_URL, data: { nome: nome, cpf: cpf, celular: cel, rua: rua, numero: num, complemento: comp, cep: cep } } });
-  if (r.error) {
-    var m = r.error.message || "";
-    msg(r.error.status === 429 ? "Muitas tentativas. Aguarde antes de tentar novamente." : /sending confirmation email/i.test(m) ? "Não foi possível enviar o e-mail de confirmação. Tente novamente mais tarde." : /already registered/i.test(m) ? "Este e-mail já está cadastrado. Entre ou recupere sua senha." : "Não foi possível criar o cadastro. Confira os dados e tente novamente."); return;
+function perfRenderCosts(){
+  if(!perfData)return;
+  const raw=$('perfCost').value,cost=Number(raw),valid=raw!==''&&Number.isFinite(cost)&&cost>=0;
+  const {hits,misses,total}=perfData;
+  perfTiles('perfCosts',[
+    ['Custo estimado sem cache',valid?perfUsd(total*cost):'—'],
+    ['Custo estimado com cache',valid?perfUsd(misses*cost):'—'],
+    ['Economia estimada',valid?perfUsd(hits*cost):'—']
+  ]);
+}
+function perfRender(){
+  const {hits,misses,total,cache_ativo,cache_total,evolucao}=perfData;
+  const rate=total?(100*hits/total).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+  perfTiles('perfMetrics',[['Pesquisas registradas',perfInt(total)],['Respondidas pelo cache',perfInt(hits)],['Consultas externas tentadas',perfInt(misses)],['Taxa de cache',rate]]);
+  perfBar($('perfSplit'),hits,misses,total);
+  $('perfSplit').setAttribute('aria-label',hits+' hits e '+misses+' misses');
+  const list=$('perfDaily');list.replaceChildren();
+  const rows=[...evolucao].sort((a,b)=>a.dia.localeCompare(b.dia));
+  const max=Math.max(1,...rows.map(r=>r.hits+r.misses));
+  if(!rows.length)list.append(node('p','Nenhuma pesquisa registrada no período.'));
+  for(const r of rows){const row=node('div'),bar=node('div');row.className='perf-day';bar.className='perf-track';bar.setAttribute('aria-hidden','true');perfBar(bar,r.hits,r.misses,max);row.append(node('span',date(r.dia)),bar,node('small',r.hits+' H / '+r.misses+' M'));list.append(row)}
+  perfTiles('perfCache',[['Entradas válidas',perfInt(cache_ativo)],['Entradas armazenadas',perfInt(cache_total)],['Entradas expiradas',perfInt(Math.max(0,cache_total-cache_ativo))]]);
+  perfRenderCosts();$('perfResult').hidden=false;$('perfExport').disabled=false;
+}
+async function perfLoad(){
+  perfClear();
+  if($('app').hidden)return;
+  const run=perfEpoch,start=$('perfStart').value,end=$('perfEnd').value;
+  const interval=(Date.parse(end)-Date.parse(start))/86400000;
+  if(!start||!end||!Number.isFinite(interval)||interval<0||interval>365){$('perfStatus').textContent='Escolha um intervalo válido de até 366 dias incluindo as duas datas.';return}
+  $('perfLoad').disabled=true;$('perfStatus').textContent='Consultando métricas…';
+  void financeLoad(start,end);
+  try{
+    const d=await rpc('crm_performance',{data_inicio:start,data_fim:end});
+    if(run!==perfEpoch||$('app').hidden)return;
+    perfData=perfValidate(d);perfRange={start,end};perfRender();
+    $('perfStatus').textContent='Período: '+date(start)+' a '+date(end)+' · horário de Brasília';
+  }catch(e){
+    if(run!==perfEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    perfClear(false);$('perfStatus').textContent='Não foi possível consultar as métricas. Tente novamente.';
+  }finally{if(run===perfEpoch)$('perfLoad').disabled=false}
+}
+$('perfPeriod').onchange=()=>{perfPreset();if($('perfPeriod').value!=='custom')perfLoad();else perfClear()};
+for(const id of ['perfStart','perfEnd'])$(id).onchange=()=>{$('perfPeriod').value='custom';perfClear();$('perfStatus').textContent='Toque em Atualizar performance para consultar o novo período.'};
+$('perfLoad').onclick=perfLoad;
+$('perfCost').oninput=perfRenderCosts;
+$('perfExport').onclick=()=>{
+  if(!perfData||!perfRange)return;
+  const {hits,misses,total,cache_ativo,cache_total,evolucao}=perfData;
+  const raw=$('perfCost').value,n=Number(raw),valid=raw!==''&&Number.isFinite(n)&&n>=0;
+  const fmt=v=>v.toFixed(3).replace('.',',');
+  csv('poupa-fralda-performance.csv',[
+    ['Início','Fim','Hits','Misses','Total','Taxa de cache (%)','Cache válido atual','Cache total atual','Custo unitário estimado (USD)','Custo com cache estimado (USD)','Economia estimada (USD)'],
+    [perfRange.start,perfRange.end,hits,misses,total,total?fmt(100*hits/total):'',cache_ativo,cache_total,valid?fmt(n):'',valid?fmt(misses*n):'',valid?fmt(hits*n):''],
+    [],['Dia','Hits','Misses','Total'],...[...evolucao].sort((a,b)=>a.dia.localeCompare(b.dia)).map(r=>[r.dia,r.hits,r.misses,r.hits+r.misses])
+  ]);
+};
+let finEpoch=0,finData=null,finRange=null;
+const finUsd=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:6});
+function finNumber(v,integer=false){
+  if(v===null||v===undefined||v==='')return null;
+  if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)))throw Error('Valor financeiro inválido');
+  const n=Number(v);if(!Number.isFinite(n)||n<0||(integer&&!Number.isSafeInteger(n)))throw Error('Valor financeiro inválido');return n;
+}
+function finCount(v){const n=finNumber(v,true);if(n===null)throw Error('Contagem ausente');return n}
+const finInt=n=>n==null?'—':perfInt(n);
+function financeClear(){
+  finEpoch++;finData=null;finRange=null;$('finResult').hidden=true;$('finExport').disabled=true;
+  for(const id of ['finMetrics','finCoverage','finDaily','finMonthly','finProjection','finStatus'])$(id).replaceChildren();
+}
+function financeValidate(d){
+  if(!d||!Array.isArray(d.diario)||!Array.isArray(d.mensal))throw Error('Resposta financeira inválida');
+  const out={};
+  for(const k of ['consultas','precificadas','sem_estimativa','hits'])out[k]=finCount(d[k]);
+  if(out.precificadas+out.sem_estimativa!==out.consultas)throw Error('Totais inconsistentes');
+  for(const k of ['tokens','chamadas_web'])out[k]=finNumber(d[k],true);
+  for(const k of ['custo_total_usd','custo_medio_usd','tempo_medio_segundos','economia_estimada_usd'])out[k]=finNumber(d[k]);
+  if(!out.precificadas){out.custo_total_usd=null;out.custo_medio_usd=null;out.economia_estimada_usd=null}
+  out.monitoramento_desde=d.monitoramento_desde&&Number.isFinite(Date.parse(d.monitoramento_desde))?d.monitoramento_desde:null;
+  for(const [key,field,pattern] of [['diario','dia',/^\d{4}-\d{2}-\d{2}$/],['mensal','mes',/^\d{4}-\d{2}(?:-01)?$/]]){
+    out[key]=d[key].map(r=>{
+      if(typeof r[field]!=='string'||!pattern.test(r[field]))throw Error('Data financeira inválida');
+      const consultas=finCount(r.consultas),precificadas=finCount(r.precificadas);
+      if(precificadas>consultas)throw Error('Totais financeiros inválidos');
+      return {[field]:r[field],consultas,precificadas,tokens:finNumber(r.tokens,true),custo_usd:precificadas?finNumber(r.custo_usd):null}
+    }).sort((a,b)=>a[field].localeCompare(b[field]));
   }
-  if (r.data.session) { await enter(r.data.session.user); }
-  else { show("login"); msg("Cadastro criado. Confirme o e-mail que enviamos e depois entre com e-mail e senha.", true); }
-}); };
-
-$("r-enviar").onclick = function () { run(this, async function () {
-  var em = $("r-email").value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg("Informe um e-mail válido."); return; }
-  var r = await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: APP_URL } });
-  if (r.error && r.error.status === 429) { msg("Aguarde antes de pedir outro código."); return; }
-  if (r.error && (r.error.status >= 500 || /sending|smtp/i.test(r.error.message || ""))) { msg("Não foi possível enviar o código. Tente novamente mais tarde."); return; }
-  recEmail = em; $("r1").style.display = "none"; $("r2").style.display = "block";
-  msg("Se o e-mail estiver cadastrado, enviamos um código. Digite-o abaixo.", true);
-}); };
-
-$("r-ok").onclick = function () { run(this, async function () {
-  var code = d($("r-code").value), s1 = $("r-s1").value, s2 = $("r-s2").value;
-  if (code.length < 6) { msg("Digite o código recebido por e-mail."); return; }
-  var e = senhaErr(s1, s2); if (e) { msg(e); return; }
-  var v = await sb.auth.verifyOtp({ email: recEmail, token: code, type: "email" });
-  if (v.error) { msg("Código inválido ou expirado."); return; }
-  var u = await sb.auth.updateUser({ password: s1 });
-  if (u.error) { await sb.auth.signOut({ scope: "local" }); show("rec"); $("r1").style.display = "block"; $("r2").style.display = "none"; msg("Não foi possível salvar a nova senha. Solicite outro código e tente novamente."); return; }
-  await enter(v.data.user);
-}); };
-
-$("sair").onclick = async function () { await sb.auth.signOut(); profile = null; show("login"); };
-$("h-del").onclick = async function () {
-  if (!armed) { armed = true; this.textContent = "Toque de novo para excluir conta e dados"; return; }
-  var r = await sb.rpc("excluir_minha_conta");
-  armed = false; this.textContent = "Excluir minha conta e dados";
-  if (r.error) { alert("Não foi possível excluir a conta."); return; }
-  await sb.auth.signOut(); profile = null; show("login"); msg("Conta e dados excluídos.", true);
+  return out;
+}
+function financeProjection(){
+  if(!finData)return;
+  const v=$('finVolume').value,r=$('finRate').value,volume=Number(v),rate=Number(r),avg=finData.custo_medio_usd;
+  const ok=v!==''&&r!==''&&Number.isSafeInteger(volume)&&volume>=0&&volume<=1000000000&&Number.isFinite(rate)&&rate>=0&&rate<=100;
+  const external=ok?volume*(1-rate/100):null;
+  perfTiles('finProjection',[
+    ['Consultas externas previstas',external==null?'—':external.toLocaleString('pt-BR',{maximumFractionDigits:1})],
+    ['Custo mensal sem cache',ok&&avg!=null?finUsd(volume*avg):'—'],
+    ['Custo mensal com cache',ok&&avg!=null?finUsd(external*avg):'—'],
+    ['Economia mensal estimada',ok&&avg!=null?finUsd((volume-external)*avg):'—']
+  ]);
+}
+function financeRender(){
+  const d=finData;
+  perfTiles('finMetrics',[
+    ['Consultas externas registradas',finInt(d.consultas)],
+    ['Consultas precificadas',finInt(d.precificadas)],
+    ['Consultas sem estimativa',finInt(d.sem_estimativa)],
+    ['Custo total estimado (USD)',finUsd(d.custo_total_usd)],
+    ['Custo médio estimado (USD)',finUsd(d.custo_medio_usd)],
+    ['Economia estimada pelo cache (USD)',finUsd(d.economia_estimada_usd)],
+    ['Tokens registrados',finInt(d.tokens)],
+    ['Chamadas web registradas',finInt(d.chamadas_web)],
+    ['Tempo médio',d.tempo_medio_segundos==null?'—':d.tempo_medio_segundos.toLocaleString('pt-BR',{maximumFractionDigits:1})+' s'],
+    ['Hits no período monitorado',finInt(d.hits)]
+  ]);
+  $('finCoverage').textContent=(d.monitoramento_desde?'Monitoramento desde '+new Date(d.monitoramento_desde).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'. ':'Início do monitoramento não disponível. ')+(d.sem_estimativa?'O custo mostrado é parcial: há consultas sem tarifa ou consumo precificável. ':'')+'Os valores são estimativas, não a fatura da OpenAI. A economia é uma projeção baseada em hits e custo médio das consultas de usuários precificadas.';
+  table($('finDaily'),['Dia','Consultas','Precificadas','Tokens','Custo estimado'],d.diario.map(r=>[date(r.dia),finInt(r.consultas),finInt(r.precificadas),finInt(r.tokens),finUsd(r.custo_usd)]));
+  table($('finMonthly'),['Mês','Consultas','Precificadas','Custo estimado'],d.mensal.map(r=>[r.mes.slice(0,7),finInt(r.consultas),finInt(r.precificadas),finUsd(r.custo_usd)]));
+  financeProjection();$('finResult').hidden=false;$('finExport').disabled=false;
+}
+async function financeLoad(start,end){
+  financeClear();const run=finEpoch;$('finStatus').textContent='Consultando consumo e tarifas…';
+  try{
+    const d=await rpc('crm_financeiro',{data_inicio:start,data_fim:end});
+    if(run!==finEpoch||$('app').hidden)return;
+    finData=financeValidate(d);finRange={start,end};financeRender();
+    $('finStatus').textContent='Período: '+date(start)+' a '+date(end)+' · horário de Brasília';
+  }catch(e){
+    if(run!==finEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    financeClear();$('finStatus').textContent='Não foi possível consultar o financeiro. Toque em Atualizar performance para tentar novamente.';
+  }
+}
+$('finVolume').oninput=financeProjection;$('finRate').oninput=financeProjection;
+$('finExport').onclick=()=>{
+  if(!finData||!finRange)return;
+  const d=finData,fmt=v=>v==null?'':String(v).replace('.',',');
+  csv('poupa-fralda-financeiro.csv',[
+    ['Início','Fim','Consultas','Precificadas','Sem estimativa','Tokens','Chamadas web','Custo total estimado USD','Custo médio estimado USD','Hits monitorados','Economia estimada USD','Tempo médio segundos','Monitoramento desde'],
+    [finRange.start,finRange.end,d.consultas,d.precificadas,d.sem_estimativa,d.tokens,d.chamadas_web,fmt(d.custo_total_usd),fmt(d.custo_medio_usd),d.hits,fmt(d.economia_estimada_usd),fmt(d.tempo_medio_segundos),d.monitoramento_desde],
+    [],['Dia','Consultas','Precificadas','Tokens','Custo estimado USD'],...d.diario.map(r=>[r.dia,r.consultas,r.precificadas,r.tokens,fmt(r.custo_usd)]),
+    [],['Mês','Consultas','Precificadas','Custo estimado USD'],...d.mensal.map(r=>[r.mes,r.consultas,r.precificadas,fmt(r.custo_usd)])
+  ]);
 };
 
-/* ---------- busca de preços ---------- */
-var LOJAS = [["mercado livre", "https://lista.mercadolivre.com.br/{d}"], ["amazon", "https://www.amazon.com.br/s?k={q}"], ["drogasil", "https://www.drogasil.com.br/search?w={q}"], ["raia", "https://www.drogaraia.com.br/search?w={q}"], ["magazine luiza", "https://www.magazineluiza.com.br/busca/{q}/"], ["magalu", "https://www.magazineluiza.com.br/busca/{q}/"], ["americanas", "https://www.americanas.com.br/busca/{q}"], ["carrefour", "https://www.carrefour.com.br/busca/{q}"], ["pao de acucar", "https://www.paodeacucar.com/busca?terms={q}"], ["shopee", "https://shopee.com.br/search?keyword={q}"], ["casas bahia", "https://www.casasbahia.com.br/{d}/b"]];
-function storeSearch(loja, q) {
-  var n = key(loja).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  for (var i = 0; i < LOJAS.length; i++) if (n.indexOf(LOJAS[i][0]) > -1)
-    return LOJAS[i][1].replace("{q}", encodeURIComponent(q)).replace("{d}", encodeURIComponent(q.trim().replace(/\s+/g, "-")));
-  return "";
+let budEpoch=0,budData=null,budBusy=false;
+const budTestPage=location.pathname.endsWith('/admin-teste.html');
+const budEnvLabel=e=>e==='teste'?'Testes':'Produção';
+const budStatuses={operacional:'Novas consultas autorizáveis pelo orçamento',pausado:'Novas consultas pausadas',limite_diario:'Limite diário atingido',orcamento_insuficiente:'Orçamento insuficiente para nova reserva'};
+const budAlerts={normal:'Abaixo de 50%',aviso:'Alerta: 50% ou mais',atencao:'Atenção: 80% ou mais',critico:'Crítico: orçamento esgotado ou zerado'};
+function budControls(){
+  $('budEnv').disabled=budBusy;$('budLoad').disabled=budBusy;
+  const edit=!!budData&&!(budTestPage&&budData.ambiente==='producao');
+  $('budEdit').hidden=!edit;
+  for(const id of ['budLimit','budCount','budReserve','budEnabled','budSave'])$(id).disabled=budBusy||!edit;
 }
-function safeUrl(u) { try { var p = new URL(String(u || "").trim()); return (p.protocol === "https:" || p.protocol === "http:") ? p.href : ""; } catch (e) { return ""; } }
-
-$("go").onclick = function () { run(this, async function () {
-  $("aviso").innerHTML = ""; $("filtros").style.display = "none";
-  $("res").innerHTML = '<div class="msg">Comparando preços nas lojas. Pode levar até 90 segundos…</div>';
-  var btn = $("go"); btn.textContent = "Pesquisando…";
-  try {
-    var r = await sb.functions.invoke("buscar-precos", { body: { tam: $("tam").value, tipo: $("tipo").value, marca: $("marca").value, cep: profile ? d(profile.cep) : "" } });
-    if (r.error) {
-      var m = "Não foi possível concluir a pesquisa. Tente novamente.";
-      try { var j = await r.error.context.json(); if (j && j.erro) m = j.erro; } catch (e) {}
-      $("res").innerHTML = ""; $("res").appendChild(el("div", "msg", m)); return;
-    }
-    render(r.data);
-  } finally { btn.textContent = "Buscar melhor preço"; }
-}); };
-
-function fill(id, k) {
-  var sel = $(id), seen = {}, names = [];
-  all.forEach(function (x) { var v = key(x[k]); if (v && !seen[v]) { seen[v] = 1; names.push(String(x[k]).trim()); } });
-  names.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
-  sel.innerHTML = ""; var o = el("option", "", "Todas"); o.value = ""; sel.appendChild(o);
-  names.forEach(function (n) { var p = el("option", "", n); p.value = key(n); sel.appendChild(p); });
+function budClear(reset=false){
+  budEpoch++;budData=null;budBusy=false;$('budResult').hidden=true;$('budEdit').open=false;
+  for(const id of ['budStatus','budState','budPercent','budMetrics','budDayText','budDaily','budEditNotice'])$(id).replaceChildren();
+  for(const id of ['budLimit','budCount','budReserve','budEnabled'])$(id).value='';
+  if(reset)$('budEnv').value=budTestPage?'teste':'producao';
+  budControls();
 }
-function render(data) {
-  last = data || {};
-  all = (last.itens || []).filter(function (x) { return x && x.unidades > 0 && x.preco_total > 0; });
-  all.forEach(function (x) {
-    x.pu = x.preco_total / x.unidades;
-    x.gratis = x.frete_gratis === true || x.frete_valor === 0;
-    x.fv = x.gratis ? 0 : (typeof x.frete_valor === "number" && x.frete_valor >= 0 ? x.frete_valor : null);
-    x.pt = x.fv === null ? null : (x.preco_total + x.fv) / x.unidades;
-  });
-  fill("fmarca", "marca"); fill("floja", "loja");
-  $("fmin").value = ""; $("fmax").value = ""; $("ffrete").checked = false;
-  $("filtros").style.display = all.length ? "block" : "none";
-  draw();
-}
-function draw() {
-  var fm = $("fmarca").value, fl = $("floja").value, mn = parseFloat($("fmin").value), mx = parseFloat($("fmax").value), fg = $("ffrete").checked, ord = $("ford").value;
-  var itens = all.filter(function (x) {
-    if (fm && key(x.marca) !== fm) return false;
-    if (fl && key(x.loja) !== fl) return false;
-    if (!isNaN(mn) && x.pu < mn) return false;
-    if (!isNaN(mx) && x.pu > mx) return false;
-    if (fg && !x.gratis) return false;
-    return true;
-  });
-  itens.sort(function (a, b) {
-    var ka = ord === "pt" ? (a.pt === null ? Infinity : a.pt) : a.pu, kb = ord === "pt" ? (b.pt === null ? Infinity : b.pt) : b.pu;
-    return (ka - kb) || (a.pu - b.pu);
-  });
-  var av = $("aviso"); av.innerHTML = "";
-  if (itens.some(function (x) { return typeof x.prazo_dias === "number" || (x.fv !== null && !x.gratis); })) av.appendChild(el("div", "warn", "Frete e prazo são estimativas para o seu CEP. Confirme no carrinho da loja."));
-  if (last.aviso) av.appendChild(el("div", "warn", last.aviso));
-  if (last.ao_vivo === false) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
-  var res = $("res"); res.innerHTML = "";
-  if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhum preço com esses filtros. Ajuste ou limpe os filtros." : "Nenhum preço validado nesta pesquisa.")); return; }
-  var maxpu = 0, minpu = Infinity;
-  itens.forEach(function (x) { if (x.pu > maxpu) maxpu = x.pu; if (x.pu < minpu) minpu = x.pu; });
-  if (itens.length > 1 && (maxpu - minpu) * 100 >= 0.01) {
-    var eco = el("div", "eco"); eco.appendChild(el("span", "coinb", "R$"));
-    eco.appendChild(el("span", "", "Escolhendo a mais barata, você economiza " + brl((maxpu - minpu) * 100) + " a cada 100 fraldas."));
-    res.appendChild(eco);
+function budValidate(d,env){
+  if(!d||d.ambiente!==env||typeof d.permitir_buscas_externas!=='boolean'||typeof d.atualizado_em!=='string'||!Number.isFinite(Date.parse(d.atualizado_em))||!Object.hasOwn(budStatuses,d.status)||!Object.hasOwn(budAlerts,d.alerta))throw Error('Orçamento inválido');
+  const o={...d};
+  for(const k of ['orcamento_usd','custo_precificado_usd','consumido_usd','reservado_usd','comprometido_usd','disponivel_usd','reserva_por_consulta_usd']){
+    o[k]=finNumber(d[k]);if(o[k]===null)throw Error('Valor ausente');
   }
-  itens.forEach(function (x, i) {
-    var link = safeUrl(x.url), kind = link ? "direct" : "";
-    if (!link) {
-      var ss = storeSearch(x.loja, [x.marca, x.produto].filter(Boolean).join(" "));
-      if (ss) { link = ss; kind = "store"; }
-      else { link = "https://www.google.com/search?q=" + encodeURIComponent([x.marca, x.produto, x.loja, "comprar"].filter(Boolean).join(" ")); kind = "google"; }
-    }
-    var c = el("a", "card" + (i === 0 ? " best" : "")); c.href = link; c.target = "_blank"; c.rel = "noopener noreferrer";
-    var it = el("div", "item"), l = el("div");
-    var n = el("div", "name"); n.appendChild(el("span", "rank", (i + 1) + "º")); n.appendChild(document.createTextNode((x.marca || "") + " " + (x.produto || "")));
-    var m = el("div", "meta", [x.loja, x.unidades + " un."].filter(Boolean).join(" · "));
-    if (x.gratis) m.appendChild(el("span", "tag", "frete grátis"));
-    l.appendChild(n); l.appendChild(m);
-    if (x.observacao) l.appendChild(el("div", "meta", x.observacao));
-    var fi = [];
-    if (x.fv !== null && !x.gratis) fi.push("frete ~" + brl(x.fv));
-    if (typeof x.prazo_dias === "number" && x.prazo_dias > 0) fi.push("prazo ~" + x.prazo_dias + (x.prazo_dias === 1 ? " dia útil" : " dias úteis"));
-    if (fi.length) l.appendChild(el("div", "meta", fi.join(" · ")));
-    l.appendChild(el("div", "go", kind === "direct" ? "Ver na loja ↗" : kind === "store" ? "Buscar no site da loja ↗" : "Buscar no Google ↗"));
-    var p = el("div", "price"); p.appendChild(el("b", "", brl(x.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pacote " + brl(x.preco_total)));
-    if (x.pt !== null && !x.gratis && x.fv > 0) p.appendChild(el("div", "meta", "com frete " + brl(x.pt) + "/un."));
-    it.appendChild(l); it.appendChild(p); c.appendChild(it);
-    if (i === 0) c.insertBefore(el("div", "badge", ord === "pt" && x.pt !== null ? "Menor custo com frete" : "Menor preço por fralda"), it);
-    var sv = maxpu > 0 ? Math.round((maxpu - x.pu) / maxpu * 100) : 0;
-    if (itens.length > 1 && sv > 0) {
-      var ind = el("div", "ind"), f2 = document.createElement("i"); f2.style.width = Math.max(sv, 4) + "%"; ind.appendChild(f2);
-      c.appendChild(ind); c.appendChild(el("div", "meta", sv + "% mais barata que a mais cara"));
-    }
-    res.appendChild(c);
+  for(const k of ['consultas_hoje','limite_diario','consultas_restantes_hoje','reservas_pendentes'])o[k]=finCount(d[k]);
+  o.percentual_consumido=finNumber(d.percentual_consumido);
+  return o;
+}
+function budBar(id,track,pct,label,level){
+  $(id).style.width=Math.min(100,Math.max(0,pct))+'%';$(id).className='budget-'+level;
+  $(track).setAttribute('aria-label',label);
+}
+function budRender(){
+  const d=budData,p=d.percentual_consumido;
+  const state=$('budState');state.className='budget-state budget-'+(d.status==='operacional'?d.alerta:'critico');
+  state.textContent=budEnvLabel(d.ambiente)+' · '+budStatuses[d.status]+' · '+budAlerts[d.alerta];
+  const pct=p==null?'Orçamento zerado':p.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% comprometido';
+  $('budPercent').textContent=pct;budBar('budBar','budTrack',p==null?100:p,pct,d.alerta);
+  perfTiles('budMetrics',[
+    ['Orçamento mensal',finUsd(d.orcamento_usd)],
+    ['Saldo disponível',finUsd(d.disponivel_usd)],
+    ['Custo precificado',finUsd(d.custo_precificado_usd)],
+    ['Consumo com provisões',finUsd(d.consumido_usd)],
+    ['Reservas pendentes',finUsd(d.reservado_usd)],
+    ['Total comprometido',finUsd(d.comprometido_usd)]
+  ]);
+  const day=d.consultas_hoje+' de '+d.limite_diario+' consultas externas';$('budDayText').textContent=day;
+  const dayPct=d.limite_diario?100*d.consultas_hoje/d.limite_diario:100;
+  budBar('budDayBar','budDayTrack',dayPct,day,dayPct>=100?'critico':dayPct>=80?'atencao':'normal');
+  perfTiles('budDaily',[
+    ['Consultas restantes hoje',finInt(d.consultas_restantes_hoje)],
+    ['Reservas em aberto',finInt(d.reservas_pendentes)],
+    ['Reserva por consulta',finUsd(d.reserva_por_consulta_usd)]
+  ]);
+  $('budLimit').value=String(d.orcamento_usd);$('budCount').value=String(d.limite_diario);$('budReserve').value=String(d.reserva_por_consulta_usd);$('budEnabled').value=String(d.permitir_buscas_externas);
+  $('budEditNotice').textContent=budTestPage&&d.ambiente==='producao'?'Produção disponível apenas para consulta nesta interface de testes.':'Última alteração da configuração: '+new Date(d.atualizado_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  $('budResult').hidden=false;budControls();
+}
+async function budLoad(){
+  if(budBusy||$('app').hidden)return;
+  budClear();const run=budEpoch,env=$('budEnv').value;
+  budBusy=true;budControls();$('budStatus').textContent='Consultando orçamento…';
+  try{
+    const data=await rpc('crm_orcamento',{p_ambiente:env});
+    if(run!==budEpoch||$('app').hidden)return;
+    budData=budValidate(data,env);budRender();
+    $('budStatus').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  }catch(e){
+    if(run!==budEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    budClear();$('budStatus').textContent='Não foi possível consultar o orçamento. Tente novamente.';
+  }finally{if(run===budEpoch){budBusy=false;budControls()}}
+}
+function budInput(id,min,max,integer=false){
+  const s=String($(id).value),n=Number(s);
+  if(!/^\d+(?:\.\d{1,6})?$/.test(s)||!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isSafeInteger(n)))throw Error('Valor inválido');
+  return n;
+}
+async function budSave(e){
+  e.preventDefault();if(!budData||budBusy||$('app').hidden)return;
+  const env=budData.ambiente;if(env!==$('budEnv').value||budTestPage&&env==='producao')return;
+  let limit,count,reserve,enabled;
+  try{limit=budInput('budLimit',0,10000);count=budInput('budCount',0,10000,true);reserve=budInput('budReserve',0.01,100);const s=$('budEnabled').value;if(s!=='true'&&s!=='false')throw Error();enabled=s==='true';}
+  catch{$('budStatus').textContent='Confira os limites, usando até seis casas decimais nos valores em dólar.';return}
+  if(!confirm('Alterar orçamento de '+budEnvLabel(env)+'?\nMensal: '+finUsd(limit)+'\nDiário: '+count+'\nReserva: '+finUsd(reserve)+'\nConsultas externas: '+(enabled?'permitidas':'pausadas')+'\nEsta mudança afeta o serviço imediatamente.'))return;
+  const version=budData.atualizado_em,run=++budEpoch;
+  budBusy=true;budControls();$('budStatus').textContent='Salvando configuração…';
+  try{
+    const data=await rpc('crm_atualizar_orcamento',{p_ambiente:env,p_limite_mensal_usd:limit,p_limite_diario:count,p_reserva_por_consulta_usd:reserve,p_permitir_buscas_externas:enabled,p_versao:version});
+    if(run!==budEpoch||$('app').hidden)return;
+    budData=budValidate(data,env);budRender();$('budEdit').open=false;$('budStatus').textContent='Configuração salva com sucesso.';
+  }catch(e){
+    if(run!==budEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    budClear();$('budStatus').textContent=e?.code==='40001'?'A configuração mudou. Atualize o orçamento antes de salvar novamente.':'Não foi possível confirmar o salvamento. Atualize o orçamento para verificar a configuração antes de tentar novamente.';
+  }finally{if(run===budEpoch){budBusy=false;budControls()}}
+}
+$('budEnv').value=budTestPage?'teste':'producao';
+$('budEnv').onchange=budLoad;$('budLoad').onclick=budLoad;$('budForm').onsubmit=budSave;
+
+let prevEpoch=0,prevData=null,prevBusy=false;
+function prevControls(){ $('prevEnv').disabled=prevBusy;$('prevLoad').disabled=prevBusy; }
+function prevClear(reset=false){
+  prevEpoch++;prevData=null;prevBusy=false;$('prevResult').hidden=true;
+  for(const id of ['prevStatus','prevNotice','prevMetrics','prevDemand','prevRuns','prevCostNote'])$(id).replaceChildren();
+  if(reset)$('prevEnv').value=budTestPage?'teste':'producao';
+  prevControls();
+}
+function prevDate(v){
+  if(v==null)return '—';
+  if(typeof v!=='string'||!Number.isFinite(Date.parse(v)))throw Error('Data inválida');
+  return new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+}
+function prevCombo(chave,amb){
+  try{
+    const v=JSON.parse(chave);
+    if(!Array.isArray(v)||v.length!==5||v[0]!==amb||v[1]!=='v1'||!['RN','P','M','G','XG','XXG'].includes(v[2])||typeof v[3]!=='string'||typeof v[4]!=='string')throw Error();
+    const cap=s=>s?s.charAt(0).toLocaleUpperCase('pt-BR')+s.slice(1):'';
+    return {title:v[2]+' · '+(cap(v[4])||'Todas as marcas'),type:cap(v[3])};
+  }catch{return {title:'Combinação não reconhecida',type:'—'}}
+}
+function prevValidate(d,env){
+  if(!d||d.ambiente!==env||!Array.isArray(d.planejamento)||!Array.isArray(d.execucoes_recentes))throw Error('Resposta inválida');
+  const o={...d};
+  for(const k of ['combinacoes_monitoradas','elegiveis','execucoes_hoje','limite_diario','reservas_pendentes','consultas_7_dias','consultas_precificadas_7_dias'])o[k]=finCount(d[k]);
+  if(o.consultas_precificadas_7_dias>o.consultas_7_dias||o.combinacoes_monitoradas!==d.planejamento.length||o.elegiveis!==d.planejamento.filter(x=>x.elegivel===true).length)throw Error('Totais inconsistentes');
+  o.custo_7_dias_usd=finNumber(d.custo_7_dias_usd);
+  if(!o.consultas_precificadas_7_dias)o.custo_7_dias_usd=null;
+  o.planejamento=d.planejamento.map(r=>{
+    if(typeof r.elegivel!=='boolean'||typeof r.chave!=='string')throw Error('Planejamento inválido');
+    return {...prevCombo(r.chave,env),pesquisas:finCount(r.pesquisas),dias:finCount(r.dias_distintos),expira:r.expira_em==null?'Sem entrada':prevDate(r.expira_em),elegivel:r.elegivel}
   });
+  o.execucoes_recentes=d.execucoes_recentes.map(r=>{
+    if(typeof r.chave!=='string'||typeof r.reserva_financeira!=='boolean'||typeof r.conciliado!=='boolean')throw Error('Execução inválida');
+    return {...prevCombo(r.chave,env),data:prevDate(r.criado_em),reserva:r.reserva_financeira,conciliado:r.conciliado,http:finNumber(r.status_http,true),status:typeof r.status_resposta==='string'?r.status_resposta:'—',custo:finNumber(r.custo_estimado_usd)}
+  });
+  return o;
 }
-["fmarca", "floja", "ffrete", "ford"].forEach(function (i) { $(i).addEventListener("change", draw); });
-["fmin", "fmax"].forEach(function (i) { $(i).addEventListener("input", draw); });
-
-/* ---------- histórico ---------- */
-function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
-function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
-function showTab(t) {
-  $("v-busca").style.display = t === "busca" ? "block" : "none";
-  $("v-hist").style.display = t === "hist" ? "block" : "none";
-  $("n-busca").className = "tab" + (t === "busca" ? " on" : "");
-  $("n-hist").className = "tab" + (t === "hist" ? " on" : "");
-  if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); renderHist(); }
-}
-$("n-busca").onclick = function () { showTab("busca"); };
-$("n-hist").onclick = function () { showTab("hist"); };
-
-async function renderHist() {
-  var rc = await sb.from("compras").select("*").order("data", { ascending: true }).order("id", { ascending: true });
-  var rp = await sb.from("pesquisas").select("*").order("ts", { ascending: false }).limit(20);
-  var C = (rc.data || []).map(function (c) { return { id: c.id, data: c.data, loja: c.loja, prod: c.prod, tam: c.tam, un: Number(c.un), preco: Number(c.preco) }; });
-  var prev = {}, vari = {};
-  C.forEach(function (c) { c.pu = c.preco / c.un; var p = prev[c.tam]; if (p) vari[c.id] = (c.pu - p) / p * 100; prev[c.tam] = c.pu; });
-  var res = $("h-resumo"); res.innerHTML = "";
-  if (C.length) {
-    var tot = 0, fr = 0; C.forEach(function (c) { tot += c.preco; fr += c.un; });
-    var eco = el("div", "eco"); eco.appendChild(el("span", "coinb", "R$"));
-    eco.appendChild(el("span", "", brl(tot) + " em " + C.length + (C.length === 1 ? " compra" : " compras") + ". Média de " + brl(tot / fr) + " por fralda."));
-    res.appendChild(eco);
+function prevRender(){
+  const d=prevData,notice=$('prevNotice');notice.className='prev-notice '+(d.elegiveis?'prev-ready':'prev-wait');
+  notice.textContent=d.elegiveis?d.elegiveis+' '+(d.elegiveis===1?'combinação elegível':'combinações elegíveis')+' · aguardando autorização e execução':'Nenhuma combinação elegível neste momento';
+  perfTiles('prevMetrics',[
+    ['Combinações monitoradas',finInt(d.combinacoes_monitoradas)],
+    ['Elegíveis agora',finInt(d.elegiveis)],
+    ['Execuções autorizadas hoje',d.execucoes_hoje+' de '+d.limite_diario],
+    ['Reservas pendentes',finInt(d.reservas_pendentes)],
+    ['Consultas preventivas em 7 dias',finInt(d.consultas_7_dias)],
+    ['Consultas precificadas em 7 dias',finInt(d.consultas_precificadas_7_dias)],
+    ['Custo estimado em 7 dias (USD)',finUsd(d.custo_7_dias_usd)]
+  ]);
+  const list=$('prevDemand');list.replaceChildren();
+  if(!d.planejamento.length)list.append(node('p','Nenhuma combinação monitorada.'));
+  const max=Math.max(1,...d.planejamento.map(r=>r.pesquisas));
+  for(const r of d.planejamento){
+    const tile=node('article'),head=node('div'),status=node('span'),bar=node('div'),fill=node('span');tile.className='prev-demand';head.className='prev-demand-head';
+    head.append(node('strong',r.title));status.className='prev-pill '+(r.elegivel?'prev-ready':'prev-wait');
+    status.textContent=r.elegivel?'Elegível':r.pesquisas<3||r.dias<2?'Aguardando demanda':'Não elegível';
+    head.append(status);bar.className='bar';fill.style.width=100*r.pesquisas/max+'%';bar.append(fill);
+    tile.append(head,node('small',r.type),node('p',r.pesquisas+' '+(r.pesquisas===1?'pesquisa':'pesquisas')+' · '+r.dias+' '+(r.dias===1?'dia distinto':'dias distintos')),bar,node('p','Expiração: '+r.expira));list.append(tile);
   }
-  var L = $("h-compras"); L.innerHTML = "";
-  if (!C.length) L.appendChild(el("div", "msg", "Nenhuma compra registrada ainda."));
-  C.slice().reverse().forEach(function (c) {
-    var card = el("div", "card"), it = el("div", "item"), l = el("div"), p = el("div", "price");
-    l.appendChild(el("div", "name", (c.prod || "Fralda") + " " + c.tam));
-    l.appendChild(el("div", "meta", [c.loja, c.un + " un.", fdate(c.data)].join(" · ")));
-    var v = vari[c.id];
-    if (typeof v === "number" && Math.abs(v) >= 0.5) { var vl = el("div", "meta", (v > 0 ? "▲ " : "▼ ") + Math.abs(Math.round(v)) + "% por fralda em relação à compra anterior do tamanho " + c.tam); vl.style.color = v > 0 ? "#c0392b" : "var(--ac)"; l.appendChild(vl); }
-    var del = el("button", "lnk", "Excluir");
-    del.onclick = async function () { await sb.from("compras").delete().eq("id", c.id); renderHist(); };
-    l.appendChild(del);
-    p.appendChild(el("b", "", brl(c.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pago " + brl(c.preco)));
-    it.appendChild(l); it.appendChild(p); card.appendChild(it); L.appendChild(card);
-  });
-  var P = $("h-pesq"); P.innerHTML = "";
-  var ps = rp.data || [];
-  if (!ps.length) P.appendChild(el("div", "msg", "A melhor oferta de cada busca aparece aqui."));
-  ps.forEach(function (s) {
-    var card = el("div", "card"), it = el("div", "item"), l = el("div"), p = el("div", "price");
-    l.appendChild(el("div", "name", (s.marca ? s.marca + " " : "") + "Tamanho " + s.tam));
-    l.appendChild(el("div", "meta", [s.loja, fdate(s.ts) + (s.est ? " (estimado)" : "")].filter(Boolean).join(" · ")));
-    p.appendChild(el("b", "", brl(s.pu))); p.appendChild(el("div", "meta", "por fralda"));
-    it.appendChild(l); it.appendChild(p); card.appendChild(it); P.appendChild(card);
-  });
+  table($('prevRuns'),['Data','Combinação','Financeiro','Resposta API','Custo estimado'],d.execucoes_recentes.map(r=>[
+    r.data,r.title+' · '+r.type,r.conciliado?'Conciliado':r.reserva?'Reserva pendente':'Registro anterior sem vínculo',
+    (r.http==null?'':r.http+' · ')+r.status,finUsd(r.custo)
+  ]));
+  $('prevCostNote').textContent=(d.consultas_7_dias>d.consultas_precificadas_7_dias?'Custo parcial: existem consultas sem estimativa. ':d.consultas_7_dias===0?'Nenhuma consulta preventiva registrada no período. ':'')+'Valores estimados, não a fatura da OpenAI.';
+  $('prevResult').hidden=false;
 }
-$("h-add").onclick = function () { run(this, async function () {
-  var m = $("h-msg"), data = $("h-data").value, loja = $("h-loja").value.trim(), prod = $("h-prod").value.trim(), tam = $("h-tam").value, un = parseInt($("h-un").value, 10), preco = parseFloat($("h-preco").value);
-  if (!data || !loja || !(un > 0) || !(preco > 0)) { m.textContent = "Preencha data, loja, fraldas no pacote e preço pago."; m.style.color = "#c0392b"; return; }
-  var r = await sb.from("compras").insert({ data: data, loja: loja, prod: prod, tam: tam, un: un, preco: preco });
-  if (r.error) { m.textContent = "Não foi possível salvar. Tente de novo."; m.style.color = "#c0392b"; return; }
-  ["h-loja", "h-prod", "h-un", "h-preco"].forEach(function (i) { $(i).value = ""; });
-  m.textContent = "Compra salva."; m.style.color = "var(--ac)"; renderHist();
-}); };
+async function prevLoad(){
+  if(prevBusy||$('app').hidden)return;
+  prevClear();const run=prevEpoch,env=$('prevEnv').value;
+  prevBusy=true;prevControls();$('prevStatus').textContent='Consultando demanda…';
+  try{
+    const d=await rpc('crm_cache_preventivo',{p_ambiente:env});
+    if(run!==prevEpoch||$('app').hidden)return;
+    prevData=prevValidate(d,env);prevRender();
+    $('prevStatus').textContent=budEnvLabel(env)+' · atualizado às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  }catch(e){
+    if(run!==prevEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    prevClear();$('prevStatus').textContent='Não foi possível consultar o cache preventivo. Tente novamente.';
+  }finally{if(run===prevEpoch){prevBusy=false;prevControls()}}
+}
+$('prevEnv').value=budTestPage?'teste':'producao';
+$('prevLoad').onclick=prevLoad;$('prevEnv').onchange=prevLoad;
 
-/* ---------- início ---------- */
-(async function () {
-  show("login");
-  if (!sb) { msg("Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo (veja o README)."); return; }
-  var params = new URLSearchParams(location.hash.slice(1));
-  var query = new URLSearchParams(location.search);
-  var authError = params.get("error") || query.get("error");
-  var r = await sb.auth.getSession();
-  if (authError) {
-    history.replaceState(null, "", location.pathname);
-    msg("O link de confirmação é inválido ou expirou. Tente entrar ou solicite um novo e-mail de confirmação."); return;
+let engEpoch=0,engData=null,engRange=null;
+const engOriginLabel=v=>({cache:'Cache',externa:'Consulta externa',desconhecida:'Origem desconhecida'})[v]||String(v||'Não informado');
+const engText=v=>typeof v==='string'&&v.trim()?v:'Não informado';
+const engPct=(n,d)=>d? (100*n/d).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'—';
+function engPreset(){
+  const p=$('engPeriod').value;
+  if(p==='custom')return;
+  const end=perfToday();$('engEnd').value=end;$('engStart').value=perfAgo(end,Number(p)-1);
+}
+function engClear(reset=false){
+  engEpoch++;engData=null;engRange=null;
+  $('engResult').hidden=true;$('engEmpty').hidden=true;$('engExport').disabled=true;$('engLoad').disabled=false;
+  for(const id of ['engMetrics','engStores','engProducts','engBrands','engSizes','engOrigins','engStatus'])$(id).replaceChildren();
+  if(reset){$('engEnv').value=budTestPage?'teste':'producao';$('engPeriod').value='30';engPreset()}
+}
+function engValidate(d,range){
+  if(!d||d.ambiente!==range.env||d.inicio!==range.start||d.fim!==range.end||!d.resumo)throw Error('Resposta inválida');
+  const r={};
+  for(const k of ['pesquisas','clientes','ofertas','cliques','pesquisas_com_clique'])r[k]=finCount(d.resumo[k]);
+  if(r.clientes>r.pesquisas||r.cliques>r.ofertas||r.pesquisas_com_clique>r.pesquisas||r.pesquisas_com_clique>r.cliques)throw Error('Totais inconsistentes');
+  const out={resumo:r};
+  for(const k of ['lojas','produtos','marcas','tamanhos','origens']){
+    if(!Array.isArray(d[k]))throw Error('Ranking inválido');
+    out[k]=d[k].map(x=>{
+      if(!x||typeof x!=='object')throw Error('Linha inválida');
+      const y={...x,cliques:finCount(x.cliques)};
+      if(k==='marcas'||k==='tamanhos'||k==='origens')y.pesquisas=finCount(x.pesquisas);
+      if(k!=='marcas'){y.exibicoes=finCount(x.exibicoes);if(y.cliques>y.exibicoes)throw Error('Cliques inconsistentes')}
+      return y;
+    });
   }
-  if (r.data.session) await enter(r.data.session.user);
-})();
-})();
-</script>
-</body>
-</html>
+  for(const k of ['tamanhos','origens']){
+    const rows=out[k];
+    if(rows.reduce((a,x)=>a+x.pesquisas,0)!==r.pesquisas||rows.reduce((a,x)=>a+x.exibicoes,0)!==r.ofertas||rows.reduce((a,x)=>a+x.cliques,0)!==r.cliques)throw Error('Totais de grupo inconsistentes');
+  }
+  return out;
+}
+function engRank(id,rows,title){
+  const dest=$(id);dest.replaceChildren();
+  if(!rows.length){dest.append(node('p','Nenhum registro.'));return}
+  for(const x of rows){
+    const item=node('article'),bar=node('div'),fill=node('span');
+    item.className='eng-item';bar.className='eng-track';bar.setAttribute('aria-hidden','true');
+    fill.style.width=(x.exibicoes?100*x.cliques/x.exibicoes:0)+'%';bar.append(fill);
+    item.append(node('strong',title(x)),node('p',finInt(x.cliques)+' clique(s) único(s) · '+finInt(x.exibicoes)+' oferta(s) apresentada(s)'),bar,node('small','Taxa por oferta: '+engPct(x.cliques,x.exibicoes)));dest.append(item);
+  }
+}
+function engRender(){
+  const d=engData,r=d.resumo;
+  perfTiles('engMetrics',[
+    ['Pesquisas monitoradas',finInt(r.pesquisas)],['Clientes participantes',finInt(r.clientes)],
+    ['Ofertas apresentadas',finInt(r.ofertas)],['Ofertas clicadas',finInt(r.cliques)],
+    ['Taxa de cliques por oferta',engPct(r.cliques,r.ofertas)],['Pesquisas com clique',finInt(r.pesquisas_com_clique)],
+    ['Taxa de pesquisas com clique',engPct(r.pesquisas_com_clique,r.pesquisas)]
+  ]);
+  engRank('engStores',d.lojas,x=>engText(x.loja));
+  engRank('engProducts',d.produtos,x=>[engText(x.marca),engText(x.produto)].join(' · '));
+  table($('engBrands'),['Marca solicitada','Pesquisas','Ofertas clicadas'],d.marcas.map(x=>[engText(x.marca),finInt(x.pesquisas),finInt(x.cliques)]));
+  const cols=['Pesquisas','Ofertas','Ofertas clicadas','Taxa por oferta'];
+  const vals=x=>[finInt(x.pesquisas),finInt(x.exibicoes),finInt(x.cliques),engPct(x.cliques,x.exibicoes)];
+  table($('engSizes'),['Tamanho',...cols],d.tamanhos.map(x=>[engText(x.tamanho),...vals(x)]));
+  table($('engOrigins'),['Origem',...cols],d.origens.map(x=>[engOriginLabel(x.origem),...vals(x)]));
+  $('engEmpty').hidden=!!r.pesquisas;$('engResult').hidden=false;$('engExport').disabled=false;
+}
+async function engLoad(){
+  engClear();
+  if($('app').hidden)return;
+  const run=engEpoch,env=$('engEnv').value,start=$('engStart').value,end=$('engEnd').value;
+  const days=(Date.parse(end)-Date.parse(start))/86400000;
+  if(!['producao','teste'].includes(env)||!start||!end||!Number.isFinite(days)||days<0||days>365){$('engStatus').textContent='Escolha um período válido de até 366 dias incluindo as duas datas.';return}
+  $('engLoad').disabled=true;$('engStatus').textContent='Consultando engajamento…';
+  try{
+    const range={env,start,end},d=await rpc('crm_engajamento',{p_ambiente:env,p_inicio:start,p_fim:end});
+    if(run!==engEpoch||$('app').hidden)return;
+    engData=engValidate(d,range);engRange=range;engRender();
+    $('engStatus').textContent=budEnvLabel(env)+' · '+date(start)+' a '+date(end)+' · horário de Brasília';
+  }catch(e){
+    if(run!==engEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    engClear();$('engStatus').textContent='Não foi possível consultar o engajamento. Tente novamente.';
+  }finally{if(run===engEpoch)$('engLoad').disabled=false}
+}
+$('engEnv').value=budTestPage?'teste':'producao';
+$('engPeriod').onchange=()=>{engPreset();if($('engPeriod').value==='custom')engClear();else void engLoad()};
+for(const id of ['engStart','engEnd'])$(id).onchange=()=>{$('engPeriod').value='custom';engClear()};
+$('engEnv').onchange=engLoad;$('engLoad').onclick=engLoad;
+$('engExport').onclick=()=>{
+  if(!engData||!engRange||$('app').hidden)return;
+  const {env,start,end}=engRange,d=engData,r=d.resumo;
+  const rows=[['Ambiente','Início','Fim','Grupo','Item','Pesquisas','Clientes','Ofertas','Ofertas clicadas','Taxa por oferta','Pesquisas com clique','Taxa por pesquisa']];
+  const put=(g,k,p,c,o,l,q=null)=>rows.push([env,start,end,g,k,p,c,o,l,o?engPct(l,o):'',q,q!=null&&p?engPct(q,p):'']);
+  put('Resumo','Total',r.pesquisas,r.clientes,r.ofertas,r.cliques,r.pesquisas_com_clique);
+  for(const x of d.lojas)put('Loja',engText(x.loja),'','',x.exibicoes,x.cliques);
+  for(const x of d.produtos)put('Produto',engText(x.marca)+' · '+engText(x.produto),'','',x.exibicoes,x.cliques);
+  for(const x of d.marcas)put('Marca solicitada',engText(x.marca),x.pesquisas,'','',x.cliques);
+  for(const x of d.tamanhos)put('Tamanho',engText(x.tamanho),x.pesquisas,'',x.exibicoes,x.cliques);
+  for(const x of d.origens)put('Origem',engOriginLabel(x.origem),x.pesquisas,'',x.exibicoes,x.cliques);
+  csv('poupa-fralda-engajamento-'+env+'-'+start+'-'+end+'.csv',rows);
+};
+engPreset();
+
+perfPreset();
+
+if(sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')clear()});
+</script></body></html>
