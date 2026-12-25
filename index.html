@@ -291,6 +291,23 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 @media(max-width:600px){#region-panel{margin:auto auto 12px}}
 @media(max-width:340px){.region-body{padding:12px}.region-cep-row{grid-template-columns:1fr}.region-cep-row button{width:100%}}
 </style>
+<style>
+/* V2.3 — compartilhamento de oferta, sem alterar a identidade visual */
+.share-offer-button{min-height:44px;margin-top:10px;color:var(--saving)!important;border-color:var(--bd)!important;background:var(--mint)!important;font-family:inherit;font-size:14px;box-shadow:none}
+.share-real-wrap{margin-bottom:12px}
+.share-real-wrap>a.card{margin-bottom:0}
+.share-real-wrap .share-offer-button{margin-top:6px}
+#share-panel{width:min(510px,calc(100% - 28px));max-width:none;max-height:87vh;max-height:87dvh;overflow:auto;padding:0;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 18px 70px rgba(36,52,59,.25)}
+#share-panel::backdrop{background:rgba(20,37,42,.58)}
+#share-panel .filter-header{position:sticky;top:0;background:var(--card);z-index:1}
+.share-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.share-body p{margin:0}
+#share-preview{display:block;width:100%;min-height:220px;min-width:0;resize:vertical;box-sizing:border-box;border:1px solid var(--bd);border-radius:12px;padding:12px;font:14px/1.5 "DM Sans",sans-serif;color:var(--tx);background:var(--bg);overflow-wrap:anywhere}
+#share-wa{display:block;text-align:center;border-radius:12px;min-height:48px;padding:13px 12px;color:white;background:#12805e;font-size:16px;font-weight:700;text-decoration:none}
+#share-wa:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+#share-copy{min-height:44px}
+@media(max-width:600px){#share-panel{margin:auto auto 12px}}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -393,6 +410,17 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <p class="meta">O Poupa Fralda mantém apenas a cidade, UF e o CEP escolhido (quando informado) na memória desta sessão. Não guarda coordenadas nem histórico de viagens. Os preços ainda não são regionais.</p>
 </div>
 <div class="region-confirm-actions"><button id="region-confirm" type="button" disabled>Usar esta região</button><button id="region-clear" type="button" class="lnk" hidden>Remover localização selecionada</button></div>
+</dialog>
+<dialog id="share-panel" aria-labelledby="share-title">
+<div class="filter-header"><h2 id="share-title">Compartilhar oferta</h2><button id="share-close" type="button" aria-label="Fechar">×</button></div>
+<div class="share-body">
+<p class="meta" id="share-note"></p>
+<label for="share-preview">Prévia da mensagem</label><textarea id="share-preview" readonly rows="10" aria-label="Prévia da mensagem para o WhatsApp"></textarea>
+<a id="share-wa" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+<button id="share-copy" type="button" class="outline">Copiar mensagem</button>
+<p class="meta" id="share-status" role="status" aria-live="polite"></p>
+<p class="meta">Você escolhe o contato ou grupo e confirma o envio no WhatsApp. Nada é enviado automaticamente.</p>
+</div>
 </dialog>
 <div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-alert" class="tab" hidden>Alertas</button><button id="n-hist" class="tab">Histórico</button></div>
 
@@ -523,7 +551,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  resetCatalog();regionReset();
+  resetCatalog();regionReset();shareClose(false);
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -896,6 +924,89 @@ function storeSearch(loja, q) {
 }
 function safeUrl(u) { try { var p = new URL(String(u || "").trim()); return (p.protocol === "https:" || p.protocol === "http:") ? p.href : ""; } catch (e) { return ""; } }
 
+/* V2.3 — compartilhamento opt-in, somente no ambiente de testes. */
+var shareSession=null,shareGeneration=0,shareOrigin=null;
+var SHARE_SHOPS=["amazon.com.br","mercadolivre.com.br","magazineluiza.com.br","magalu.com","shopee.com.br","drogasil.com.br","drogaraia.com.br","drogariaspacheco.com.br","panvel.com","carrefour.com.br","paguemenos.com.br","araujo.com.br","drogariavenancio.com.br"];
+function shareAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
+function shareField(value,limit){
+  var s=String(value==null?"":value).replace(/https?:\/\/\S+/gi,"").replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g," ").replace(/\s+/g," ").trim();
+  return Array.from(s).filter(function(ch){var n=ch.codePointAt(0);return n<0xd800||n>0xdfff;}).slice(0,limit||160).join("");
+}
+function sharePublicLink(x){
+  try{
+    var u=new URL(String(x.url||"").trim());
+    if(u.protocol!=="https:"||u.username||u.password||u.port||u.search||u.hash||u.pathname==="/"||u.href.length>600)return "";
+    if(!SHARE_SHOPS.some(function(h){return u.hostname===h||u.hostname.endsWith("."+h);}))return "";
+    return u.href;
+  }catch(e){return "";}
+}
+function shareMessage(x,isDemo,metadata){
+  var units=Number(x.unidades),total=Number(x.preco_total);
+  if(!Number.isInteger(units)||units<1||!Number.isFinite(total)||total<=0)return "";
+  var name=shareField(x.produto),brand=shareField(x.marca,80),store=shareField(x.loja,100),size=shareField(x.tamanho,25),unit=Number(x.preco_unitario);
+  if(!isDemo||!Number.isFinite(unit)||unit<=0)unit=total/units;
+  var label=x.categoria==="lenco"?"lenço":"fralda";
+  if(!name||!Number.isFinite(unit)||unit<=0)return "";
+  var parts=[isDemo?"POUPA FRALDA | SIMULAÇÃO DE TESTE":"POUPA FRALDA | PREÇO ENCONTRADO", "",name];
+  if(brand&&name.toLowerCase().indexOf(brand.toLowerCase())===-1)parts.push("Marca: "+brand);
+  if(size)parts.push("Tamanho: "+size);
+  if(store)parts.push("Loja: "+store);
+  parts.push("Pacote: "+units+" unidades", "Preço por "+label+": "+brl(unit), "Preço do pacote: "+brl(total),"");
+  if(isDemo){
+    parts.push("Exemplo fictício, sem disponibilidade para compra. Não é uma oferta real.","Teste o comparador (login necessário): "+APP_URL+"teste.html");
+  }else{
+    if(metadata&&metadata.cache===true)parts.push("Preço de consulta anterior.");
+    else if(!metadata||metadata.ao_vivo!==true)parts.push("Valor estimado, não confirmado em tempo real.");
+    parts.push("Confirme preço, disponibilidade e frete na loja. A consulta não é regionalizada.");
+    var link=sharePublicLink(x);
+    if(link)parts.push("Página consultada: "+link);
+    parts.push("Compare novamente no Poupa Fralda: "+APP_URL);
+  }
+  return parts.join("\n");
+}
+function shareCurrent(s){
+  return !!s&&shareSession===s&&shareAllowed()&&mesmaSessao(s.ep,s.uid)&&$("share-panel").open;
+}
+function shareClose(restoreFocus){
+  shareGeneration++;shareSession=null;
+  $("share-preview").value="";$("share-wa").removeAttribute("href");$("share-status").textContent="";
+  if($("share-panel").open)$("share-panel").close();
+  if(restoreFocus&&shareOrigin&&shareOrigin.isConnected)shareOrigin.focus();
+  shareOrigin=null;
+}
+function shareOpen(x,isDemo,metadata,origin){
+  if(!shareAllowed()||$("share-panel").open)return;
+  var message=shareMessage(x,isDemo,metadata);
+  if(!message)return;
+  shareClose(false);
+  shareSession={ep:sessionEpoch,uid:currentUserId,generation:shareGeneration,text:message};
+  shareOrigin=origin||null;
+  $("share-preview").value=message;
+  $("share-wa").href="https://wa.me/?text="+encodeURIComponent(message);
+  $("share-note").textContent=isDemo?"O texto indica claramente que é uma simulação. Nenhum link de compra será incluído.":"Confira a mensagem antes de compartilhar. Os preços podem mudar.";
+  $("share-panel").showModal();
+}
+function makeShareButton(x,isDemo,metadata){
+  var b=el("button","outline share-offer-button","Compartilhar no WhatsApp");b.type="button";
+  b.onclick=function(){shareOpen(x,isDemo,metadata,b);};
+  return b;
+}
+$("share-close").onclick=function(){shareClose(true);};
+$("share-panel").addEventListener("cancel",function(e){e.preventDefault();shareClose(true);});
+$("share-wa").addEventListener("click",function(e){if(!shareCurrent(shareSession))e.preventDefault();});
+$("share-copy").onclick=async function(){
+  var s=shareSession;if(!shareCurrent(s))return;
+  try{
+    if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error("clipboard");
+    await navigator.clipboard.writeText(s.text);
+    if(shareCurrent(s))$("share-status").textContent="Mensagem copiada.";
+  }catch(e){
+    if(!shareCurrent(s))return;
+    var field=$("share-preview");field.focus();field.select();
+    $("share-status").textContent="Selecione e copie a mensagem manualmente.";
+  }
+};
+
 function ofertaDestino(x) {
     var link = safeUrl(x.url), kind = link ? "direct" : "";
     if (!link) {
@@ -1003,7 +1114,10 @@ function draw() {
       var ind = el("div", "ind"), f2 = document.createElement("i"); f2.style.width = Math.max(sv, 4) + "%"; ind.appendChild(f2);
       c.appendChild(ind); c.appendChild(el("div", "meta", sv + "% mais barata que a mais cara"));
     }
-    res.appendChild(c);
+    if(shareAllowed()){
+      // O botão é irmão do link de compra: compartilhar não aciona o link nem sua telemetria.
+      var wrap=el("article","share-real-wrap");wrap.appendChild(c);wrap.appendChild(makeShareButton(x,false,last));res.appendChild(wrap);
+    }else res.appendChild(c);
   });
 }
 ["fmarca", "floja", "ffrete", "ford"].forEach(function (i) { $(i).addEventListener("change", draw); });
@@ -1397,7 +1511,7 @@ function drawCatalog() {
     name.appendChild(el("div","meta",x.marca+" · "+x.loja));name.appendChild(el("div","name",x.produto));
     [x.tamanho,x.tipo,x.unidades+" un."].filter(Boolean).forEach(function(t){name.appendChild(el("span","offer-tag",t));});
     price.appendChild(el("b","",brl(x.preco_unitario)));price.appendChild(el("div","meta",x.categoria==="fralda"?"por fralda":"por lenço"));price.appendChild(el("div","meta","Pacote "+brl(x.preco_total)));
-    layout.appendChild(name);layout.appendChild(price);c.appendChild(layout);offerExtras(c,x);c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
+    layout.appendChild(name);layout.appendChild(price);c.appendChild(layout);offerExtras(c,x);if(shareAllowed())c.appendChild(makeShareButton(x,true,null));c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
   });
 }
 async function loadCatalog(){
@@ -1423,6 +1537,7 @@ $("cat-refresh").onclick=loadCatalog;
 function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
 function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
 function showTab(t) {
+  shareClose(false);
   if(t!=="cat"){closeFilterPanel();closeSizeGuide();}
   if ((t === "cat" || t === "alert") && engAmbiente !== "teste") t = "busca";
   $("n-cat").hidden = engAmbiente !== "teste";
