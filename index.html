@@ -107,9 +107,41 @@ button.tab{box-shadow:none;border:1px solid var(--bd);padding:11px 5px;font-fami
 #app .tabs.demo-tabs{grid-template-columns:1fr 1fr 1fr}.eng-privacy{padding:10px 14px}.price b{color:var(--saving)}.best .price b{background:var(--mint);color:var(--saving)}a.card.best{border-color:var(--teal);box-shadow:none}.badge{background:var(--mint);color:var(--saving)}.eco{background:var(--mint);color:var(--saving)}.coinb{background:var(--card);color:var(--saving)}.ind{background:var(--mint)}.ind i{background:var(--teal)}
 .catalog-head h1{font-size:28px;margin-top:3px}.catalog-head p{margin:5px 0 14px;color:var(--mut);font-size:14px}.demo-note{background:var(--soft);color:var(--tx);padding:11px 13px;border-left:4px solid var(--rose);font-size:13px;border-radius:10px;margin-bottom:15px}.cat-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.cat-chip{background:var(--card);color:var(--tx);border:1px solid var(--bd);width:auto;min-width:44px;padding:10px 12px;border-radius:99px}.cat-chip[aria-pressed=true]{background:var(--soft);color:var(--ac);border-color:var(--rose)}.size-chips{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 8px;margin:3px 0 10px}.catalog-filter summary{cursor:pointer;font-weight:700;color:var(--tx);padding:3px 0}.catalog-filter[open] summary{margin-bottom:14px}.catalog-filter .row:last-child{margin-bottom:0}.catalog-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px}.catalog-bar .meta{font-weight:700}.catalog-bar button{flex-shrink:0}.offer-sample{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}.offer-sample .name{font-size:16px}.offer-sample .price{border:0;padding:0;text-align:right}.offer-sample .price b{font-family:inherit;font-size:24px;letter-spacing:-.5px}.offer-tag{display:inline-block;border:1px solid var(--bd);border-radius:6px;padding:2px 7px;margin:8px 5px 0 0;font-size:12px;color:var(--mut)}.sample-footer{border-top:1px solid var(--bd);padding-top:9px;margin-top:13px;font-size:12px;color:var(--mut)}.catalog-refresh{margin:6px 0 0}.catalog-foot{font-size:12px;color:var(--mut);padding:12px 0}.catalog-filter .f{margin-top:10px}@media(max-width:340px){.offer-sample{grid-template-columns:1fr}.offer-sample .price{text-align:left}}
 </style>
+<style>
+/* V1.7.1 — refinamentos de leitura e navegação móvel */
+[hidden]{display:none!important}
+#app{padding-top:8px}
+.account-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 5px}
+.account-tools button{min-height:44px}
+button.settings-toggle{width:auto;background:transparent;color:var(--ac);box-shadow:none;padding:0 6px;font-size:14px;font-weight:700}
+button.settings-toggle[aria-expanded="true"]{background:var(--soft);border-radius:10px;padding:0 10px}
+#app .eng-privacy{margin-bottom:10px;padding:14px}
+#privacy-heading{font-family:inherit;color:var(--tx);margin:0 0 8px;font-size:16px}
+#app-tabs{margin-bottom:13px}
+#app-tabs .tab{min-height:44px}
+.catalog-head h1{font-size:25px;line-height:1.15;margin:0 0 10px}
+.demo-note{font-size:12px;line-height:1.4;padding:8px 10px;margin:0 0 11px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#cat-q{min-height:44px}
+.cat-switch{margin:9px 0;gap:8px}
+.cat-switch .cat-chip{min-height:44px;padding:8px 12px}
+#cat-sizes>label{margin-bottom:4px}
+.size-chips{display:flex;flex-wrap:wrap;gap:5px;overflow:visible;margin:0 0 9px;padding:1px 0}
+.size-chips .cat-chip{flex:0 0 auto;min-width:44px;min-height:44px;width:auto;padding:7px 9px;font-size:14px;white-space:nowrap;line-height:1.2}
+.catalog-filter{padding:10px 13px;margin-bottom:10px}
+.catalog-filter summary{min-height:32px;padding:6px 0}
+.cat-sort{display:flex;align-items:center;gap:10px;margin-bottom:3px}
+.cat-sort label{flex:0 0 auto;margin:0}
+.cat-sort select{flex:1;min-width:0;min-height:44px;padding:9px 8px;font-size:14px}
+.catalog-bar{margin:5px 0 8px}
+.catalog-bar .lnk{min-height:44px}
+#cat-results article.card{padding:13px;margin-bottom:11px}
+.sample-footer{margin-top:10px;padding-top:8px}
+@media(max-width:340px){.cat-sort{display:block}.cat-sort label{margin:0 0 4px}}
+</style>
 </head>
 <body>
-<header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="#fff"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
+<header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
 
 <main id="gate">
 <h1>Bem-vindo</h1>
@@ -167,22 +199,24 @@ button.tab{box-shadow:none;border:1px solid var(--bd);padding:11px 5px;font-fami
 </main>
 
 <main id="app" style="display:none">
-<div style="text-align:right"><button id="sair" class="lnk">Sair</button></div>
-<p class="sub">Escolha o tamanho e veja onde cada fralda sai mais barata.</p>
-<details class="card eng-privacy" id="eng-privacy">
-<summary>Privacidade e uso do app</summary>
+<div class="account-tools">
+<button id="settings-toggle" class="settings-toggle" type="button" aria-expanded="false" aria-controls="eng-privacy">Configurações</button>
+<button id="sair" class="lnk" type="button">Sair</button>
+</div>
+<section class="card eng-privacy" id="eng-privacy" aria-labelledby="privacy-heading" hidden>
+<h2 id="privacy-heading" class="h2">Privacidade e uso do app</h2>
 <p class="meta">Se você permitir, registraremos as pesquisas que retornam ofertas, as marcas, produtos e lojas exibidos e os cliques nos links, associados à sua conta, para melhorar o app. Não enviamos CPF, endereço, CEP ou links completos nesse monitoramento.</p>
 <label class="chk"><input id="eng-permitir" type="checkbox" disabled>Permitir monitoramento de pesquisas e cliques</label>
 <p class="meta">É opcional. Ao desativar, os registros desse monitoramento são apagados; seu cadastro e histórico normal permanecem.</p>
 <div id="eng-status" class="meta" role="status" aria-live="polite"></div>
 <button id="eng-retry" type="button" class="lnk" hidden>Consultar preferência novamente</button>
-</details>
+</section>
 <div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-hist" class="tab">Histórico</button></div>
 
 <section id="v-cat" style="display:none">
-<div class="catalog-head"><h1>Encontre o melhor preço</h1><p>Compare por unidade e escolha o que cabe no seu orçamento.</p></div>
-<div class="demo-note"><strong>Ambiente de testes</strong> · Produtos e preços fictícios. Nenhuma compra ou comissão disponível.</div>
-<label for="cat-q">O que você procura?</label><input id="cat-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off">
+<div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
+<div class="demo-note"><strong>Ambiente de testes</strong> · Ofertas fictícias, sem compra.</div>
+<label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Buscar produto, marca ou loja" autocomplete="off">
 <div class="cat-switch" id="cat-categorias" aria-label="Categoria"><button class="cat-chip" type="button" data-cat="fralda" aria-pressed="true">Fraldas</button><button class="cat-chip" type="button" data-cat="lenco" aria-pressed="false">Lenços</button></div>
 <div id="cat-sizes"><label>Tamanho</label><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
 <details class="card catalog-filter" id="cat-filtros"><summary>Refinar filtros</summary>
@@ -190,7 +224,7 @@ button.tab{box-shadow:none;border:1px solid var(--bd);padding:11px 5px;font-fami
 <div class="f"><label for="cat-tipo">Tipo</label><select id="cat-tipo"></select></div>
 <div class="row"><div><label for="cat-min">Mín. por unidade (R$)</label><input id="cat-min" type="number" min="0" step=".01" inputmode="decimal"></div><div><label for="cat-max">Máx. por unidade (R$)</label><input id="cat-max" type="number" min="0" step=".01" inputmode="decimal"></div></div>
 </details>
-<label for="cat-ord">Ordenar por</label><select id="cat-ord"><option value="un">Menor preço por unidade</option><option value="total">Menor preço do pacote</option></select>
+<div class="cat-sort"><label for="cat-ord">Ordenar por</label><select id="cat-ord"><option value="un">Menor preço por unidade</option><option value="total">Menor preço do pacote</option></select></div>
 <div class="catalog-bar"><div id="cat-count" class="meta" role="status" aria-live="polite"></div><button id="cat-clear" class="lnk" type="button">Limpar filtros</button></div>
 <div id="cat-results"></div><button id="cat-refresh" class="lnk catalog-refresh" type="button">Recarregar catálogo</button>
 <p class="catalog-foot">Poupa Fralda compara preços. Não vende produtos. Frete não incluído.</p>
@@ -268,12 +302,19 @@ function resetSessao(uid) {
   resetCatalog();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
-  $("eng-status").textContent = ""; $("eng-retry").hidden = true; $("eng-privacy").open = false;
+  $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
   $("filtros").style.display = "none"; $("aviso").replaceChildren();
   $("res").replaceChildren(el("div", "msg", "Escolha o tamanho e toque em Buscar melhor preço."));
   ["h-resumo", "h-compras", "h-pesq", "h-msg"].forEach(function(i){ $(i).replaceChildren(); });
   $("h-del").textContent = "Excluir minha conta e dados";
 }
+function setSettings(open) {
+  $("eng-privacy").hidden = !open;
+  $("settings-toggle").setAttribute("aria-expanded", String(open));
+}
+$("settings-toggle").onclick = function() {
+  setSettings($("eng-privacy").hidden);
+};
 async function carregarPreferencia() {
   var ep = sessionEpoch, uid = currentUserId, ce = ++consentEpoch;
   engPermit = false; engTrack = null;
@@ -673,6 +714,9 @@ function showTab(t) {
   $("v-hist").style.display = t === "hist" ? "block" : "none";
   $("n-busca").className = "tab" + (t === "busca" ? " on" : "");
   $("n-hist").className = "tab" + (t === "hist" ? " on" : "");
+  ["cat","busca","hist"].forEach(function(v) {
+    $("n-"+v).setAttribute("aria-pressed",String(t===v));
+  });
   if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); renderHist(); }
 }
 $("n-busca").onclick = function () { showTab("busca"); };
