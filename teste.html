@@ -43,6 +43,8 @@ a.card{display:block;color:inherit;text-decoration:none}
 .f{margin-bottom:10px}
 button.lnk{width:auto;background:none;color:var(--ac);padding:4px 0;font-size:14px;font-weight:600}
 .go{color:var(--ac);font-size:13px;font-weight:600;margin-top:6px}
+#app .tabs.demo-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:480px){#app .tabs.demo-tabs{display:flex;overflow-x:auto;gap:5px}#app .tabs.demo-tabs .tab{flex:0 0 auto;width:auto;padding:9px 10px;white-space:nowrap}}
 </style>
 <style>
 :root{--bg:#EEF4FF;--card:#fff;--tx:#14213D;--mut:#5B6785;--ac:#2F6FED;--acx:#fff;--bd:#D3E0FA;--coin:#FFC53D;--coinx:#4A3300;--navy:#14213D}
@@ -90,10 +92,252 @@ button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
 .password-toggle svg{width:22px;height:22px;pointer-events:none}
 .password-toggle .eye-slash{display:none}
 .password-toggle[aria-pressed="true"] .eye-slash{display:block}
+.eng-privacy summary{cursor:pointer;font-weight:700;color:var(--ac)}
+.eng-privacy p{margin:10px 0}
+.eng-privacy .chk{align-items:flex-start}
+.eng-privacy input{flex:none;accent-color:var(--ac);margin-top:4px}
+</style>
+<style>
+:root{--bg:#F8FAF9;--card:#fff;--tx:#24343B;--mut:#586970;--ac:#B52E59;--acx:#fff;--bd:#E2E9E6;--coin:#FCEEF3;--coinx:#842344;--navy:#24343B;--rose:#D94B78;--teal:#168B82;--saving:#096B63;--soft:#FCEEF3;--mint:#E6F5F1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#142326;--card:#1E3033;--tx:#F4F7F6;--mut:#B3C7C8;--ac:#FFA2BE;--acx:#43212F;--bd:#3A5153;--coin:#512D3D;--coinx:#FFD3E1;--navy:#1E3033;--rose:#FFA2BE;--teal:#78D2C8;--saving:#8DE5D8;--soft:#472C3B;--mint:#233F3E}}
+:root[data-theme="dark"]{--bg:#142326;--card:#1E3033;--tx:#F4F7F6;--mut:#B3C7C8;--ac:#FFA2BE;--acx:#43212F;--bd:#3A5153;--coin:#512D3D;--coinx:#FFD3E1;--navy:#1E3033;--rose:#FFA2BE;--teal:#78D2C8;--saving:#8DE5D8;--soft:#472C3B;--mint:#233F3E}
+body{font-family:"DM Sans",system-ui,sans-serif}.hd{background:var(--card);color:var(--tx);border-bottom:1px solid var(--bd)}.hd::after{display:none}.hd .tg{color:var(--mut)}.hd .in{padding:16px}.hd svg{width:46px;height:46px}
+main{padding-top:20px}.card{border:1px solid var(--bd);border-radius:18px;box-shadow:0 3px 12px rgba(36,52,59,.04);padding:16px}
+select,input{border:1px solid var(--bd);background:var(--card)}button{box-shadow:none;font-family:inherit;font-size:15px}button:active{transform:none;box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a.card:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+button.tab{box-shadow:none;border:1px solid var(--bd);padding:11px 5px;font-family:inherit;font-size:13px}button.tab.on{background:var(--soft);color:var(--ac);border-color:var(--rose);box-shadow:none}
+#app .tabs.demo-tabs{grid-template-columns:1fr 1fr 1fr}.eng-privacy{padding:10px 14px}.price b{color:var(--saving)}.best .price b{background:var(--mint);color:var(--saving)}a.card.best{border-color:var(--teal);box-shadow:none}.badge{background:var(--mint);color:var(--saving)}.eco{background:var(--mint);color:var(--saving)}.coinb{background:var(--card);color:var(--saving)}.ind{background:var(--mint)}.ind i{background:var(--teal)}
+.catalog-head h1{font-size:28px;margin-top:3px}.catalog-head p{margin:5px 0 14px;color:var(--mut);font-size:14px}.demo-note{background:var(--soft);color:var(--tx);padding:11px 13px;border-left:4px solid var(--rose);font-size:13px;border-radius:10px;margin-bottom:15px}.cat-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.cat-chip{background:var(--card);color:var(--tx);border:1px solid var(--bd);width:auto;min-width:44px;padding:10px 12px;border-radius:99px}.cat-chip[aria-pressed=true]{background:var(--soft);color:var(--ac);border-color:var(--rose)}.size-chips{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 8px;margin:3px 0 10px}.catalog-filter summary{cursor:pointer;font-weight:700;color:var(--tx);padding:3px 0}.catalog-filter[open] summary{margin-bottom:14px}.catalog-filter .row:last-child{margin-bottom:0}.catalog-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px}.catalog-bar .meta{font-weight:700}.catalog-bar button{flex-shrink:0}.offer-sample{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}.offer-sample .name{font-size:16px}.offer-sample .price{border:0;padding:0;text-align:right}.offer-sample .price b{font-family:inherit;font-size:24px;letter-spacing:-.5px}.offer-tag{display:inline-block;border:1px solid var(--bd);border-radius:6px;padding:2px 7px;margin:8px 5px 0 0;font-size:12px;color:var(--mut)}.sample-footer{border-top:1px solid var(--bd);padding-top:9px;margin-top:13px;font-size:12px;color:var(--mut)}.catalog-refresh{margin:6px 0 0}.catalog-foot{font-size:12px;color:var(--mut);padding:12px 0}.catalog-filter .f{margin-top:10px}@media(max-width:340px){.offer-sample{grid-template-columns:1fr}.offer-sample .price{text-align:left}}
+</style>
+<style>
+/* V1.7.1 — refinamentos de leitura e navegação móvel */
+[hidden]{display:none!important}
+#app{padding-top:8px}
+.account-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 5px}
+.account-tools button{min-height:44px}
+button.settings-toggle{width:auto;background:transparent;color:var(--ac);box-shadow:none;padding:0 6px;font-size:14px;font-weight:700}
+button.settings-toggle[aria-expanded="true"]{background:var(--soft);border-radius:10px;padding:0 10px}
+#app .eng-privacy{margin-bottom:10px;padding:14px}
+#privacy-heading{font-family:inherit;color:var(--tx);margin:0 0 8px;font-size:16px}
+#app-tabs{margin-bottom:13px}
+#app-tabs .tab{min-height:44px}
+.catalog-head h1{font-size:25px;line-height:1.15;margin:0 0 10px}
+.demo-note{font-size:12px;line-height:1.4;padding:8px 10px;margin:0 0 11px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#cat-q{min-height:44px}
+.cat-switch{margin:9px 0;gap:8px}
+.cat-switch .cat-chip{min-height:44px;padding:8px 12px}
+#cat-sizes>label{margin-bottom:4px}
+.size-chips{display:flex;flex-wrap:wrap;gap:5px;overflow:visible;margin:0 0 9px;padding:1px 0}
+.size-chips .cat-chip{flex:0 0 auto;min-width:44px;min-height:44px;width:auto;padding:7px 9px;font-size:14px;white-space:nowrap;line-height:1.2}
+.catalog-filter{padding:10px 13px;margin-bottom:10px}
+.catalog-filter summary{min-height:32px;padding:6px 0}
+.cat-sort{display:flex;align-items:center;gap:10px;margin-bottom:3px}
+.cat-sort label{flex:0 0 auto;margin:0}
+.cat-sort select{flex:1;min-width:0;min-height:44px;padding:9px 8px;font-size:14px}
+.catalog-bar{margin:5px 0 8px}
+.catalog-bar .lnk{min-height:44px}
+#cat-results article.card{padding:13px;margin-bottom:11px}
+.sample-footer{margin-top:10px;padding-top:8px}
+@media(max-width:340px){.cat-sort{display:block}.cat-sort label{margin:0 0 4px}}
+</style>
+<style>
+/* V1.8 — acompanhamento demonstrativo de preços */
+#app .tabs.demo-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#app .tabs.demo-tabs .tab{font-size:12px;padding:9px 3px}
+@media(max-width:350px){#app .tabs.demo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.demo-tools{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.demo-tools button{width:auto;min-height:44px;padding:8px 12px}
+button.outline{background:var(--card);color:var(--ac);border:1px solid var(--rose);min-height:44px;padding:9px 12px}
+.trend-down{color:var(--saving);background:var(--mint);border-radius:9px;padding:6px 9px;font-size:13px;font-weight:700;margin-top:9px}
+.trend-up{color:var(--mut);font-size:13px;margin-top:9px}
+.offer-actions{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.offer-actions button{width:auto;min-height:44px}
+.offer-history{border-top:1px solid var(--bd);padding-top:10px;margin-top:8px}
+.offer-history summary{cursor:pointer;font-weight:700;color:var(--tx);min-height:36px;padding-top:5px}
+.check-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.alert-form{margin-top:10px;padding:12px;background:var(--soft);border-radius:12px}
+.alert-form button{min-height:44px}
+.alert-form .row{margin-top:9px;margin-bottom:0}
+.alert-stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.alert-stat .alert-stat-item{min-width:0;min-height:68px;padding:8px 3px;background:var(--soft);color:var(--ac);border:1px solid var(--bd);border-radius:12px;font-size:12px;box-shadow:none}
+.alert-stat .alert-stat-item.disparado{background:var(--mint);color:var(--saving)}
+.alert-stat .alert-stat-item.cancelado{background:var(--card);color:var(--mut)}
+.alert-stat .alert-stat-item[aria-pressed="true"]{border:2px solid currentColor;padding:7px 2px}
+.alert-stat span{display:block;overflow-wrap:anywhere}
+.alert-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.alert-card-actions button{width:auto;min-height:44px;flex:1 1 110px;font-size:13px}
+#alert-feedback:not(:empty),#cat-alert-feedback:not(:empty){margin:8px 0}
+#alert-reload{margin-bottom:8px}
+#alert-view-label:empty{display:none}
+.alert-stat strong{display:block;font-size:23px}
+.alert-state{font-weight:700;color:var(--saving)}
+.alert-state.wait{color:var(--mut)}
+.alert-card .lnk{min-height:44px}
+#cat-sim-msg{margin:0 0 9px}
+</style>
+<style>
+/* V1.8.1 — correção de encaixe dos tamanhos no celular */
+#cat-chips.size-chips{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) repeat(5,minmax(0,1fr)) minmax(0,1.2fr);
+  gap:6px;
+  align-items:stretch;
+  width:100%;
+  overflow:visible;
+}
+#cat-chips.size-chips>.cat-chip{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:8px 4px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.25;
+  text-align:center;
+  letter-spacing:normal;
+  white-space:nowrap;
+  border-radius:999px;
+  -webkit-text-size-adjust:100%;
+}
+@media(max-width:420px){
+  #cat-chips.size-chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:270px){
+  #cat-chips.size-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.demo-tools{flex-wrap:wrap}
+.demo-tools button{max-width:100%;white-space:normal}
+.offer-sample>div:first-child{min-width:0;overflow-wrap:anywhere}
+</style>
+<style>
+/* V1.9 — filtros com seleção múltipla e prévia local */
+.cat-searchline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px}
+#cat-q{min-width:0}
+#cat-open-filters{width:auto;min-height:44px;padding:8px 12px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#active-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+button.active-filter{width:auto;border:1px solid var(--rose);background:var(--soft);color:var(--ac);font-size:12px;min-height:36px;max-width:100%;white-space:normal;padding:6px 10px}
+#filter-panel{width:min(580px,calc(100% - 28px));max-width:none;max-height:85vh;max-height:85dvh;padding:0;border:1px solid var(--bd);border-radius:22px;color:var(--tx);background:var(--card);box-shadow:0 18px 70px rgba(36,52,59,.25);overflow:hidden}
+#filter-panel::backdrop{background:rgba(20,37,42,.58)}
+#filter-panel[open]{display:flex;flex-direction:column}
+.filter-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--bd)}
+.filter-header h2{font-family:Fredoka,"DM Sans",sans-serif;font-size:22px;margin:0}
+.filter-header button{width:auto;min-width:44px;min-height:44px;font-size:22px;padding:4px;background:var(--bg);color:var(--tx)}
+.filter-body{overflow-y:auto;overscroll-behavior:contain;padding:14px 18px}
+.filter-section{border:0;border-bottom:1px solid var(--bd);padding:0 0 14px;margin:0 0 14px;min-width:0}
+.filter-section legend{font-weight:700;font-size:15px;margin:0 0 8px;padding:0;color:var(--tx)}
+.filter-choice-list{display:flex;flex-wrap:wrap;gap:7px}
+.filter-choice-list button{width:auto;max-width:100%;min-height:44px;white-space:normal;padding:8px 13px;font-size:14px;border:1px solid var(--bd);color:var(--tx);background:var(--bg);border-radius:12px;overflow-wrap:anywhere}
+.filter-choice-list button[aria-pressed=true]{border-color:var(--rose);background:var(--soft);color:var(--ac)}
+.filter-body input[type=checkbox]{width:auto;accent-color:var(--ac)}
+.filter-body .row{margin-bottom:8px}
+.filter-footer{padding:12px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.filter-footer button{min-height:48px;font-size:14px}
+#filter-preview{grid-column:1/-1;margin:0;color:var(--mut);font-size:13px}
+@media(max-width:600px){#filter-panel{margin:auto auto 12px;max-height:90vh;max-height:90dvh}}
+@media(max-width:340px){.filter-body,.filter-header,.filter-footer{padding-left:12px;padding-right:12px}#cat-open-filters{padding:8px}.filter-footer{grid-template-columns:1fr}.filter-footer button{width:100%}}
+</style>
+<style>
+/* V2.0 — guia de tamanho por peso, sem cadastro de dados infantis */
+.size-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.size-heading label{margin:0}
+button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700;font-size:13px;padding:5px 0;width:auto;min-height:44px}
+#size-guide{width:min(510px,calc(100% - 28px));max-width:none;max-height:87vh;max-height:87dvh;overflow:auto;padding:0;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 18px 70px rgba(36,52,59,.25)}
+#size-guide::backdrop{background:rgba(20,37,42,.58)}
+#size-guide .filter-header{position:sticky;top:0;background:var(--card);z-index:1}
+#size-guide .guide-body{padding:16px 18px}
+.guide-body>p{margin:0 0 12px}
+.guide-body #guide-weight{min-height:48px}
+#guide-result{background:var(--mint);border-radius:14px;padding:14px;margin:14px 0;color:var(--tx)}
+.guide-sizes{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}
+.guide-size{display:grid;place-items:center;min-height:44px;min-width:52px;border-radius:12px;background:var(--card);color:var(--saving);font-size:20px;font-weight:700;padding:6px 12px}
+.guide-reference{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;border-top:1px solid var(--bd);padding:9px 0}
+.guide-reference span{overflow-wrap:anywhere}
+.guide-sources{font-size:12px;line-height:1.5;margin:10px 0}
+.guide-sources a{color:var(--ac);text-underline-offset:2px}
+.guide-actions{display:flex;flex-direction:column;gap:8px}
+.guide-actions button{min-height:44px}
+@media(max-width:600px){#size-guide{margin:auto auto 12px}}
+</style>
+<style>
+/* V2.2 — seletor de região do Poupa Fralda */
+#region-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--mint);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+#region-bar[hidden]{display:none}
+#region-bar .region-title{font-size:12px;color:var(--mut);margin:0}
+#region-label{font-size:17px;font-weight:700;color:var(--saving);overflow-wrap:anywhere}
+#region-source{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+#region-open{min-height:44px;padding:8px 12px;width:auto;white-space:nowrap}
+#region-bar .region-limit{grid-column:1/-1;margin:0;padding-top:6px;border-top:1px solid var(--bd);font-size:12px;color:var(--mut)}
+#region-panel{width:min(510px,calc(100% - 28px));max-width:none;max-height:87vh;max-height:87dvh;overflow:auto;padding:0;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 18px 70px rgba(36,52,59,.25)}
+#region-panel::backdrop{background:rgba(20,37,42,.58)}
+#region-panel .filter-header{position:sticky;top:0;background:var(--card);z-index:1}
+.region-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.region-body p{margin:0}
+.region-option{border:1px solid var(--bd);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.region-option h3{font-size:16px;margin:0;color:var(--tx)}
+.region-option button{min-height:44px;font-size:14px}
+.region-cep-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.region-cep-row input{min-height:44px}
+.region-cep-row button{width:auto}
+#region-preview{background:var(--mint);border-radius:14px;padding:12px}
+#region-result{font-weight:700;color:var(--saving);font-size:18px;overflow-wrap:anywhere}
+#region-status:not(:empty){padding:8px 10px;border-radius:10px;background:var(--soft)}
+.region-body a{color:var(--ac);text-underline-offset:2px}
+#region-panel .region-confirm-actions{padding:12px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:7px}
+#region-confirm{min-height:48px}
+#region-clear{min-height:44px}
+@media(max-width:600px){#region-panel{margin:auto auto 12px}}
+@media(max-width:340px){.region-body{padding:12px}.region-cep-row{grid-template-columns:1fr}.region-cep-row button{width:100%}}
+</style>
+<style>
+/* V2.3 — compartilhamento de oferta, sem alterar a identidade visual */
+.share-offer-button{min-height:44px;margin-top:10px;color:var(--saving)!important;border-color:var(--bd)!important;background:var(--mint)!important;font-family:inherit;font-size:14px;box-shadow:none}
+.share-real-wrap{margin-bottom:12px}
+.share-real-wrap>a.card{margin-bottom:0}
+.share-real-wrap .share-offer-button{margin-top:6px}
+#share-panel{width:min(510px,calc(100% - 28px));max-width:none;max-height:87vh;max-height:87dvh;overflow:auto;padding:0;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 18px 70px rgba(36,52,59,.25)}
+#share-panel::backdrop{background:rgba(20,37,42,.58)}
+#share-panel .filter-header{position:sticky;top:0;background:var(--card);z-index:1}
+.share-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.share-body p{margin:0}
+#share-preview{display:block;width:100%;min-height:220px;min-width:0;resize:vertical;box-sizing:border-box;border:1px solid var(--bd);border-radius:12px;padding:12px;font:14px/1.5 "DM Sans",sans-serif;color:var(--tx);background:var(--bg);overflow-wrap:anywhere}
+#share-wa{display:block;text-align:center;border-radius:12px;min-height:48px;padding:13px 12px;color:white;background:#12805e;font-size:16px;font-weight:700;text-decoration:none}
+#share-wa:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+#share-copy{min-height:44px}
+@media(max-width:600px){#share-panel{margin:auto auto 12px}}
+</style>
+<style>
+/* V2.4 — tour compacto com destaque dos controles reais */
+#tour-invite{background:var(--mint);border:1px solid var(--bd);border-radius:16px;padding:13px 14px;margin-bottom:14px}
+#tour-invite[hidden],#tour-panel[hidden],#tour-settings[hidden]{display:none}
+#tour-invite h2{font-size:17px;color:var(--saving);margin:0 0 3px;font-weight:700}
+#tour-invite p{font-size:13px;color:var(--mut);margin:0 0 9px}
+.tour-invite-actions{display:flex;gap:8px;align-items:center}
+.tour-invite-actions button{min-height:44px;font-family:inherit;font-size:13px}
+.tour-invite-actions #tour-start{flex:1;min-width:0}
+.tour-invite-actions #tour-dismiss{width:auto;padding:8px 12px;white-space:nowrap}
+#tour-settings{min-height:44px;margin-top:8px}
+#app.tour-active{padding-bottom:calc(340px + env(safe-area-inset-bottom,0px))}
+.tour-highlight{outline:3px solid var(--ac)!important;outline-offset:4px!important;scroll-margin-top:12px!important;border-radius:12px}
+#tour-panel{position:fixed;z-index:100;bottom:max(8px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));max-height:52vh;max-height:52dvh;overflow:auto;display:flex;flex-direction:column;gap:8px;background:var(--card);border:2px solid var(--rose);border-radius:20px;padding:13px 14px;box-shadow:0 9px 36px rgba(36,52,59,.28);color:var(--tx)}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#tour-progress{font-size:12px;font-weight:700;color:var(--saving)}
+#tour-close{width:auto;min-height:44px;padding:6px 10px}
+#tour-meter{display:block;width:100%;height:6px;accent-color:var(--ac);border-radius:99px;overflow:hidden}
+#tour-title{font-size:19px;margin:0;color:var(--tx)}
+#tour-text{font-size:14px;line-height:1.4;margin:4px 0 0;color:var(--mut)}
+.tour-controls{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.tour-controls button{font-family:inherit;min-height:44px;font-size:14px;padding:9px}
+@media(max-width:340px){#tour-panel{padding:10px 11px;gap:6px}#tour-text{font-size:13px}.tour-invite-actions{flex-wrap:wrap}}
+@media(max-height:520px){#tour-panel{max-height:65vh;max-height:65dvh}}
 </style>
 </head>
 <body>
-<header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="#fff"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#2F6FED"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
+<header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
 
 <main id="gate">
 <h1>Bem-vindo</h1>
@@ -129,7 +373,7 @@ button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
 </div>
 <label class="chk" style="margin-bottom:12px"><input id="c-ok" type="checkbox">Concordo em salvar estes dados neste app.</label>
 <button id="c-salvar">Criar cadastro</button>
-<p class="meta">Seus dados ficam em um banco protegido, visíveis só para você. A senha é guardada de forma criptografada. Só o CEP é usado nas pesquisas de frete.</p>
+<p class="meta">Seu cadastro e histórico são acessíveis à administração autorizada para suporte e gestão do app. Frete e prazo não são consultados. O monitoramento opcional de pesquisas e cliques pode ser ativado ou desativado após entrar.</p>
 </div>
 
 <div id="g-rec" style="display:none">
@@ -151,9 +395,126 @@ button.password-toggle:active{transform:translateY(-50%);box-shadow:none}
 </main>
 
 <main id="app" style="display:none">
-<div style="text-align:right"><button id="sair" class="lnk">Sair</button></div>
-<p class="sub">Escolha o tamanho e veja onde cada fralda sai mais barata.</p>
-<div class="tabs"><button id="n-busca" class="tab on">Buscar preços</button><button id="n-hist" class="tab">Histórico</button></div>
+<div class="account-tools">
+<button id="settings-toggle" class="settings-toggle" type="button" aria-expanded="false" aria-controls="eng-privacy">Configurações</button>
+<button id="sair" class="lnk" type="button">Sair</button>
+</div>
+<section class="card eng-privacy" id="eng-privacy" aria-labelledby="privacy-heading" hidden>
+<h2 id="privacy-heading" class="h2">Privacidade e uso do app</h2>
+<p class="meta">Se você permitir, registraremos as pesquisas que retornam ofertas, as marcas, produtos e lojas exibidos e os cliques nos links, associados à sua conta, para melhorar o app. Não enviamos CPF, endereço, CEP ou links completos nesse monitoramento.</p>
+<label class="chk"><input id="eng-permitir" type="checkbox" disabled>Permitir monitoramento de pesquisas e cliques</label>
+<p class="meta">É opcional. Ao desativar, os registros desse monitoramento são apagados; seu cadastro e histórico normal permanecem.</p>
+<p class="meta" id="region-privacy-note" hidden>A região de pesquisa no teste é opcional e não altera o cadastro. A consulta de localização utiliza um provedor externo somente quando você pede; os detalhes aparecem no seletor de região. O Poupa Fralda não guarda histórico de deslocamentos.</p>
+<div id="eng-status" class="meta" role="status" aria-live="polite"></div>
+<button id="eng-retry" type="button" class="lnk" hidden>Consultar preferência novamente</button>
+<div id="test-tools" hidden><div class="demo-tools"><span class="meta" id="cat-check">Verificação inicial</span><button id="cat-sim" class="outline" type="button" disabled>Simular nova verificação</button></div></div>
+<button id="tour-settings" type="button" class="outline" hidden>Iniciar tour do aplicativo</button>
+</section>
+<section id="tour-invite" aria-labelledby="tour-invite-title" hidden>
+<h2 id="tour-invite-title">Conheça o Poupa Fralda</h2><p>Descubra como comparar preços, criar alertas e aproveitar os recursos do app.</p>
+<div class="tour-invite-actions"><button id="tour-start" type="button">Iniciar tour</button><button id="tour-dismiss" class="lnk" type="button">Agora não</button></div>
+</section>
+<section id="region-bar" aria-label="Região da pesquisa" hidden>
+<div><p class="region-title">Região da pesquisa</p><div id="region-label">Localização não definida</div><div id="region-source" aria-live="polite"></div></div>
+<button id="region-open" type="button" class="outline" aria-haspopup="dialog">Definir</button>
+<p class="region-limit">Teste de localização · ainda não altera preços, estoque, frete ou prazo.</p>
+</section>
+<dialog id="region-panel" aria-labelledby="region-title">
+<div class="filter-header"><h2 id="region-title">Onde pesquisar?</h2><button id="region-close" type="button" aria-label="Fechar sem alterar">×</button></div>
+<div class="region-body">
+<p class="meta">Escolha a região desta sessão. Você pode mudar quando viajar, sem alterar seu cadastro.</p>
+<section class="region-option">
+<h3>Localização atual</h3>
+<p class="meta">Ao tocar no botão e permitir o acesso, as coordenadas atuais e o IP da conexão serão enviados à BigDataCloud para identificar a cidade. O provedor informa que agrega a relação coordenadas/IP para melhorar sua geolocalização. <a href="https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free" target="_blank" rel="noopener noreferrer">Como os dados são usados</a>.</p>
+<button id="region-gps" type="button">Usar localização atual</button>
+</section>
+<section class="region-option">
+<h3>Outro CEP</h3>
+<label for="region-cep">CEP da região desejada</label><div class="region-cep-row"><input id="region-cep" type="text" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off"><button id="region-cep-go" type="button" class="outline">Consultar CEP</button></div>
+<p class="meta">O CEP informado é consultado no <a href="https://viacep.com.br/" target="_blank" rel="noopener noreferrer">ViaCEP</a>.</p>
+</section>
+<section class="region-option">
+<h3>Endereço cadastrado</h3>
+<p class="meta" id="region-registered-note"></p>
+<button id="region-registered" type="button" class="outline">Usar CEP cadastrado (ViaCEP)</button>
+</section>
+<p class="meta" id="region-status" role="status" aria-live="polite"></p>
+<div id="region-preview" role="status" aria-live="polite" hidden><div id="region-result"></div><div class="meta" id="region-result-source"></div></div>
+<p class="meta">O Poupa Fralda mantém apenas a cidade, UF e o CEP escolhido (quando informado) na memória desta sessão. Não guarda coordenadas nem histórico de viagens. Os preços ainda não são regionais.</p>
+</div>
+<div class="region-confirm-actions"><button id="region-confirm" type="button" disabled>Usar esta região</button><button id="region-clear" type="button" class="lnk" hidden>Remover localização selecionada</button></div>
+</dialog>
+<dialog id="share-panel" aria-labelledby="share-title">
+<div class="filter-header"><h2 id="share-title">Compartilhar oferta</h2><button id="share-close" type="button" aria-label="Fechar">×</button></div>
+<div class="share-body">
+<p class="meta" id="share-note"></p>
+<label for="share-preview">Prévia da mensagem</label><textarea id="share-preview" readonly rows="10" aria-label="Prévia da mensagem para o WhatsApp"></textarea>
+<a id="share-wa" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+<button id="share-copy" type="button" class="outline">Copiar mensagem</button>
+<p class="meta" id="share-status" role="status" aria-live="polite"></p>
+<p class="meta">Você escolhe o contato ou grupo e confirma o envio no WhatsApp. Nada é enviado automaticamente.</p>
+</div>
+</dialog>
+<section id="tour-panel" role="region" aria-label="Tour guiado do Poupa Fralda" hidden>
+<div class="tour-top"><span id="tour-progress"></span><button id="tour-close" type="button" class="lnk">Encerrar tour</button></div>
+<progress id="tour-meter" max="8" value="0" aria-label="Progresso do tour"></progress>
+<div aria-live="polite" aria-atomic="true"><h2 id="tour-title" tabindex="-1"></h2><p id="tour-text"></p></div>
+<div class="tour-controls"><button id="tour-prev" type="button" class="outline">Anterior</button><button id="tour-next" type="button">Próximo</button></div>
+</section>
+<div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-alert" class="tab" hidden>Alertas</button><button id="n-hist" class="tab">Histórico</button><button id="guide-open" class="tab" type="button" aria-haspopup="dialog" hidden>Guia de tamanho</button></div>
+
+<section id="v-cat" style="display:none">
+<div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
+<div class="demo-note"><strong>Ambiente de testes</strong> · Preços e alterações simulados. Sem compra ou notificações externas.</div>
+
+<p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
+<p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
+<div class="cat-searchline" id="cat-searchline"><label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="cat-open-filters" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
+<div class="cat-switch" id="cat-categorias" aria-label="Categoria"><button class="cat-chip" type="button" data-cat="fralda" aria-pressed="true">Fraldas</button><button class="cat-chip" type="button" data-cat="lenco" aria-pressed="false">Lenços</button></div>
+<div id="cat-sizes"><div class="size-heading"><label>Tamanho</label></div><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
+<dialog id="size-guide" aria-labelledby="guide-title">
+<div class="filter-header"><h2 id="guide-title">Guia de tamanho</h2><button id="guide-close" type="button" aria-label="Fechar guia">×</button></div>
+<div class="guide-body">
+<p class="meta">Informe o peso atual para consultar os tamanhos de referência de duas marcas. A idade não é necessária.</p>
+<label for="guide-weight">Peso atual (kg)</label>
+<input id="guide-weight" type="text" inputmode="decimal" placeholder="Ex.: 7,5" maxlength="12" autocomplete="off" aria-describedby="guide-note">
+<p id="guide-note" class="meta">O peso fica apenas nesta tela e não é enviado nem armazenado.</p>
+<div id="guide-result" role="status" aria-live="polite" hidden></div>
+<p class="meta">Cada linha pode vestir de forma diferente. Confira a faixa de peso da embalagem e o ajuste na cintura e nas pernas antes de comprar.</p>
+<p class="guide-sources">Referências: <a href="https://www.pampers.com.br/bebe/trocando-fralda/como-saber-qual-tamanho-de-fralda-usar" target="_blank" rel="noopener noreferrer">Guia Pampers</a> · <a href="https://www.huggies.com.br/fraldas" target="_blank" rel="noopener noreferrer">Tamanhos Huggies</a> (<a href="https://www.huggies.com.br/artigos/bebe/recem-nascido/tamanho-fralda" target="_blank" rel="noopener noreferrer">referência RN</a>).</p>
+<div class="guide-actions"><button id="guide-apply" type="button" disabled>Pesquisar tamanhos sugeridos</button></div>
+</div>
+</dialog>
+<div id="active-filters" aria-label="Filtros aplicados" hidden></div>
+<dialog id="filter-panel" aria-labelledby="filter-title">
+<div class="filter-header"><h2 id="filter-title">Refinar sua busca</h2><button id="filter-close" type="button" aria-label="Fechar sem aplicar">×</button></div>
+<div class="filter-body">
+<fieldset class="filter-section"><legend>Categoria</legend><div class="filter-choice-list" id="filter-category"></div></fieldset>
+<fieldset class="filter-section" id="filter-size-section"><legend>Tamanhos</legend><div class="filter-choice-list" id="filter-size"></div></fieldset>
+<fieldset class="filter-section"><legend>Marcas</legend><div class="filter-choice-list" id="filter-brand"></div></fieldset>
+<fieldset class="filter-section"><legend>Lojas</legend><div class="filter-choice-list" id="filter-store"></div></fieldset>
+<fieldset class="filter-section"><legend>Tipos</legend><div class="filter-choice-list" id="filter-type"></div></fieldset>
+<fieldset class="filter-section"><legend>Preço por unidade (R$)</legend><div class="row"><div><label for="filter-min">Mínimo</label><input id="filter-min" type="number" min="0" step=".01" inputmode="decimal" placeholder="Sem mínimo"></div><div><label for="filter-max">Máximo</label><input id="filter-max" type="number" min="0" step=".01" inputmode="decimal" placeholder="Sem máximo"></div></div></fieldset>
+<fieldset class="filter-section"><legend>Tamanho do pacote e orçamento</legend><div class="row"><div><label for="filter-units">Mín. unidades</label><input id="filter-units" type="number" min="1" step="1" inputmode="numeric" placeholder="Qualquer"></div><div><label for="filter-total">Máx. pacote (R$)</label><input id="filter-total" type="number" min="0" step=".01" inputmode="decimal" placeholder="Sem limite"></div></div></fieldset>
+<label class="chk"><input id="filter-drops" type="checkbox">Somente exemplos que baixaram de preço na última simulação</label>
+</div>
+<div class="filter-footer"><p id="filter-preview" role="status" aria-live="polite"></p><button id="filter-clear" class="outline" type="button">Limpar seleção</button><button id="filter-apply" type="button">Ver resultados</button></div>
+</dialog>
+<div class="cat-sort"><label for="cat-ord">Ordenar por</label><select id="cat-ord"><option value="un">Menor preço por unidade</option><option value="total">Menor preço do pacote</option><option value="queda">Maior queda na última simulação</option></select></div>
+<div class="catalog-bar"><div id="cat-count" class="meta" role="status" aria-live="polite"></div><button id="cat-clear" class="lnk" type="button">Limpar filtros</button></div>
+<div id="cat-results"></div><button id="cat-refresh" class="lnk catalog-refresh" type="button">Recarregar catálogo</button>
+<p class="catalog-foot">Poupa Fralda compara preços. Não vende produtos. Frete não incluído.</p>
+</section>
+
+<section id="v-alert" style="display:none" aria-labelledby="alert-heading">
+<h1 id="alert-heading">Seus alertas de preço</h1>
+<p class="meta">Seus alertas de teste ficam salvos na sua conta. Eles são avaliados ao salvar o alvo e ao simular nova verificação. Não há monitoramento automático nem envio de notificações.</p>
+<p id="alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="alert-reload" class="lnk" type="button">Atualizar alertas</button>
+<div class="alert-stat" id="alert-stats" role="group" aria-label="Filtrar alertas por situação"></div>
+<p class="meta" id="alert-view-label"></p>
+<div id="alert-results"></div>
+<button id="alert-back" class="outline" type="button">Ver catálogo de testes</button>
+</section>
 
 <section id="v-busca">
 <div class="card">
@@ -215,6 +576,105 @@ var cfgOk = SUPABASE_URL.indexOf("http") === 0 && SUPABASE_ANON_KEY.length > 20;
 var sb = cfgOk ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 var APP_URL = "https://rmmancini.github.io/poupa-fralda/";
 var profile = null, recEmail = "", armed = false, all = [], last = {};
+var sessionEpoch = 0, currentUserId = null, consentEpoch = 0;
+var engPermit = false, engTrack = null;
+var catData = [], catLoaded = false, catBusy = false, catError = false;
+var CAT_SIZES=["RN","P","M","G","XG","XXG"];
+var CAT_NUMBERS={min:"filter-min",max:"filter-max",units:"filter-units",total:"filter-total"};
+var catFilters=emptyFilters("fralda"), catDraft=null;
+var demoTracks = new Map(), demoAlerts = new Map(), demoRound = 0, demoOpenHistory = new Set(), demoEditor = null;
+var alertReady=false,alertBusy=false,alertFeedback="",alertView="todos",savedEditor=null,alertDraftValue=null;
+var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
+  /\/poupa-fralda\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
+
+function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
+function resetSessao(uid) {
+  sessionEpoch++; consentEpoch++; currentUserId = uid || null;
+  tourReset();resetCatalog();regionReset();shareClose(false);
+  engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
+  $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
+  $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
+  $("filtros").style.display = "none"; $("aviso").replaceChildren();
+  $("res").replaceChildren(el("div", "msg", "Escolha o tamanho e toque em Buscar melhor preço."));
+  ["h-resumo", "h-compras", "h-pesq", "h-msg"].forEach(function(i){ $(i).replaceChildren(); });
+  $("h-del").textContent = "Excluir minha conta e dados";
+}
+function setSettings(open) {
+  $("eng-privacy").hidden = !open;
+  $("settings-toggle").setAttribute("aria-expanded", String(open));
+}
+$("settings-toggle").onclick = function() {
+  setSettings($("eng-privacy").hidden);
+};
+async function carregarPreferencia() {
+  var ep = sessionEpoch, uid = currentUserId, ce = ++consentEpoch;
+  engPermit = false; engTrack = null;
+  $("eng-permitir").disabled = true; $("eng-permitir").checked = false;
+  $("eng-retry").hidden = true; $("eng-status").textContent = "Consultando preferência…";
+  try {
+    var r = await sb.rpc("engajamento_preferencia", {p_permitir: null});
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    if (r.error || typeof r.data !== "boolean") throw Error("preferencia");
+    engPermit = r.data;
+    $("eng-permitir").checked = engPermit; $("eng-permitir").disabled = false;
+    $("eng-status").textContent = engPermit ? "Monitoramento ativado." : "Monitoramento desativado.";
+  } catch(e) {
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    $("eng-status").textContent = "Não foi possível consultar a preferência. Nenhum monitoramento será enviado nesta sessão até confirmar.";
+    $("eng-retry").hidden = false;
+  }
+}
+$("eng-retry").onclick = carregarPreferencia;
+$("eng-permitir").onchange = async function() {
+  var ep = sessionEpoch, uid = currentUserId, novo = this.checked;
+  if (!uid || this.disabled) return;
+  if (!novo && !confirm("Desativar e apagar os registros de monitoramento desta conta?")) { this.checked = true; return; }
+  var ce = ++consentEpoch;
+  engPermit = false; engTrack = null; this.disabled = true;
+  $("eng-status").textContent = "Salvando preferência…";
+  try {
+    var r = await sb.rpc("engajamento_preferencia", {p_permitir: novo});
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    if (r.error || r.data !== novo) throw Error("preferencia");
+    engPermit = novo; this.checked = novo; this.disabled = false;
+    $("eng-status").textContent = novo ? "Ativado para as próximas pesquisas." : "Monitoramento desativado e registros apagados.";
+  } catch(e) {
+    if (!mesmaSessao(ep,uid) || ce !== consentEpoch) return;
+    this.checked = false;
+    $("eng-status").textContent = "Não foi possível confirmar a alteração. Monitoramento pausado nesta sessão. Consulte a preferência e tente novamente.";
+    $("eng-retry").hidden = false;
+  }
+};
+function autorizadoEng(t) {
+  return !!t && engPermit && mesmaSessao(t.ep,t.uid) && t.ce === consentEpoch;
+}
+function prepararEng(pedido, ep, uid, ce, permitido) {
+  if (!engAmbiente || !permitido || !engPermit || ce !== consentEpoch ||
+      !mesmaSessao(ep,uid) || !all.length || typeof crypto.randomUUID !== "function") return null;
+  var ids = new Map(), ofertas = all.slice(0,10).map(function(x,i) {
+    ids.set(x,i+1);
+    return {marca:String(x.marca||"").slice(0,160), produto:String(x.produto||"").slice(0,160),
+      loja:String(x.loja||"").slice(0,160), tipo_link:ofertaDestino(x).kind};
+  });
+  return {id:crypto.randomUUID(),ep:ep,uid:uid,ce:ce,ids:ids,ofertas:ofertas,pedido:pedido,
+    origem:last.cache === true ? "cache" : last.cache === false ? "externa" : "desconhecida", promise:null};
+}
+function registrarBuscaEng(t) {
+  if (!autorizadoEng(t)) return;
+  t.promise = Promise.resolve().then(async function() {
+    if (!autorizadoEng(t)) return false;
+    var r = await sb.rpc("engajamento_registrar_busca", {
+      p_id:t.id,p_ambiente:engAmbiente,p_tamanho:t.pedido.tam,p_tipo:t.pedido.tipo,
+      p_marca_solicitada:t.pedido.marca,p_origem:t.origem,p_ofertas:t.ofertas});
+    return !r.error && r.data === true;
+  }).catch(function(){return false;});
+}
+function registrarCliqueEng(t,id) {
+  if (!id || !autorizadoEng(t) || !t.promise) return;
+  t.promise.then(function(ok) {
+    if (ok && autorizadoEng(t)) return sb.rpc("engajamento_registrar_clique", {p_busca_id:t.id,p_oferta_id:id});
+  }).catch(function(){});
+}
 
 /* ---------- telas ---------- */
 function msg(t, ok) { var m = $("gmsg"); m.textContent = t || ""; m.style.color = ok ? "var(--ac)" : "#c0392b"; }
@@ -244,6 +704,249 @@ async function run(btn, fn) {
   try { await fn(); } catch (e) { msg("Algo deu errado. Tente novamente."); } finally { btn.disabled = false; }
 }
 
+/* V2.2 — região escolhida somente na sessão de teste.
+   GPS é acionado só pelo botão explícito; sem fallback por IP,
+   sem gravação de coordenadas, CEP de viagem ou histórico no Supabase. */
+var regionSelection=null,regionDraft=null,regionRegisteredCEP="",regionBusy=false,regionEpoch=0,regionAbort=null;
+var BR_UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+function regionAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
+function regionCEP(v){
+  var s=String(v==null?"":v).trim();
+  return /^\d{5}-?\d{3}$/.test(s)?s.replace("-",""):"";
+}
+function regionCEPLabel(v){return v.slice(0,5)+"-"+v.slice(5);}
+function regionInfo(city,uf,cep,source){
+  city=typeof city==="string"?city.trim():"";
+  uf=typeof uf==="string"?uf.toUpperCase().trim():"";
+  if(!city||city.length>120||!BR_UFS.includes(uf))return null;
+  return {city:city,uf:uf,cep:cep||"",source:source};
+}
+function regionLabel(r){return r.city+" – "+r.uf;}
+function regionSource(r){return r.source==="gps"?"Localização aproximada do celular":r.source==="cadastro"?"CEP cadastrado":"CEP informado";}
+function regionRender(){
+  var allowed=regionAllowed();
+  $("region-bar").hidden=!allowed;
+  $("region-privacy-note").hidden=!allowed;
+  $("region-label").textContent=regionSelection?regionLabel(regionSelection):"Localização não definida";
+  $("region-source").textContent=regionSelection?regionSource(regionSelection)+(regionSelection.cep?" · "+regionCEPLabel(regionSelection.cep):""):"Use sua localização atual ou informe um CEP";
+  $("region-open").textContent=regionSelection?"Alterar":"Definir";
+  if(allowed)$("cep-info").textContent=regionSelection?"Região selecionada: "+regionLabel(regionSelection)+". Preços, estoque, frete e prazo ainda não são consultados por região.":"Frete e prazo não consultados. Confirme na loja.";
+}
+function regionInvalidate(){
+  regionEpoch++;
+  if(regionAbort){regionAbort.abort();regionAbort=null;}
+  regionBusy=false;
+}
+function regionClose(){
+  regionInvalidate();regionDraft=null;$("region-cep").value="";$("region-status").textContent="";
+  $("region-preview").hidden=true;$("region-result").textContent="";$("region-result-source").textContent="";
+  $("region-confirm").disabled=true;
+  if($("region-panel").open)$("region-panel").close();
+}
+function regionReset(){
+  regionClose();regionSelection=null;regionRegisteredCEP="";
+  $("region-bar").hidden=true;$("region-privacy-note").hidden=true;
+  $("region-label").textContent="Localização não definida";$("region-source").textContent="";
+}
+function regionDialogUI(){
+  $("region-gps").disabled=regionBusy;$("region-cep").disabled=regionBusy;
+  $("region-cep-go").disabled=regionBusy;
+  $("region-registered").disabled=regionBusy||!regionRegisteredCEP;
+  $("region-registered-note").textContent=regionRegisteredCEP?"Consultar o CEP do seu cadastro sem alterar o endereço salvo.":"Nenhum CEP cadastrado disponível.";
+  $("region-clear").hidden=!regionSelection;$("region-clear").disabled=regionBusy;
+  $("region-preview").hidden=!regionDraft;
+  $("region-confirm").disabled=regionBusy||!regionDraft;
+  $("region-result").textContent=regionDraft?regionLabel(regionDraft):"";
+  $("region-result-source").textContent=regionDraft?regionSource(regionDraft)+(regionDraft.cep?" · CEP "+regionCEPLabel(regionDraft.cep):" · informe um CEP para futura consulta de entrega"):"";
+}
+function regionOpen(){
+  if(!regionAllowed()||$("region-panel").open)return;
+  closeFilterPanel();closeSizeGuide();
+  regionInvalidate();regionDraft=null;$("region-cep").value="";$("region-status").textContent="";
+  regionDialogUI();$("region-panel").showModal();
+}
+function regionStart(message){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy)return null;
+  regionInvalidate();regionDraft=null;regionBusy=true;$("region-status").textContent=message;regionDialogUI();
+  return {ep:sessionEpoch,uid:currentUserId,request:regionEpoch};
+}
+function regionCurrent(t){return !!t&&regionAllowed()&&mesmaSessao(t.ep,t.uid)&&t.request===regionEpoch&&$("region-panel").open;}
+function regionComplete(t,result,message){
+  if(!regionCurrent(t))return;
+  regionBusy=false;regionDraft=result;$("region-status").textContent=message||"";regionDialogUI();
+}
+async function regionFetch(t,url){
+  if(!regionCurrent(t))throw Error("cancelado");
+  var controller=new AbortController();regionAbort=controller;
+  var timer=setTimeout(function(){controller.abort();},12000);
+  try{
+    var response=await fetch(url,{method:"GET",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,headers:{Accept:"application/json"}});
+    if(!response.ok)throw Error("consulta");
+    return await response.json();
+  }finally{
+    clearTimeout(timer);if(regionAbort===controller)regionAbort=null;
+  }
+}
+async function regionByCEP(source){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy)return;
+  var cep=source==="cadastro"?regionRegisteredCEP:regionCEP($("region-cep").value);
+  if(!cep){regionDraft=null;$("region-status").textContent="Informe um CEP brasileiro válido com 8 dígitos.";regionDialogUI();return;}
+  var t=regionStart("Consultando CEP…");if(!t)return;
+  try{
+    var r=await regionFetch(t,"https://viacep.com.br/ws/"+cep+"/json/");
+    if(!regionCurrent(t))return;
+    if(!r||r.erro===true||r.erro==="true"){regionComplete(t,null,"CEP não encontrado. Confira e tente novamente.");return;}
+    var result=regionInfo(r.localidade,r.uf,cep,source);
+    regionComplete(t,result,result?"Confirme a região abaixo.":"Não foi possível identificar a cidade desse CEP.");
+  }catch(e){regionComplete(t,null,"Não foi possível consultar o CEP. Confira sua conexão e tente novamente.");}
+}
+function regionByGPS(){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy)return;
+  if(typeof navigator==="undefined"||!navigator.geolocation){regionDraft=null;$("region-status").textContent="Localização do celular indisponível. Use um CEP.";regionDialogUI();return;}
+  var t=regionStart("Aguardando permissão e localização do celular…");if(!t)return;
+  try{
+    navigator.geolocation.getCurrentPosition(async function(pos){
+      if(!regionCurrent(t))return;
+      var coords=pos&&pos.coords,lat=coords&&coords.latitude,lon=coords&&coords.longitude;
+      if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
+        regionComplete(t,null,"Não recebemos uma localização válida. Use um CEP.");return;
+      }
+      if(Number.isFinite(coords.accuracy)&&coords.accuracy>30000){
+        regionComplete(t,null,"A localização está muito imprecisa. Informe um CEP para evitar outra região.");return;
+      }
+      $("region-status").textContent="Identificando cidade e estado…";
+      try{
+        // Provedor de geocodificação client-side: somente coordenadas atuais autorizadas.
+        // Não enviamos identificador de usuário, endereço cadastrado ou dados de conta.
+        var url="https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&localityLanguage=pt";
+        var r=await regionFetch(t,url);
+        if(!regionCurrent(t))return;
+        if(!r||r.countryCode!=="BR"){regionComplete(t,null,"A localização não foi reconhecida no Brasil. Você pode informar um CEP brasileiro.");return;}
+        var uf=String(r.principalSubdivisionCode||"").replace(/^BR-/i,"");
+        var result=regionInfo(r.city||r.locality,uf,"","gps");
+        regionComplete(t,result,result?"Confira a cidade estimada antes de confirmar.":"Não foi possível identificar cidade e estado. Use um CEP.");
+      }catch(e){regionComplete(t,null,"Não foi possível identificar a cidade. Tente novamente ou informe um CEP.");}
+    },function(e){
+      regionComplete(t,null,e&&e.code===1?"Permissão de localização não concedida. Use um CEP ou habilite a localização no navegador.":e&&e.code===3?"A localização demorou demais. Tente novamente ou use um CEP.":"Não foi possível obter a localização. Informe um CEP.");
+    },{enableHighAccuracy:false,maximumAge:0,timeout:12000});
+  }catch(e){regionComplete(t,null,"Localização indisponível neste navegador. Informe um CEP.");}
+}
+$("region-open").onclick=regionOpen;
+$("region-close").onclick=function(){regionClose();$("region-open").focus();};
+$("region-panel").addEventListener("cancel",function(e){e.preventDefault();regionClose();$("region-open").focus();});
+$("region-gps").onclick=regionByGPS;
+$("region-cep-go").onclick=function(){return regionByCEP("manual");};
+$("region-registered").onclick=function(){return regionByCEP("cadastro");};
+$("region-cep").addEventListener("input",function(){
+  if(regionBusy)return;
+  regionDraft=null;var s=this.value.replace(/\D/g,"").slice(0,8);this.value=s.length>5?s.slice(0,5)+"-"+s.slice(5):s;
+  $("region-status").textContent="";regionDialogUI();
+});
+$("region-confirm").onclick=function(){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy||!regionDraft)return;
+  regionSelection=Object.assign({},regionDraft);regionClose();regionRender();$("region-open").focus();
+};
+$("region-clear").onclick=function(){
+  if(!regionAllowed()||regionBusy)return;
+  regionSelection=null;regionClose();regionRender();$("region-open").focus();
+};
+
+/* V2.4 — tour guiado opcional, restrito ao ambiente de testes. */
+var TOUR_KEY="poupa-fralda-tour-v24-seen";
+var tourSeenMemory=false,tourActive=false,tourNavigating=false,tourIndex=0,tourTarget=null,tourReturnTab="cat",tourReturnY=0,tourOrigin=null;
+var TOUR_STEPS=[
+  {tab:"cat",title:"Escolha a região",text:"Toque em Definir ou Alterar para usar a localização do celular, outro CEP ou o endereço cadastrado. Por enquanto, a região não altera os preços exibidos.",targets:["#region-bar"]},
+  {tab:"cat",title:"Encontre o produto certo",text:"Escolha fraldas ou lenços. Pesquise por nome, marca ou loja e use Filtros para combinar tamanhos, marcas, lojas e faixa de preço.",targets:["#cat-searchline","#cat-categorias"]},
+  {tab:"cat",title:"Descubra o tamanho",text:"Na barra superior, toque em Guia de tamanho e informe o peso atual. O guia sugere tamanhos de referência sem guardar o peso do bebê.",targets:["#guide-open","#cat-categorias"]},
+  {tab:"cat",title:"Compare o custo por unidade",text:"Confira o preço por fralda ou lenço e o valor total do pacote. As ofertas do catálogo de testes são fictícias. Em Configurações, Simular nova verificação permite explorar o histórico de preços.",targets:["#cat-results .offer-sample","#cat-ord","#cat-count"]},
+  {tab:"alert",title:"Acompanhe seus alertas",text:"No cartão de um produto, toque em Criar alerta e defina o preço desejado por unidade. Aqui você acompanha os alertas salvos. Só as verificações simuladas disparam alertas nesta versão.",targets:["#alert-stats","#alert-heading"]},
+  {tab:"cat",title:"Compartilhe uma oferta",text:"No cartão do produto, toque em Compartilhar no WhatsApp, confira a prévia e escolha o destinatário. Exemplos fictícios são marcados como teste.",targets:["#cat-results .share-offer-button","#cat-searchline"]},
+  {tab:"busca",title:"Experimente a Busca IA",text:"Escolha tamanho, tipo e marca e toque em Buscar melhor preço para consultar resultados da web. Confirme valores, disponibilidade e frete na loja. A pesquisa não é regionalizada.",targets:["#go","#v-busca .card"]},
+  {tab:"hist",title:"Registre suas compras",text:"Use Histórico para registrar compras e acompanhar o valor pago. Você pode voltar ao tour a qualquer momento pelas Configurações.",targets:["#h-add","#n-hist"]}
+];
+function tourAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
+function tourSeen(){
+  if(tourSeenMemory)return true;
+  try{return localStorage.getItem(TOUR_KEY)==="1";}catch(e){return false;}
+}
+function tourMarkSeen(){
+  tourSeenMemory=true;try{localStorage.setItem(TOUR_KEY,"1");}catch(e){}
+  $("tour-invite").hidden=true;
+}
+function tourInvite(){
+  $("tour-settings").hidden=!tourAllowed();$("test-tools").hidden=!tourAllowed();
+  $("tour-invite").hidden=true;
+}
+function tourCurrentTab(){
+  return ["cat","busca","alert","hist"].find(function(t){return $("v-"+t).style.display==="block";})||"cat";
+}
+function tourUnhighlight(){
+  if(tourTarget){tourTarget.classList.remove("tour-highlight");tourTarget=null;}
+}
+function tourVisible(elm){
+  return !!elm&&!elm.hidden&&elm.getClientRects().length>0&&elm.getBoundingClientRect().width>0&&elm.getBoundingClientRect().height>0;
+}
+function tourHighlight(scroll){
+  if(!tourActive||!tourAllowed())return;
+  var step=TOUR_STEPS[tourIndex],target=null;
+  for(var selector of step.targets){
+    var node=document.querySelector(selector);
+    if(tourVisible(node)){target=node;break;}
+  }
+  if(tourTarget!==target){tourUnhighlight();tourTarget=target;if(target)target.classList.add("tour-highlight");}
+  if(scroll&&target)target.scrollIntoView({behavior:"auto",block:"start",inline:"nearest"});
+}
+function tourPaint(){
+  if(!tourActive||!tourAllowed())return;
+  var step=TOUR_STEPS[tourIndex];
+  $("tour-progress").textContent=(tourIndex+1)+" de "+TOUR_STEPS.length;
+  $("tour-meter").max=TOUR_STEPS.length;$("tour-meter").value=tourIndex+1;
+  $("tour-title").textContent=step.title;$("tour-text").textContent=step.text;
+  $("tour-prev").disabled=tourIndex===0;
+  $("tour-next").textContent=tourIndex===TOUR_STEPS.length-1?"Concluir":"Próximo";
+  tourUnhighlight();
+  tourNavigating=true;
+  try{if(tourCurrentTab()!==step.tab)showTab(step.tab);}finally{tourNavigating=false;}
+  tourHighlight(true);
+}
+function tourStart(origin){
+  if(!tourAllowed()||tourActive)return;
+  tourReturnTab=tourCurrentTab();tourReturnY=window.scrollY||0;tourOrigin=origin||null;
+  tourMarkSeen();setSettings(false);
+  tourActive=true;tourIndex=0;$("tour-panel").hidden=false;$("app").classList.add("tour-active");
+  tourPaint();$("tour-title").focus({preventScroll:true});
+}
+function tourFinish(restore,focus){
+  var wasActive=tourActive,origin=tourOrigin,previous=tourReturnTab,y=tourReturnY;
+  tourActive=false;tourNavigating=false;tourIndex=0;tourOrigin=null;tourUnhighlight();
+  $("tour-panel").hidden=true;$("app").classList.remove("tour-active");
+  $("tour-title").textContent="";$("tour-text").textContent="";$("tour-progress").textContent="";
+  $("tour-meter").value=0;
+  if(!wasActive||!tourAllowed())return;
+  if(restore){
+    if(tourCurrentTab()!==previous)showTab(previous);
+    window.scrollTo(0,y);
+  }
+  if(focus)$("settings-toggle").focus({preventScroll:true});
+}
+function tourReset(){
+  tourFinish(false,false);$("tour-settings").hidden=true;$("test-tools").hidden=true;$("tour-invite").hidden=true;
+}
+$("tour-start").onclick=function(){tourStart(this);};
+$("tour-settings").onclick=function(){tourStart(this);};
+$("tour-dismiss").onclick=function(){if(tourAllowed())tourMarkSeen();};
+$("tour-close").onclick=function(){tourFinish(true,true);};
+$("tour-prev").onclick=function(){if(tourActive&&tourAllowed()&&tourIndex>0){tourIndex--;tourPaint();}};
+$("tour-next").onclick=function(){
+  if(!tourActive||!tourAllowed())return;
+  if(tourIndex===TOUR_STEPS.length-1)tourFinish(true,true);else{tourIndex++;tourPaint();}
+};
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&tourActive&&!["region-panel","size-guide","filter-panel","share-panel"].some(function(id){return $(id).open;})){
+    e.preventDefault();tourFinish(true,true);
+  }
+});
+
 /* ---------- máscaras e validações ---------- */
 function mask(id, fn) { $(id).addEventListener("input", function () { this.value = fn(d(this.value)); }); }
 mask("c-cpf", function (v) { v = v.slice(0, 11); return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); });
@@ -261,12 +964,18 @@ function senhaErr(a, b) {
 
 /* ---------- autenticação ---------- */
 async function enter(u) {
+  resetSessao(u.id);
+  var ep = sessionEpoch;
   var p = await sb.from("profiles").select("*").eq("id", u.id).maybeSingle();
+  if (!mesmaSessao(ep,u.id)) return;
   profile = p.data || null;
-  var ci = profile ? d(profile.cep) : "";
-  $("cep-info").textContent = ci.length === 8 ? "Frete e prazo calculados para o CEP do seu cadastro: " + ci.slice(0, 5) + "-" + ci.slice(5) : "";
+  $("cep-info").textContent = "Frete e prazo não consultados. Confirme na loja.";
   ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
-  show("app"); showTab("busca");
+  show("app"); showTab(engAmbiente === "teste" ? "cat" : "busca"); carregarPreferencia();
+  if(engAmbiente==="teste"){
+    regionRegisteredCEP=regionCEP(profile&&profile.cep)||regionCEP(u.user_metadata&&u.user_metadata.cep);
+    regionRender();loadAlerts();tourInvite();
+  }
 }
 $("t-in").onclick = function () { show("login"); };
 $("t-cad").onclick = function () { show("cad"); };
@@ -331,13 +1040,13 @@ $("r-ok").onclick = function () { run(this, async function () {
   await enter(v.data.user);
 }); };
 
-$("sair").onclick = async function () { await sb.auth.signOut(); profile = null; show("login"); };
+$("sair").onclick = async function () { resetSessao(null); show("login"); await sb.auth.signOut(); };
 $("h-del").onclick = async function () {
   if (!armed) { armed = true; this.textContent = "Toque de novo para excluir conta e dados"; return; }
   var r = await sb.rpc("excluir_minha_conta");
   armed = false; this.textContent = "Excluir minha conta e dados";
   if (r.error) { alert("Não foi possível excluir a conta."); return; }
-  await sb.auth.signOut(); profile = null; show("login"); msg("Conta e dados excluídos.", true);
+  resetSessao(null); await sb.auth.signOut(); show("login"); msg("Conta e dados excluídos.", true);
 };
 
 /* ---------- busca de preços ---------- */
@@ -350,18 +1059,115 @@ function storeSearch(loja, q) {
 }
 function safeUrl(u) { try { var p = new URL(String(u || "").trim()); return (p.protocol === "https:" || p.protocol === "http:") ? p.href : ""; } catch (e) { return ""; } }
 
+/* V2.3 — compartilhamento opt-in, somente no ambiente de testes. */
+var shareSession=null,shareGeneration=0,shareOrigin=null;
+var SHARE_SHOPS=["amazon.com.br","mercadolivre.com.br","magazineluiza.com.br","magalu.com","shopee.com.br","drogasil.com.br","drogaraia.com.br","drogariaspacheco.com.br","panvel.com","carrefour.com.br","paguemenos.com.br","araujo.com.br","drogariavenancio.com.br"];
+function shareAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
+function shareField(value,limit){
+  var s=String(value==null?"":value).replace(/https?:\/\/\S+/gi,"").replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g," ").replace(/\s+/g," ").trim();
+  return Array.from(s).filter(function(ch){var n=ch.codePointAt(0);return n<0xd800||n>0xdfff;}).slice(0,limit||160).join("");
+}
+function sharePublicLink(x){
+  try{
+    var u=new URL(String(x.url||"").trim());
+    if(u.protocol!=="https:"||u.username||u.password||u.port||u.search||u.hash||u.pathname==="/"||u.href.length>600)return "";
+    if(!SHARE_SHOPS.some(function(h){return u.hostname===h||u.hostname.endsWith("."+h);}))return "";
+    return u.href;
+  }catch(e){return "";}
+}
+function shareMessage(x,isDemo,metadata){
+  var units=Number(x.unidades),total=Number(x.preco_total);
+  if(!Number.isInteger(units)||units<1||!Number.isFinite(total)||total<=0)return "";
+  var name=shareField(x.produto),brand=shareField(x.marca,80),store=shareField(x.loja,100),size=shareField(x.tamanho,25),unit=Number(x.preco_unitario);
+  if(!isDemo||!Number.isFinite(unit)||unit<=0)unit=total/units;
+  var label=x.categoria==="lenco"?"lenço":"fralda";
+  if(!name||!Number.isFinite(unit)||unit<=0)return "";
+  var parts=[isDemo?"POUPA FRALDA | SIMULAÇÃO DE TESTE":"POUPA FRALDA | PREÇO ENCONTRADO", "",name];
+  if(brand&&name.toLowerCase().indexOf(brand.toLowerCase())===-1)parts.push("Marca: "+brand);
+  if(size)parts.push("Tamanho: "+size);
+  if(store)parts.push("Loja: "+store);
+  parts.push("Pacote: "+units+" unidades", "Preço por "+label+": "+brl(unit), "Preço do pacote: "+brl(total),"");
+  if(isDemo){
+    parts.push("Exemplo fictício, sem disponibilidade para compra. Não é uma oferta real.","Teste o comparador (login necessário): "+APP_URL+"teste.html");
+  }else{
+    if(metadata&&metadata.cache===true)parts.push("Preço de consulta anterior.");
+    else if(!metadata||metadata.ao_vivo!==true)parts.push("Valor estimado, não confirmado em tempo real.");
+    parts.push("Confirme preço, disponibilidade e frete na loja. A consulta não é regionalizada.");
+    var link=sharePublicLink(x);
+    if(link)parts.push("Página consultada: "+link);
+    parts.push("Compare novamente no Poupa Fralda: "+APP_URL);
+  }
+  return parts.join("\n");
+}
+function shareCurrent(s){
+  return !!s&&shareSession===s&&shareAllowed()&&mesmaSessao(s.ep,s.uid)&&$("share-panel").open;
+}
+function shareClose(restoreFocus){
+  shareGeneration++;shareSession=null;
+  $("share-preview").value="";$("share-wa").removeAttribute("href");$("share-status").textContent="";
+  if($("share-panel").open)$("share-panel").close();
+  if(restoreFocus&&shareOrigin&&shareOrigin.isConnected)shareOrigin.focus();
+  shareOrigin=null;
+}
+function shareOpen(x,isDemo,metadata,origin){
+  if(!shareAllowed()||$("share-panel").open)return;
+  var message=shareMessage(x,isDemo,metadata);
+  if(!message)return;
+  shareClose(false);
+  shareSession={ep:sessionEpoch,uid:currentUserId,generation:shareGeneration,text:message};
+  shareOrigin=origin||null;
+  $("share-preview").value=message;
+  $("share-wa").href="https://wa.me/?text="+encodeURIComponent(message);
+  $("share-note").textContent=isDemo?"O texto indica claramente que é uma simulação. Nenhum link de compra será incluído.":"Confira a mensagem antes de compartilhar. Os preços podem mudar.";
+  $("share-panel").showModal();
+}
+function makeShareButton(x,isDemo,metadata){
+  var b=el("button","outline share-offer-button","Compartilhar no WhatsApp");b.type="button";
+  b.onclick=function(){shareOpen(x,isDemo,metadata,b);};
+  return b;
+}
+$("share-close").onclick=function(){shareClose(true);};
+$("share-panel").addEventListener("cancel",function(e){e.preventDefault();shareClose(true);});
+$("share-wa").addEventListener("click",function(e){if(!shareCurrent(shareSession))e.preventDefault();});
+$("share-copy").onclick=async function(){
+  var s=shareSession;if(!shareCurrent(s))return;
+  try{
+    if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error("clipboard");
+    await navigator.clipboard.writeText(s.text);
+    if(shareCurrent(s))$("share-status").textContent="Mensagem copiada.";
+  }catch(e){
+    if(!shareCurrent(s))return;
+    var field=$("share-preview");field.focus();field.select();
+    $("share-status").textContent="Selecione e copie a mensagem manualmente.";
+  }
+};
+
+function ofertaDestino(x) {
+    var link = safeUrl(x.url), kind = link ? "direct" : "";
+    if (!link) {
+      var ss = storeSearch(x.loja, [x.marca, x.produto].filter(Boolean).join(" "));
+      if (ss) { link = ss; kind = "store"; }
+      else { link = "https://www.google.com/search?q=" + encodeURIComponent([x.marca, x.produto, x.loja, "comprar"].filter(Boolean).join(" ")); kind = "google"; }
+    }
+  return {link:link,kind:kind};
+}
 $("go").onclick = function () { run(this, async function () {
+  var ep = sessionEpoch, uid = currentUserId, ce = consentEpoch, permitido = engPermit;
+  var pedido = {tam:$("tam").value,tipo:$("tipo").value,marca:$("marca").value};
+  engTrack = null;
   $("aviso").innerHTML = ""; $("filtros").style.display = "none";
   $("res").innerHTML = '<div class="msg">Comparando preços nas lojas. Pode levar até 90 segundos…</div>';
   var btn = $("go"); btn.textContent = "Pesquisando…";
   try {
-    var r = await sb.functions.invoke("buscar-precos-v2", { body: { tam: $("tam").value, tipo: $("tipo").value, marca: $("marca").value, cep: profile ? d(profile.cep) : "" } });
+    var r = await sb.functions.invoke("buscar-precos", { body: pedido });
+    if (!mesmaSessao(ep,uid)) return;
     if (r.error) {
       var m = "Não foi possível concluir a pesquisa. Tente novamente.";
       try { var j = await r.error.context.json(); if (j && j.erro) m = j.erro; } catch (e) {}
+      if (!mesmaSessao(ep,uid)) return;
       $("res").innerHTML = ""; $("res").appendChild(el("div", "msg", m)); return;
     }
-    render(r.data);
+    render(r.data,pedido,ep,uid,ce,permitido);
   } finally { btn.textContent = "Buscar melhor preço"; }
 }); };
 
@@ -372,9 +1178,9 @@ function fill(id, k) {
   sel.innerHTML = ""; var o = el("option", "", "Todas"); o.value = ""; sel.appendChild(o);
   names.forEach(function (n) { var p = el("option", "", n); p.value = key(n); sel.appendChild(p); });
 }
-function render(data) {
+function render(data,pedido,ep,uid,ce,permitido) {
   last = data || {};
-  all = (last.itens || []).filter(function (x) { return x && x.unidades > 0 && x.preco_total > 0; });
+  all = (Array.isArray(last.itens) ? last.itens : []).filter(function (x) { return x && x.unidades > 0 && x.preco_total > 0; });
   all.forEach(function (x) {
     x.pu = x.preco_total / x.unidades;
     x.gratis = x.frete_gratis === true || x.frete_valor === 0;
@@ -384,7 +1190,9 @@ function render(data) {
   fill("fmarca", "marca"); fill("floja", "loja");
   $("fmin").value = ""; $("fmax").value = ""; $("ffrete").checked = false;
   $("filtros").style.display = all.length ? "block" : "none";
+  try { engTrack = prepararEng(pedido,ep,uid,ce,permitido); } catch(e) { engTrack = null; }
   draw();
+  if (engTrack) registrarBuscaEng(engTrack);
 }
 function draw() {
   var fm = $("fmarca").value, fl = $("floja").value, mn = parseFloat($("fmin").value), mx = parseFloat($("fmax").value), fg = $("ffrete").checked, ord = $("ford").value;
@@ -403,7 +1211,7 @@ function draw() {
   var av = $("aviso"); av.innerHTML = "";
   if (itens.some(function (x) { return typeof x.prazo_dias === "number" || (x.fv !== null && !x.gratis); })) av.appendChild(el("div", "warn", "Frete e prazo são estimativas para o seu CEP. Confirme no carrinho da loja."));
   if (last.aviso) av.appendChild(el("div", "warn", last.aviso));
-  if (last.ao_vivo === false) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
+  if (last.ao_vivo === false && last.cache !== true) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
   var res = $("res"); res.innerHTML = "";
   if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhum preço com esses filtros. Ajuste ou limpe os filtros." : "Nenhum preço validado nesta pesquisa.")); return; }
   var maxpu = 0, minpu = Infinity;
@@ -414,13 +1222,13 @@ function draw() {
     res.appendChild(eco);
   }
   itens.forEach(function (x, i) {
-    var link = safeUrl(x.url), kind = link ? "direct" : "";
-    if (!link) {
-      var ss = storeSearch(x.loja, [x.marca, x.produto].filter(Boolean).join(" "));
-      if (ss) { link = ss; kind = "store"; }
-      else { link = "https://www.google.com/search?q=" + encodeURIComponent([x.marca, x.produto, x.loja, "comprar"].filter(Boolean).join(" ")); kind = "google"; }
-    }
+    var destino = ofertaDestino(x), link = destino.link, kind = destino.kind;
     var c = el("a", "card" + (i === 0 ? " best" : "")); c.href = link; c.target = "_blank"; c.rel = "noopener noreferrer";
+    var tracking = engTrack, ofertaId = tracking && tracking.ids.get(x);
+    if (ofertaId) {
+      c.addEventListener("click", function(){ registrarCliqueEng(tracking,ofertaId); });
+      c.addEventListener("auxclick", function(e){ if(e.button === 1) registrarCliqueEng(tracking,ofertaId); });
+    }
     var it = el("div", "item"), l = el("div");
     var n = el("div", "name"); n.appendChild(el("span", "rank", (i + 1) + "º")); n.appendChild(document.createTextNode((x.marca || "") + " " + (x.produto || "")));
     var m = el("div", "meta", [x.loja, x.unidades + " un."].filter(Boolean).join(" · "));
@@ -441,28 +1249,463 @@ function draw() {
       var ind = el("div", "ind"), f2 = document.createElement("i"); f2.style.width = Math.max(sv, 4) + "%"; ind.appendChild(f2);
       c.appendChild(ind); c.appendChild(el("div", "meta", sv + "% mais barata que a mais cara"));
     }
-    res.appendChild(c);
+    if(shareAllowed()){
+      // O botão é irmão do link de compra: compartilhar não aciona o link nem sua telemetria.
+      var wrap=el("article","share-real-wrap");wrap.appendChild(c);wrap.appendChild(makeShareButton(x,false,last));res.appendChild(wrap);
+    }else res.appendChild(c);
   });
 }
 ["fmarca", "floja", "ffrete", "ford"].forEach(function (i) { $(i).addEventListener("change", draw); });
 ["fmin", "fmax"].forEach(function (i) { $(i).addEventListener("input", draw); });
 
+/* ---------- catálogo demonstrativo, somente teste.html ---------- */
+function normCat(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
+function emptyFilters(category){return {category:category||"fralda",sizes:[],brands:[],stores:[],types:[],min:null,max:null,units:null,total:null,drops:false};}
+function copyFilters(f){return Object.assign({},f,{sizes:f.sizes.slice(),brands:f.brands.slice(),stores:f.stores.slice(),types:f.types.slice()});}
+function toggleValue(list,value){return list.includes(value)?list.filter(function(v){return v!==value;}):list.concat(value);}
+function changeCategory(f,category){
+  if(f.category===category)return f;
+  return emptyFilters(category);
+}
+function optionsFor(f,field){
+  return Array.from(new Set(catData.filter(function(x){return x.categoria===f.category;}).map(function(x){return x[field];}).filter(Boolean))).sort(function(a,b){return String(a).localeCompare(String(b),"pt-BR");});
+}
+function pruneFilters(f){
+  [["brands","marca"],["stores","loja"],["types","tipo"]].forEach(function(p){var opts=optionsFor(f,p[1]);f[p[0]]=f[p[0]].filter(function(v){return opts.includes(v);});});
+}
+function matchCatalog(f,query){
+  var words=normCat(query).split(/\s+/).filter(Boolean);
+  return catData.filter(function(x){
+    var hay=normCat([x.produto,x.marca,x.loja,x.tipo,x.tamanho].join(" "));
+    return x.categoria===f.category &&
+      (f.category!=="fralda"||!f.sizes.length||f.sizes.includes(x.tamanho)) &&
+      (!f.brands.length||f.brands.includes(x.marca))&&(!f.stores.length||f.stores.includes(x.loja))&&(!f.types.length||f.types.includes(x.tipo)) &&
+      words.every(function(w){return hay.includes(w);}) &&
+      (f.min===null||Math.round(x.preco_unitario*100)>=Math.round(f.min*100))&&(f.max===null||Math.round(x.preco_unitario*100)<=Math.round(f.max*100)) &&
+      (f.units===null||x.unidades>=f.units)&&(f.total===null||x.preco_total<=f.total) &&
+      (!f.drops||dropFor(x)>0);
+  });
+}
+function activeItems(f){
+  var items=[];
+  [["sizes","Tam."],["brands","Marca"],["stores","Loja"],["types","Tipo"]].forEach(function(p){
+    f[p[0]].forEach(function(v){items.push({label:p[1]+": "+v,field:p[0],value:v});});
+  });
+  [["min","A partir de "],["max","Até "],["total","Pacote até "]].forEach(function(p){if(f[p[0]]!==null)items.push({label:p[1]+brl(f[p[0]]),field:p[0]});});
+  if(f.units!==null)items.push({label:f.units+"+ unidades",field:"units"});
+  if(f.drops)items.push({label:"Queda recente",field:"drops"});
+  return items;
+}
+function renderActive(){
+  var items=activeItems(catFilters),out=$("active-filters");out.replaceChildren();out.hidden=!items.length;
+  $("cat-open-filters").textContent="Filtros"+(items.length?" ("+items.length+")":"");
+  items.forEach(function(item){
+    var b=el("button","active-filter",item.label+" ×");b.type="button";b.setAttribute("aria-label","Remover filtro "+item.label);
+    b.onclick=function(){if(Array.isArray(catFilters[item.field]))catFilters[item.field]=catFilters[item.field].filter(function(v){return v!==item.value;});else catFilters[item.field]=item.field==="drops"?false:null;catControls();drawCatalog();};out.appendChild(b);
+  });
+}
+/* Referências gerais dos fabricantes; não equivalem às medidas de cada SKU. */
+var GUIDE_TABLES=[
+  {name:"Pampers",ranges:[["RN",0,4],["RN+",0,5],["P",5,8],["M",6,10],["G",9,13],["XG",11,15],["XXG",14,18]]},
+  {name:"Huggies",ranges:[["RN",0,4],["P",3.5,6],["M",5.5,9.5],["G",9,12],["XG",12,15],["XXG",14,18]]}
+];
+function guideWeight(raw){
+  var value=String(raw||"").trim();
+  if(!/^\d+(?:[,.]\d{1,3})?$/.test(value))return null;
+  var n=Number(value.replace(",","."));
+  return Number.isFinite(n)&&n>0?n:null;
+}
+function guideRecommendation(weight){
+  if(!Number.isFinite(weight)||weight<=0)return {sizes:[],references:[],extra:[]};
+  var references=GUIDE_TABLES.map(function(brand){return {name:brand.name,sizes:brand.ranges.filter(function(r){return weight>=r[1]&&weight<=r[2];}).map(function(r){return r[0];})};});
+  var all=references.reduce(function(a,b){return a.concat(b.sizes);},[]);
+  return {sizes:CAT_SIZES.filter(function(s){return all.includes(s);}),references:references,extra:Array.from(new Set(all.filter(function(s){return !CAT_SIZES.includes(s);})))};
+}
+function renderSizeGuide(){
+  var input=$("guide-weight"),out=$("guide-result"),apply=$("guide-apply"),weight=guideWeight(input.value);
+  out.replaceChildren();out.hidden=!input.value.trim();apply.disabled=true;
+  input.setAttribute("aria-invalid",String(!!input.value.trim()&&weight===null));
+  if(weight===null){if(!out.hidden)out.appendChild(el("p","","Informe um peso positivo em kg, por exemplo 7,5."));return;}
+  var rec=guideRecommendation(weight);
+  if(rec.sizes.length){
+    out.appendChild(el("div","name","Tamanhos para começar a comparar"));
+    var chips=el("div","guide-sizes");rec.sizes.forEach(function(s){chips.appendChild(el("span","guide-size",s));});out.appendChild(chips);
+    apply.disabled=!(engAmbiente==="teste"&&currentUserId&&catLoaded&&!catBusy&&catFilters.category==="fralda");
+  }else{
+    out.appendChild(el("div","name","Nenhum tamanho pesquisável nesta faixa"));
+    out.appendChild(el("p","meta","Consulte as tabelas de cada modelo, inclusive tamanhos maiores ou especiais."));
+  }
+  rec.references.forEach(function(r){var line=el("div","guide-reference");line.append(el("strong","",r.name),el("span","",r.sizes.length?r.sizes.join(" · "):"Sem correspondência nesta tabela"));out.appendChild(line);});
+  if(rec.extra.length)out.appendChild(el("p","meta",rec.extra.join(", ")+" também aparece como referência, mas não está no filtro atual."));
+  if(rec.sizes.length)out.appendChild(el("p","meta","A busca usa os tamanhos sugeridos em todas as marcas selecionadas; confirme o peso recomendado de cada pacote."));
+}
+function clearSizeGuide(){
+  $("guide-weight").value="";$("guide-result").replaceChildren();$("guide-result").hidden=true;$("guide-apply").disabled=true;$("guide-weight").setAttribute("aria-invalid","false");
+}
+function closeSizeGuide(){clearSizeGuide();if($("size-guide").open)$("size-guide").close();}
+$("guide-open").onclick=function(){
+  if(engAmbiente!=="teste"||!currentUserId)return;
+  showTab("cat");if(catFilters.category!=="fralda"){catFilters=emptyFilters("fralda");catControls();drawCatalog();}
+  closeFilterPanel();clearSizeGuide();$("size-guide").showModal();
+};
+$("guide-close").onclick=closeSizeGuide;
+$("size-guide").addEventListener("cancel",clearSizeGuide);
+$("size-guide").addEventListener("close",clearSizeGuide);
+$("guide-weight").addEventListener("input",renderSizeGuide);
+$("guide-apply").onclick=function(){
+  if(engAmbiente!=="teste"||!currentUserId||!catLoaded||catBusy||catFilters.category!=="fralda")return;
+  var rec=guideRecommendation(guideWeight($("guide-weight").value));
+  if(!rec.sizes.length)return;
+  catFilters.sizes=rec.sizes.slice();closeSizeGuide();catControls();drawCatalog();$("guide-open").focus();
+};
+function resetCatalog() {
+  catData=[];catLoaded=false;catBusy=false;catError=false;catFilters=emptyFilters("fralda");closeFilterPanel();closeSizeGuide();
+  demoTracks.clear();demoAlerts.clear();demoOpenHistory.clear();demoRound=0;closeAlertEditor();
+  alertReady=false;alertBusy=false;alertFeedback="";alertView="todos";
+  ["alert-feedback","cat-alert-feedback","alert-view-label"].forEach(function(id){$(id).textContent="";});
+  $("cat-alert-retry").hidden=true;
+  $("cat-check").textContent="Verificação inicial";$("cat-sim-msg").textContent="";$("cat-sim").disabled=true;
+  $("alert-stats").replaceChildren();$("alert-results").replaceChildren();
+  $("cat-q").value="";$("cat-ord").value="un";
+  $("cat-results").replaceChildren();$("cat-count").textContent="";
+  catControls();
+}
+function catControls(){
+  $("cat-categorias").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.cat===catFilters.category));});
+  $("cat-sizes").hidden=catFilters.category!=="fralda";
+  if(catFilters.category!=="fralda")closeSizeGuide();
+  $("cat-chips").replaceChildren();
+  [""].concat(CAT_SIZES).forEach(function(size){
+    var b=el("button","cat-chip",size||"Todos");b.type="button";b.setAttribute("aria-pressed",String(size?catFilters.sizes.includes(size):!catFilters.sizes.length));
+    b.onclick=function(){catFilters.sizes=size?toggleValue(catFilters.sizes,size):[];catControls();drawCatalog();var next=Array.from($("cat-chips").children).find(function(v){return v.textContent===(size||"Todos");});if(next)next.focus();};$("cat-chips").appendChild(b);
+  });
+  renderActive();
+}
+function choice(container,label,selected,onClick){
+  var b=el("button","",label);b.type="button";b.setAttribute("aria-pressed",String(selected));b.onclick=onClick;container.appendChild(b);return b;
+}
+function renderDraftChoices(id,field,values){
+  var out=$(id);out.replaceChildren();
+  var all=choice(out,"Todos",!catDraft[field].length,function(){catDraft[field]=[];update();});
+  var buttons=values.map(function(v){return choice(out,v,catDraft[field].includes(v),function(){catDraft[field]=toggleValue(catDraft[field],v);update();});});
+  function update(){all.setAttribute("aria-pressed",String(!catDraft[field].length));buttons.forEach(function(b,i){b.setAttribute("aria-pressed",String(catDraft[field].includes(values[i])));});previewFilters();}
+  if(!values.length)out.appendChild(el("span","meta","Nenhuma opção no catálogo de testes."));
+}
+function renderDraft(){
+  var out=$("filter-category");out.replaceChildren();
+  [["fralda","Fraldas"],["lenco","Lenços"]].forEach(function(p){choice(out,p[1],catDraft.category===p[0],function(){catDraft=changeCategory(catDraft,p[0]);renderDraft();});});
+  $("filter-size-section").hidden=catDraft.category!=="fralda";
+  renderDraftChoices("filter-size","sizes",CAT_SIZES);
+  renderDraftChoices("filter-brand","brands",optionsFor(catDraft,"marca"));
+  renderDraftChoices("filter-store","stores",optionsFor(catDraft,"loja"));
+  renderDraftChoices("filter-type","types",optionsFor(catDraft,"tipo"));
+  Object.keys(CAT_NUMBERS).forEach(function(k){$(CAT_NUMBERS[k]).value=catDraft[k]===null?"":String(catDraft[k]);});
+  $("filter-drops").checked=catDraft.drops;previewFilters();
+}
+function previewFilters(){
+  if(!catDraft)return;
+  var invalid=false;
+  Object.keys(CAT_NUMBERS).forEach(function(k){
+    var input=$(CAT_NUMBERS[k]),n=input.valueAsNumber;
+    if(input.validity&&input.validity.badInput){invalid=true;return;}
+    if(input.value===""){catDraft[k]=null;return;}
+    if(!Number.isFinite(n)||n<0||(k==="units"&&(!Number.isInteger(n)||n<1))||(k!=="units"&&Math.abs(n*100-Math.round(n*100))>0.000001)){invalid=true;return;}
+    catDraft[k]=n;
+  });
+  catDraft.drops=$("filter-drops").checked;
+  var range=catDraft.min!==null&&catDraft.max!==null&&catDraft.min>catDraft.max;
+  $("filter-apply").disabled=invalid||range||!catLoaded||catBusy;
+  if(invalid||range){$("filter-preview").textContent=range?"O mínimo não pode superar o máximo.":"Confira os valores informados.";$("filter-apply").textContent="Ver resultados";return;}
+  var n=matchCatalog(catDraft,$("cat-q").value).length;
+  $("filter-preview").textContent=n+(n===1?" exemplo corresponde à seleção.":" exemplos correspondem à seleção.");
+  $("filter-apply").textContent="Aplicar filtros";
+}
+function closeFilterPanel(){
+  catDraft=null;
+  if($("filter-panel").open)$("filter-panel").close();
+}
+$("cat-open-filters").onclick=function(){if(!catLoaded||catBusy||!currentUserId)return;catDraft=copyFilters(catFilters);renderDraft();$("filter-panel").showModal();};
+$("filter-close").onclick=closeFilterPanel;
+$("filter-panel").addEventListener("cancel",function(){catDraft=null;});
+$("filter-clear").onclick=function(){if(catDraft){catDraft=emptyFilters(catDraft.category);renderDraft();}};
+$("filter-apply").onclick=function(){if(!catDraft)return;previewFilters();if(this.disabled)return;catFilters=copyFilters(catDraft);closeFilterPanel();catControls();drawCatalog();$("cat-open-filters").focus();};
+Object.values(CAT_NUMBERS).forEach(function(id){$(id).addEventListener("input",previewFilters);});
+$("filter-drops").addEventListener("change",previewFilters);
+function offerKey(x){return JSON.stringify([x.categoria,x.produto,x.marca,x.tamanho,x.tipo,x.loja,x.unidades]);}
+function historyFor(x){return demoTracks.get(offerKey(x))||[];}
+function dropFor(x){var h=historyFor(x),p=h[h.length-2];return p?(p.unit-x.preco_unitario)/p.unit*100:0;}
+/* V2.1 — alertas guardados no Supabase; somente ambiente de testes */
+var ALERT_TABLE="alertas_preco_teste_v21";
+var ALERT_COLUMNS="id,user_id,oferta_chave,produto,loja,alvo_centavos,status,atingido_centavos,revisao,criado_em,atualizado_em";
+function alertAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
+function alertCanWrite(){return alertAllowed()&&alertReady&&!alertBusy;}
+function alertPrice(x){var n=x?Math.round(x.preco_unitario*100):0;return Number.isInteger(n)&&n>=1&&n<=1000000?n:null;}
+function alertValues(target,x){
+  var price=alertPrice(x),hit=price!==null&&price<=target;
+  return {alvo_centavos:target,status:hit?"disparado":"ativo",atingido_centavos:hit?price:null};
+}
+function refreshAlertViews(){drawAlerts();drawCatalog();}
+function closeAlertEditor(){demoEditor=null;savedEditor=null;alertDraftValue=null;}
+async function readAlerts(ep,uid){
+  if(!mesmaSessao(ep,uid)||!alertAllowed())return false;
+  var r=await sb.from(ALERT_TABLE).select(ALERT_COLUMNS).eq("user_id",uid).order("criado_em",{ascending:false});
+  if(!mesmaSessao(ep,uid))return false;
+  if(r.error||!Array.isArray(r.data))throw Error("alert-read");
+  var rows=new Map();
+  r.data.forEach(function(a){
+    if(a.user_id!==uid||!["ativo","disparado","cancelado"].includes(a.status)||typeof a.oferta_chave!=="string"||!Number.isInteger(a.alvo_centavos))throw Error("alert-data");
+    rows.set(a.oferta_chave,a);
+  });
+  demoAlerts=rows;alertReady=true;return true;
+}
+async function loadAlerts(){
+  if(!alertAllowed()||alertBusy)return;
+  var ep=sessionEpoch,uid=currentUserId;alertBusy=true;alertReady=false;alertFeedback="Carregando alertas…";refreshAlertViews();
+  try{if(await readAlerts(ep,uid))alertFeedback="";}
+  catch(e){if(mesmaSessao(ep,uid)){alertReady=false;demoAlerts.clear();alertFeedback="Não foi possível carregar os alertas. Tente atualizar novamente.";}}
+  finally{if(mesmaSessao(ep,uid)){alertBusy=false;refreshAlertViews();}}
+}
+async function writeAlert(ep,uid,k,a,values,x){
+  if(!mesmaSessao(ep,uid)||!alertAllowed())return false;
+  var q;
+  if(a){
+    q=sb.from(ALERT_TABLE).update(values).eq("id",a.id).eq("user_id",uid).eq("revisao",a.revisao);
+  }else{
+    if(!x||offerKey(x)!==k)throw Error("alert-offer");
+    q=sb.from(ALERT_TABLE).insert(Object.assign({user_id:uid,oferta_chave:k,produto:x.produto,loja:x.loja},values));
+  }
+  var r=await q.select(ALERT_COLUMNS).maybeSingle();
+  if(!mesmaSessao(ep,uid))return false;
+  if(r.error||!r.data||r.data.user_id!==uid||r.data.oferta_chave!==k)throw Error("alert-write");
+  demoAlerts.set(k,r.data);return true;
+}
+async function alertOperation(fn,success){
+  if(!alertCanWrite())return false;
+  var ep=sessionEpoch,uid=currentUserId;alertBusy=true;alertFeedback="Salvando alertas…";refreshAlertViews();
+  try{
+    var result=await fn(ep,uid);
+    if(!mesmaSessao(ep,uid)||result===false)return false;
+    alertFeedback=typeof success==="function"?success(result):success;
+    return true;
+  }catch(e){
+    if(!mesmaSessao(ep,uid))return false;
+    alertReady=false;
+    try{await readAlerts(ep,uid);}catch(err){if(mesmaSessao(ep,uid))demoAlerts.clear();}
+    if(mesmaSessao(ep,uid))alertFeedback="Não foi possível confirmar toda a operação. "+(alertReady?"Confira os alertas atualizados antes de tentar novamente.":"Atualize os alertas antes de tentar novamente.");
+    return false;
+  }finally{if(mesmaSessao(ep,uid)){alertBusy=false;refreshAlertViews();}}
+}
+async function saveAlert(k,target){
+  var a=demoAlerts.get(k),x=catData.find(function(o){return offerKey(o)===k;});
+  if(!a&&!x)return;
+  return alertOperation(async function(ep,uid){
+    if(!await writeAlert(ep,uid,k,a,alertValues(target,x),x))return false;
+    closeAlertEditor();alertView="todos";return true;
+  },"Alerta salvo na sua conta (teste).");
+}
+async function changeAlert(k,action){
+  var a=demoAlerts.get(k);if(!a||!alertCanWrite())return;
+  if(action==="delete"&&a.status!=="cancelado")return;
+  if(action==="cancel"&&a.status==="cancelado")return;
+  if(action==="reactivate"&&a.status==="ativo")return;
+  var x=catData.find(function(o){return offerKey(o)===k;});
+  return alertOperation(async function(ep,uid){
+    if(action==="delete"){
+      var r=await sb.from(ALERT_TABLE).delete().eq("id",a.id).eq("user_id",uid).eq("revisao",a.revisao).select("id").maybeSingle();
+      if(!mesmaSessao(ep,uid))return false;
+      if(r.error||!r.data||r.data.id!==a.id)throw Error("alert-delete");
+      demoAlerts.delete(k);
+    }else if(!await writeAlert(ep,uid,k,a,action==="cancel"?{status:"cancelado",atingido_centavos:null}:{status:"ativo",atingido_centavos:null},x))return false;
+    closeAlertEditor();alertView="todos";return true;
+  },action==="delete"?"Alerta excluído.":action==="cancel"?"Alerta cancelado.":"Alerta reativado (teste).");
+}
+function rebuildTracks(){
+  demoTracks.clear();demoRound=0;demoOpenHistory.clear();closeAlertEditor();
+  catData.forEach(function(x){x.baseTotal=x.preco_total;demoTracks.set(offerKey(x),[{round:0,unit:x.preco_unitario}]);});
+  $("cat-check").textContent="Verificação inicial";
+  $("cat-sim-msg").textContent="Histórico simulado iniciado. Recarregar reinicia os preços de teste; seus alertas salvos permanecem.";
+}
+async function simulateCheck(){
+  if(!alertAllowed()||!catLoaded||catBusy||alertBusy||!catData.length)return;
+  if(!alertReady){$("cat-sim-msg").textContent="Atualize os alertas antes de simular.";return;}
+  demoRound++;
+  var factors=[.90,.95,1.05,.85,1.02,.88];
+  catData.forEach(function(x,i){
+    var factor=factors[(demoRound-1+i)%factors.length];
+    x.preco_total=Math.max(.01,Math.round(x.baseTotal*factor*100)/100);
+    x.preco_unitario=Math.round(x.preco_total/x.unidades*10000)/10000;
+    var h=historyFor(x);h.push({round:demoRound,unit:x.preco_unitario});
+  });
+  $("cat-check").textContent="Simulação "+demoRound;
+  $("cat-sim-msg").textContent="Verificando alertas salvos…";
+  var ep=sessionEpoch,uid=currentUserId,round=demoRound;
+  var ok=await alertOperation(async function(e,u){
+    if(!await readAlerts(e,u))return false;
+    var reached=0;
+    for(var x of catData){
+      var k=offerKey(x),a=demoAlerts.get(k),price=alertPrice(x);
+      if(a&&a.status==="ativo"&&price!==null&&price<=a.alvo_centavos){
+        if(!await writeAlert(e,u,k,a,{status:"disparado",atingido_centavos:price},x))return false;
+        reached++;
+      }
+    }
+    return reached;
+  },function(n){return n?n+(n===1?" alerta disparado na simulação.":" alertas disparados na simulação."):"Nenhum novo alerta disparado nesta simulação.";});
+  if(mesmaSessao(ep,uid)&&demoRound===round)$("cat-sim-msg").textContent=ok?"Preços de teste atualizados.":"Preços simulados; não foi possível confirmar todos os alertas.";
+}
+function alertButton(label,fn,cls){
+  var b=el("button",cls||"outline",label);b.type="button";b.disabled=!alertCanWrite();b.onclick=fn;return b;
+}
+function openAlertEditor(k,surface,x,a){
+  if(!alertCanWrite())return;
+  if((surface==="catalog"&&demoEditor===k)||(surface==="alerts"&&savedEditor===k)){closeAlertEditor();}
+  else{
+    closeAlertEditor();if(surface==="catalog")demoEditor=k;else savedEditor=k;
+    alertDraftValue=(a?a.alvo_centavos/100:Math.max(.01,Math.floor(x.preco_unitario*90)/100)).toFixed(2);
+  }
+  refreshAlertViews();var input=$(surface==="catalog"?"alert-target":"saved-alert-target");if(input)input.focus();
+}
+function alertForm(k,surface){
+  var form=el("div","alert-form"),label=el("label","","Preço-alvo por unidade (R$)"),input=el("input"),status=el("div","meta");
+  input.id=surface==="catalog"?"alert-target":"saved-alert-target";input.type="number";input.min=".01";input.max="10000";input.step=".01";input.inputMode="decimal";input.value=alertDraftValue===null?"":alertDraftValue;input.disabled=!alertCanWrite();
+  input.addEventListener("input",function(){alertDraftValue=input.value;});
+  label.htmlFor=input.id;status.setAttribute("role","status");
+  var save=alertButton("Salvar alerta",async function(){
+    var val=input.valueAsNumber,cents=Math.round(val*100);
+    if(!Number.isFinite(val)||cents<1||cents>1000000||Math.abs(val*100-cents)>.000001){status.textContent="Informe um valor válido com até duas casas decimais.";return;}
+    alertDraftValue=input.value;await saveAlert(k,cents);
+  },"");
+  // O botão principal mantém o estilo de ação do app.
+  save.className="";
+  var cancel=alertButton("Voltar",function(){closeAlertEditor();refreshAlertViews();});
+  var row=el("div","row");row.append(save,cancel);form.append(label,input,status,row);return form;
+}
+function drawAlerts(){
+  var out=$("alert-results"),stats=$("alert-stats");out.replaceChildren();stats.replaceChildren();
+  $("alert-view-label").textContent="";$("alert-feedback").textContent=alertFeedback;$("cat-alert-feedback").textContent=alertFeedback;
+  $("alert-reload").disabled=!alertAllowed()||alertBusy;
+  $("cat-alert-retry").hidden=alertReady||alertBusy;$("cat-alert-retry").disabled=!alertAllowed()||alertBusy;
+  if(!alertAllowed())return;
+  if(!alertReady){
+    out.appendChild(el("div","card",alertBusy?"Consultando seus alertas…":"Alertas indisponíveis. Use Atualizar alertas."));return;
+  }
+  var list=Array.from(demoAlerts.values());
+  [["ativo","Ativos"],["disparado","Disparados"],["cancelado","Cancelados"]].forEach(function(p){
+    var b=el("button","alert-stat-item "+p[0]);b.type="button";b.setAttribute("aria-pressed",String(alertView===p[0]));b.disabled=alertBusy;
+    b.append(el("strong","",list.filter(function(a){return a.status===p[0];}).length),el("span","",p[1]));
+    b.onclick=function(){alertView=alertView===p[0]?"todos":p[0];closeAlertEditor();refreshAlertViews();};stats.appendChild(b);
+  });
+  $("alert-view-label").textContent=alertView==="todos"?"Exibindo todos os alertas":"Exibindo "+({ativo:"ativos",disparado:"disparados",cancelado:"cancelados"}[alertView])+" · toque no indicador para ver todos";
+  var shown=list.filter(function(a){return alertView==="todos"||a.status===alertView;});
+  if(!shown.length){out.appendChild(el("div","card",list.length?"Nenhum alerta nesta categoria.":"Nenhum alerta cadastrado. Escolha uma oferta do catálogo e toque em Criar alerta."));return;}
+  shown.forEach(function(a){
+    var k=a.oferta_chave,c=el("article","card alert-card"),x=catData.find(function(o){return offerKey(o)===k;});
+    c.append(el("div","meta",a.loja),el("div","name",a.produto),el("p","meta","Preço-alvo: "+brl(a.alvo_centavos/100)+" por unidade"));
+    if(x&&catLoaded)c.appendChild(el("p","meta","Preço de teste nesta sessão: "+brl(x.preco_unitario)+" / un."));
+    c.appendChild(el("div","alert-state"+(a.status==="disparado"?"":" wait"),a.status==="disparado"?"Preço-alvo atingido (teste): "+brl(a.atingido_centavos/100):a.status==="cancelado"?"Cancelado":"Ativo · "+(x?"aguardando verificação simulada":"oferta de teste indisponível")));
+    var actions=el("div","alert-card-actions");
+    if(a.status!=="cancelado")actions.appendChild(alertButton("Editar alvo",function(){openAlertEditor(k,"alerts",x,a);}));
+    if(a.status!=="cancelado")actions.appendChild(alertButton("Cancelar alerta",function(){return changeAlert(k,"cancel");}));
+    if(a.status!=="ativo")actions.appendChild(alertButton("Reativar alerta",function(){return changeAlert(k,"reactivate");}));
+    if(a.status==="cancelado")actions.appendChild(alertButton("Excluir alerta",function(){return changeAlert(k,"delete");},"lnk"));
+    c.appendChild(actions);if(savedEditor===k)c.appendChild(alertForm(k,"alerts"));out.appendChild(c);
+  });
+}
+function offerExtras(c,x){
+  var k=offerKey(x),h=historyFor(x),pct=dropFor(x),a=demoAlerts.get(k);
+  if(h.length>1&&Math.abs(pct)>.005)c.appendChild(el("div",pct>0?"trend-down":"trend-up",(pct>0?"↓ ":"↑ ")+Math.abs(pct).toFixed(1).replace(".",",")+"% vs. verificação anterior (teste)"));
+  var details=el("details","offer-history"),summary=el("summary","","Histórico de preços (teste)");
+  details.appendChild(summary);details.open=demoOpenHistory.has(k);
+  details.addEventListener("toggle",function(){if(details.open)demoOpenHistory.add(k);else demoOpenHistory.delete(k);});
+  var few=h.slice(-5).reverse();few.forEach(function(p){var r=el("div","check-row");r.append(el("span","",p.round?"Simulação "+p.round:"Inicial"),el("strong","",brl(p.unit)+" / un."));details.appendChild(r);});
+  if(h.length>1)details.appendChild(el("p","meta","Menor valor desta sessão: "+brl(Math.min.apply(null,h.map(function(p){return p.unit;})))+" / un."));
+  c.appendChild(details);
+  var actions=el("div","offer-actions"),btn=alertButton(a?"Editar alerta":"Criar alerta",function(){openAlertEditor(k,"catalog",x,a);},"lnk");
+  actions.appendChild(btn);
+  if(a)actions.appendChild(el("span","meta",a.status==="disparado"?"Alvo atingido":a.status==="cancelado"?"Alerta cancelado":"Alvo "+brl(a.alvo_centavos/100)));
+  c.appendChild(actions);if(demoEditor===k)c.appendChild(alertForm(k,"catalog"));
+}
+$("cat-sim").onclick=simulateCheck;
+$("alert-reload").onclick=loadAlerts;
+$("cat-alert-retry").onclick=loadAlerts;
+$("alert-back").onclick=function(){showTab("cat");};
+$("n-alert").onclick=function(){showTab("alert");};
+function drawCatalog() {
+  try{
+  var out=$("cat-results");out.replaceChildren();$("cat-sim").disabled=!catLoaded||catBusy||alertBusy||!alertReady||!catData.length;$("cat-refresh").disabled=catBusy||alertBusy;$("cat-open-filters").disabled=!catLoaded||catBusy;
+  if($("size-guide").open)renderSizeGuide();
+  if(catBusy){$("cat-count").textContent="Carregando…";return;}
+  if(catError){$("cat-count").textContent="Catálogo indisponível";out.appendChild(el("p","msg","Não foi possível carregar os exemplos. Toque em Recarregar catálogo."));return;}
+  if(!catLoaded)return;
+  var ord=$("cat-ord").value;
+  var rows=matchCatalog(catFilters,$("cat-q").value);
+  rows.sort(function(a,b){return (ord==="queda"?dropFor(b)-dropFor(a):ord==="total"?a.preco_total-b.preco_total:a.preco_unitario-b.preco_unitario)||a.preco_unitario-b.preco_unitario||a.produto.localeCompare(b.produto,"pt-BR");});
+  $("cat-count").textContent=rows.length+(rows.length===1?" exemplo encontrado":" exemplos encontrados");
+  if(!rows.length){out.appendChild(el("p","msg","Nenhum exemplo com estes filtros. Ajuste os filtros ou limpe a seleção."));return;}
+  rows.forEach(function(x,i){
+    var c=el("article","card"), layout=el("div","offer-sample"), name=el("div"),price=el("div","price");
+    if(i===0&&rows.length>1&&ord!=="queda")c.appendChild(el("div","badge",ord==="total"?"Menor preço do pacote entre exemplos":"Menor preço por unidade entre exemplos"));
+    name.appendChild(el("div","meta",x.marca+" · "+x.loja));name.appendChild(el("div","name",x.produto));
+    [x.tamanho,x.tipo,x.unidades+" un."].filter(Boolean).forEach(function(t){name.appendChild(el("span","offer-tag",t));});
+    price.appendChild(el("b","",brl(x.preco_unitario)));price.appendChild(el("div","meta",x.categoria==="fralda"?"por fralda":"por lenço"));price.appendChild(el("div","meta","Pacote "+brl(x.preco_total)));
+    layout.appendChild(name);layout.appendChild(price);c.appendChild(layout);offerExtras(c,x);if(shareAllowed())c.appendChild(makeShareButton(x,true,null));c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
+  });
+  }finally{if(tourActive&&!tourNavigating)tourHighlight(false);}
+}
+async function loadCatalog(){
+  if(engAmbiente!=="teste"||!currentUserId||catBusy||alertBusy)return;
+  var ep=sessionEpoch,uid=currentUserId;catBusy=true;catError=false;catData=[];catLoaded=false;drawCatalog();
+  try{
+    var r=await sb.rpc("catalogo_demo_v17");
+    if(!mesmaSessao(ep,uid))return;
+    if(r.error||!Array.isArray(r.data))throw Error("catalogo");
+    catData=r.data.map(function(x){return Object.assign({},x,{preco_total:Number(x.preco_total),preco_unitario:Number(x.preco_unitario),unidades:Number(x.unidades)});}).filter(function(x){return ["fralda","lenco"].includes(x.categoria)&&Number.isFinite(x.preco_total)&&x.preco_total>0&&Number.isFinite(x.preco_unitario)&&x.preco_unitario>0&&x.unidades>0;});
+    catLoaded=true;rebuildTracks();pruneFilters(catFilters);catControls();drawAlerts();
+  }catch(e){if(mesmaSessao(ep,uid))catError=true;}
+  finally{if(mesmaSessao(ep,uid)){catBusy=false;drawCatalog();}}
+}
+$("n-cat").onclick=function(){showTab("cat");};
+$("cat-categorias").querySelectorAll("button").forEach(function(b){b.onclick=function(){catFilters=changeCategory(catFilters,b.dataset.cat);catControls();drawCatalog();};});
+$("cat-q").addEventListener("input",drawCatalog);
+$("cat-ord").addEventListener("change",drawCatalog);
+$("cat-clear").onclick=function(){catFilters=emptyFilters(catFilters.category);$("cat-q").value="";$("cat-ord").value="un";catControls();drawCatalog();};
+$("cat-refresh").onclick=loadCatalog;
+
 /* ---------- histórico ---------- */
 function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
 function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
 function showTab(t) {
+  if(tourActive&&!tourNavigating)tourFinish(false,false);
+  shareClose(false);
+  if(t!=="cat"){closeFilterPanel();closeSizeGuide();}
+  if ((t === "cat" || t === "alert") && engAmbiente !== "teste") t = "busca";
+  $("n-cat").hidden = engAmbiente !== "teste";
+  $("n-alert").hidden = engAmbiente !== "teste";
+  $("guide-open").hidden = engAmbiente !== "teste";
+  $("v-alert").style.display=t==="alert"?"block":"none";
+  $("n-alert").className="tab"+(t==="alert"?" on":"");
+  if(t==="alert")drawAlerts();
+  $("app-tabs").classList.toggle("demo-tabs", engAmbiente === "teste");
+  $("v-cat").style.display = t === "cat" ? "block" : "none";
+  $("n-cat").className = "tab" + (t === "cat" ? " on" : "");
+  if (t === "cat" && !catLoaded && !catBusy) loadCatalog();
   $("v-busca").style.display = t === "busca" ? "block" : "none";
   $("v-hist").style.display = t === "hist" ? "block" : "none";
   $("n-busca").className = "tab" + (t === "busca" ? " on" : "");
   $("n-hist").className = "tab" + (t === "hist" ? " on" : "");
+  ["cat","busca","alert","hist"].forEach(function(v) {
+    $("n-"+v).setAttribute("aria-pressed",String(t===v));
+  });
   if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); renderHist(); }
 }
 $("n-busca").onclick = function () { showTab("busca"); };
 $("n-hist").onclick = function () { showTab("hist"); };
 
 async function renderHist() {
+  var ep = sessionEpoch, uid = currentUserId;
   var rc = await sb.from("compras").select("*").order("data", { ascending: true }).order("id", { ascending: true });
   var rp = await sb.from("pesquisas").select("*").order("ts", { ascending: false }).limit(20);
+  if (!mesmaSessao(ep,uid)) return;
   var C = (rc.data || []).map(function (c) { return { id: c.id, data: c.data, loja: c.loja, prod: c.prod, tam: c.tam, un: Number(c.un), preco: Number(c.preco) }; });
   var prev = {}, vari = {};
   C.forEach(function (c) { c.pu = c.preco / c.un; var p = prev[c.tam]; if (p) vari[c.id] = (c.pu - p) / p * 100; prev[c.tam] = c.pu; });
@@ -508,6 +1751,11 @@ $("h-add").onclick = function () { run(this, async function () {
 }); };
 
 /* ---------- início ---------- */
+if (sb) sb.auth.onAuthStateChange(function(event, session) {
+  if (currentUserId && (event === "SIGNED_OUT" || (session && session.user && session.user.id !== currentUserId))) {
+    resetSessao(null); show("login");
+  }
+});
 (async function () {
   show("login");
   if (!sb) { msg("Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do arquivo (veja o README)."); return; }
@@ -523,6 +1771,5 @@ $("h-add").onclick = function () { run(this, async function () {
 })();
 })();
 </script>
-<div style="position:fixed;bottom:0;left:0;right:0;background:#854d0e;color:white;text-align:center;padding:5px;z-index:9999;font-size:12px;pointer-events:none">POUPA FRALDA V2 — AMBIENTE DE TESTES</div>
 </body>
 </html>
