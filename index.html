@@ -341,6 +341,9 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 #app #app-tabs .tab[hidden]{display:none!important}
 #app #app-tabs .tab svg{width:24px;height:24px;flex:none}
 </style>
+<style>
+.offer-v27{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start}.offer-v27 .offer-photo{width:76px;min-height:90px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--mut);overflow:hidden}.offer-photo img{width:100%;height:100px;object-fit:contain;background:white}.offer-v27 .offer-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.offer-v27 .offer-tag{margin:0;background:var(--bg)}.offer-v27 .offer-store{font-weight:700;color:var(--mut);font-size:14px}.offer-v27 .name{overflow-wrap:anywhere;margin:4px 0}.offer-v27 .unit-v27{font-size:25px;font-weight:800;color:var(--saving,#087b68);margin-top:6px}.offer-v27 .total-v27{font-size:15px;margin-top:4px}.offer-v27 .meta{overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -1200,6 +1203,16 @@ function render(data,pedido,ep,uid,ce,permitido) {
   draw();
   if (engTrack) registrarBuscaEng(engTrack);
 }
+function offerLayoutV27(x, demo){
+  var layout=el("div","offer-v27"), photo=el("div","offer-photo"), body=el("div"), tags=el("div","offer-tags");
+  var raw=x.image_url||x.imagem_url||x.imagem;
+  photo.textContent=demo?"Exemplo sem foto":"Foto indisponível";
+  if(!demo&&typeof raw==="string")try{var u=new URL(raw);if(u.protocol==="https:"&&!u.username&&!u.password){var img=document.createElement("img");img.alt="Foto do produto";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=function(){photo.textContent="Foto indisponível";};photo.replaceChildren(img);img.src=u.href;}}catch(e){}
+  [x.tamanho||x.tam||"Tamanho não informado",x.unidades+" un."].forEach(function(t){tags.appendChild(el("span","offer-tag",t));});
+  body.append(tags,el("div","offer-store",x.loja||"Loja não informada"),el("div","name",[x.marca,x.produto].filter(Boolean).join(" ")),el("div","unit-v27",brl(demo?x.preco_unitario:x.pu)+"/un."),el("div","meta",demo?"Média 30 dias: indisponível (simulação)":"Média 30 dias: histórico insuficiente"),el("div","total-v27","Total: "+brl(x.preco_total)));
+  layout.append(photo,body);return {layout:layout,body:body};
+}
+
 function draw() {
   var fm = $("fmarca").value, fl = $("floja").value, mn = parseFloat($("fmin").value), mx = parseFloat($("fmax").value), fg = $("ffrete").checked, ord = $("ford").value;
   var itens = all.filter(function (x) {
@@ -1235,20 +1248,16 @@ function draw() {
       c.addEventListener("click", function(){ registrarCliqueEng(tracking,ofertaId); });
       c.addEventListener("auxclick", function(e){ if(e.button === 1) registrarCliqueEng(tracking,ofertaId); });
     }
-    var it = el("div", "item"), l = el("div");
-    var n = el("div", "name"); n.appendChild(el("span", "rank", (i + 1) + "º")); n.appendChild(document.createTextNode((x.marca || "") + " " + (x.produto || "")));
-    var m = el("div", "meta", [x.loja, x.unidades + " un."].filter(Boolean).join(" · "));
-    if (x.gratis) m.appendChild(el("span", "tag", "frete grátis"));
-    l.appendChild(n); l.appendChild(m);
-    if (x.observacao) l.appendChild(el("div", "meta", x.observacao));
-    var fi = [];
-    if (x.fv !== null && !x.gratis) fi.push("frete ~" + brl(x.fv));
-    if (typeof x.prazo_dias === "number" && x.prazo_dias > 0) fi.push("prazo ~" + x.prazo_dias + (x.prazo_dias === 1 ? " dia útil" : " dias úteis"));
-    if (fi.length) l.appendChild(el("div", "meta", fi.join(" · ")));
-    l.appendChild(el("div", "go", kind === "direct" ? "Ver na loja ↗" : kind === "store" ? "Buscar no site da loja ↗" : "Buscar no Google ↗"));
-    var p = el("div", "price"); p.appendChild(el("b", "", brl(x.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pacote " + brl(x.preco_total)));
-    if (x.pt !== null && !x.gratis && x.fv > 0) p.appendChild(el("div", "meta", "com frete " + brl(x.pt) + "/un."));
-    it.appendChild(l); it.appendChild(p); c.appendChild(it);
+    var cardV27=offerLayoutV27(x,false),it=cardV27.layout,l=cardV27.body;
+    if(x.gratis)l.appendChild(el("span","tag","frete grátis"));
+    if(x.observacao)l.appendChild(el("div","meta",x.observacao));
+    var fi=[];
+    if(x.fv!==null&&!x.gratis)fi.push("frete ~"+brl(x.fv));
+    if(typeof x.prazo_dias==="number"&&x.prazo_dias>0)fi.push("prazo ~"+x.prazo_dias+" dias úteis");
+    if(fi.length)l.appendChild(el("div","meta",fi.join(" · ")));
+    if(x.pt!==null&&!x.gratis&&x.fv>0)l.appendChild(el("div","meta","com frete "+brl(x.pt)+"/un."));
+    l.appendChild(el("div","go",kind==="direct"?"Ver na loja ↗":kind==="store"?"Buscar no site da loja ↗":"Buscar no Google ↗"));
+    c.appendChild(it);
     if (i === 0) c.insertBefore(el("div", "badge", ord === "pt" && x.pt !== null ? "Menor custo com frete" : "Menor preço por fralda"), it);
     var sv = maxpu > 0 ? Math.round((maxpu - x.pu) / maxpu * 100) : 0;
     if (itens.length > 1 && sv > 0) {
@@ -1649,12 +1658,9 @@ function drawCatalog() {
   $("cat-count").textContent=rows.length+(rows.length===1?" exemplo encontrado":" exemplos encontrados");
   if(!rows.length){out.appendChild(el("p","msg","Nenhum exemplo com estes filtros. Ajuste os filtros ou limpe a seleção."));return;}
   rows.forEach(function(x,i){
-    var c=el("article","card"), layout=el("div","offer-sample"), name=el("div"),price=el("div","price");
+    var c=el("article","card");
     if(i===0&&rows.length>1&&ord!=="queda")c.appendChild(el("div","badge",ord==="total"?"Menor preço do pacote entre exemplos":"Menor preço por unidade entre exemplos"));
-    name.appendChild(el("div","meta",x.marca+" · "+x.loja));name.appendChild(el("div","name",x.produto));
-    [x.tamanho,x.tipo,x.unidades+" un."].filter(Boolean).forEach(function(t){name.appendChild(el("span","offer-tag",t));});
-    price.appendChild(el("b","",brl(x.preco_unitario)));price.appendChild(el("div","meta",x.categoria==="fralda"?"por fralda":"por lenço"));price.appendChild(el("div","meta","Pacote "+brl(x.preco_total)));
-    layout.appendChild(name);layout.appendChild(price);c.appendChild(layout);offerExtras(c,x);if(shareAllowed())c.appendChild(makeShareButton(x,true,null));c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
+    var cardV27=offerLayoutV27(x,true);cardV27.layout.classList.add("offer-sample");cardV27.layout.style.gridTemplateColumns="76px minmax(0,1fr)";c.appendChild(cardV27.layout);offerExtras(c,x);if(shareAllowed())c.appendChild(makeShareButton(x,true,null));c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
   });
   }finally{if(tourActive&&!tourNavigating)tourHighlight(false);}
 }
