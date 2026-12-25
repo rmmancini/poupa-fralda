@@ -139,6 +139,70 @@ button.settings-toggle[aria-expanded="true"]{background:var(--soft);border-radiu
 .sample-footer{margin-top:10px;padding-top:8px}
 @media(max-width:340px){.cat-sort{display:block}.cat-sort label{margin:0 0 4px}}
 </style>
+<style>
+/* V1.8 — acompanhamento demonstrativo de preços */
+#app .tabs.demo-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#app .tabs.demo-tabs .tab{font-size:12px;padding:9px 3px}
+@media(max-width:350px){#app .tabs.demo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.demo-tools{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.demo-tools button{width:auto;min-height:44px;padding:8px 12px}
+button.outline{background:var(--card);color:var(--ac);border:1px solid var(--rose);min-height:44px;padding:9px 12px}
+.trend-down{color:var(--saving);background:var(--mint);border-radius:9px;padding:6px 9px;font-size:13px;font-weight:700;margin-top:9px}
+.trend-up{color:var(--mut);font-size:13px;margin-top:9px}
+.offer-actions{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.offer-actions button{width:auto;min-height:44px}
+.offer-history{border-top:1px solid var(--bd);padding-top:10px;margin-top:8px}
+.offer-history summary{cursor:pointer;font-weight:700;color:var(--tx);min-height:36px;padding-top:5px}
+.check-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.alert-form{margin-top:10px;padding:12px;background:var(--soft);border-radius:12px}
+.alert-form button{min-height:44px}
+.alert-form .row{margin-top:9px;margin-bottom:0}
+.alert-stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.alert-stat div{padding:12px;background:var(--mint);color:var(--saving);border-radius:12px}
+.alert-stat strong{display:block;font-size:23px}
+.alert-state{font-weight:700;color:var(--saving)}
+.alert-state.wait{color:var(--mut)}
+.alert-card .lnk{min-height:44px}
+#cat-sim-msg{margin:0 0 9px}
+</style>
+<style>
+/* V1.8.1 — correção de encaixe dos tamanhos no celular */
+#cat-chips.size-chips{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) repeat(5,minmax(0,1fr)) minmax(0,1.2fr);
+  gap:6px;
+  align-items:stretch;
+  width:100%;
+  overflow:visible;
+}
+#cat-chips.size-chips>.cat-chip{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:8px 4px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.25;
+  text-align:center;
+  letter-spacing:normal;
+  white-space:nowrap;
+  border-radius:999px;
+  -webkit-text-size-adjust:100%;
+}
+@media(max-width:420px){
+  #cat-chips.size-chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:270px){
+  #cat-chips.size-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.demo-tools{flex-wrap:wrap}
+.demo-tools button{max-width:100%;white-space:normal}
+.offer-sample>div:first-child{min-width:0;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -211,11 +275,13 @@ button.settings-toggle[aria-expanded="true"]{background:var(--soft);border-radiu
 <div id="eng-status" class="meta" role="status" aria-live="polite"></div>
 <button id="eng-retry" type="button" class="lnk" hidden>Consultar preferência novamente</button>
 </section>
-<div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-hist" class="tab">Histórico</button></div>
+<div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-alert" class="tab" hidden>Alertas</button><button id="n-hist" class="tab">Histórico</button></div>
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes</strong> · Ofertas fictícias, sem compra.</div>
+<div class="demo-note"><strong>Ambiente de testes</strong> · Preços e alterações simulados. Sem compra ou notificações externas.</div>
+<div class="demo-tools"><span class="meta" id="cat-check">Verificação inicial</span><button id="cat-sim" class="outline" type="button" disabled>Simular nova verificação</button></div>
+<p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Buscar produto, marca ou loja" autocomplete="off">
 <div class="cat-switch" id="cat-categorias" aria-label="Categoria"><button class="cat-chip" type="button" data-cat="fralda" aria-pressed="true">Fraldas</button><button class="cat-chip" type="button" data-cat="lenco" aria-pressed="false">Lenços</button></div>
 <div id="cat-sizes"><label>Tamanho</label><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
@@ -224,10 +290,18 @@ button.settings-toggle[aria-expanded="true"]{background:var(--soft);border-radiu
 <div class="f"><label for="cat-tipo">Tipo</label><select id="cat-tipo"></select></div>
 <div class="row"><div><label for="cat-min">Mín. por unidade (R$)</label><input id="cat-min" type="number" min="0" step=".01" inputmode="decimal"></div><div><label for="cat-max">Máx. por unidade (R$)</label><input id="cat-max" type="number" min="0" step=".01" inputmode="decimal"></div></div>
 </details>
-<div class="cat-sort"><label for="cat-ord">Ordenar por</label><select id="cat-ord"><option value="un">Menor preço por unidade</option><option value="total">Menor preço do pacote</option></select></div>
+<div class="cat-sort"><label for="cat-ord">Ordenar por</label><select id="cat-ord"><option value="un">Menor preço por unidade</option><option value="total">Menor preço do pacote</option><option value="queda">Maior queda na última simulação</option></select></div>
 <div class="catalog-bar"><div id="cat-count" class="meta" role="status" aria-live="polite"></div><button id="cat-clear" class="lnk" type="button">Limpar filtros</button></div>
 <div id="cat-results"></div><button id="cat-refresh" class="lnk catalog-refresh" type="button">Recarregar catálogo</button>
 <p class="catalog-foot">Poupa Fralda compara preços. Não vende produtos. Frete não incluído.</p>
+</section>
+
+<section id="v-alert" style="display:none" aria-labelledby="alert-heading">
+<h1 id="alert-heading">Seus alertas de preço</h1>
+<p class="meta">Defina um valor por unidade para uma oferta de teste. Os alertas são avaliados nas verificações simuladas, apenas nesta sessão. Não enviamos e-mail ou notificações.</p>
+<div class="alert-stat" id="alert-stats"></div>
+<div id="alert-results"></div>
+<button id="alert-back" class="outline" type="button">Ver catálogo de testes</button>
 </section>
 
 <section id="v-busca">
@@ -293,6 +367,7 @@ var profile = null, recEmail = "", armed = false, all = [], last = {};
 var sessionEpoch = 0, currentUserId = null, consentEpoch = 0;
 var engPermit = false, engTrack = null;
 var catData = [], catLoaded = false, catBusy = false, catCategory = "fralda", catSize = "", catError = false;
+var demoTracks = new Map(), demoAlerts = new Map(), demoRound = 0, demoOpenHistory = new Set(), demoEditor = null;
 var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
   /\/poupa-fralda\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
 
@@ -638,6 +713,9 @@ function draw() {
 function normCat(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
 function resetCatalog() {
   catData=[]; catLoaded=false; catBusy=false; catError=false; catCategory="fralda"; catSize="";
+  demoTracks.clear();demoAlerts.clear();demoOpenHistory.clear();demoRound=0;demoEditor=null;
+  $("cat-check").textContent="Verificação inicial";$("cat-sim-msg").textContent="";$("cat-sim").disabled=true;
+  $("alert-stats").replaceChildren();$("alert-results").replaceChildren();
   ["cat-q","cat-min","cat-max"].forEach(function(id){$(id).value="";});
   $("cat-ord").value="un"; $("cat-filtros").open=false;
   $("cat-results").replaceChildren(); $("cat-count").textContent="";
@@ -660,8 +738,78 @@ function catControls() {
   });
   catOptions("cat-marca","marca","Todas as marcas");catOptions("cat-loja","loja","Todas as lojas");catOptions("cat-tipo","tipo","Todos os tipos");
 }
+function offerKey(x){return JSON.stringify([x.categoria,x.produto,x.marca,x.tamanho,x.tipo,x.loja,x.unidades]);}
+function historyFor(x){return demoTracks.get(offerKey(x))||[];}
+function dropFor(x){var h=historyFor(x),p=h[h.length-2];return p?(p.unit-x.preco_unitario)/p.unit*100:0;}
+function evaluateAlerts(){
+  var reached=0;
+  demoAlerts.forEach(function(a,k){
+    var x=catData.find(function(o){return offerKey(o)===k;});
+    if(x&&!a.reached&&Math.round(x.preco_unitario*100)<=a.target){a.reached=true;a.reachedPrice=x.preco_unitario;a.reachedRound=demoRound;reached++;}
+  });return reached;
+}
+function rebuildTracks(){
+  demoTracks.clear();demoRound=0;demoOpenHistory.clear();demoEditor=null;
+  catData.forEach(function(x){x.baseTotal=x.preco_total;demoTracks.set(offerKey(x),[{round:0,unit:x.preco_unitario}]);});
+  // Nova carga reinicia a trajetória simulada, mantendo apenas os alertas desta sessão.
+  evaluateAlerts();
+  $("cat-check").textContent="Verificação inicial";
+  $("cat-sim-msg").textContent="Histórico simulado iniciado. Recarregar o catálogo reinicia as verificações.";
+}
+function simulateCheck(){
+  if(engAmbiente!=="teste"||!currentUserId||!catLoaded||catBusy||!catData.length)return;
+  demoRound++;
+  var factors=[.90,.95,1.05,.85,1.02,.88];
+  catData.forEach(function(x,i){
+    var factor=factors[(demoRound-1+i)%factors.length];
+    x.preco_total=Math.max(.01,Math.round(x.baseTotal*factor*100)/100);
+    x.preco_unitario=Math.round(x.preco_total/x.unidades*10000)/10000;
+    var h=historyFor(x);h.push({round:demoRound,unit:x.preco_unitario});
+  });
+  var n=evaluateAlerts();$("cat-check").textContent="Simulação "+demoRound;
+  $("cat-sim-msg").textContent=n?n+(n===1?" alerta atingiu o preço-alvo.":" alertas atingiram o preço-alvo."):"Preços de teste atualizados.";
+  drawCatalog();drawAlerts();
+}
+function drawAlerts(){
+  var out=$("alert-results"), stats=$("alert-stats");out.replaceChildren();stats.replaceChildren();
+  var list=Array.from(demoAlerts.values()), reached=list.filter(function(a){return a.reached;}).length;
+  [[list.length-reached,"Monitorando"],[reached,"Preço atingido"]].forEach(function(p){var b=el("div");b.append(el("strong","",p[0]),el("span","",p[1]));stats.appendChild(b);});
+  if(!list.length){out.appendChild(el("div","card","Nenhum alerta nesta sessão. Escolha uma oferta do catálogo e toque em Criar alerta."));return;}
+  demoAlerts.forEach(function(a,k){
+    var c=el("article","card alert-card"); var x=catData.find(function(o){return offerKey(o)===k;});
+    c.append(el("div","meta",a.store),el("div","name",a.name),el("p","meta","Preço-alvo: "+brl(a.target/100)+" por unidade"));
+    c.appendChild(el("div","alert-state"+(a.reached?"":" wait"),a.reached?"Preço-alvo atingido: "+brl(a.reachedPrice):"Monitorando · "+(x?"preço atual "+brl(x.preco_unitario):"oferta não disponível")));
+    var cancel=el("button","lnk","Remover alerta");cancel.type="button";cancel.onclick=function(){demoAlerts.delete(k);drawAlerts();drawCatalog();};c.appendChild(cancel);out.appendChild(c);
+  });
+}
+function offerExtras(c,x){
+  var k=offerKey(x),h=historyFor(x),pct=dropFor(x),a=demoAlerts.get(k);
+  if(h.length>1&&Math.abs(pct)>.005)c.appendChild(el("div",pct>0?"trend-down":"trend-up",(pct>0?"↓ ":"↑ ")+Math.abs(pct).toFixed(1).replace(".",",")+"% vs. verificação anterior (teste)"));
+  var details=el("details","offer-history"),summary=el("summary","","Histórico de preços (teste)");
+  details.appendChild(summary);details.open=demoOpenHistory.has(k);
+  details.addEventListener("toggle",function(){if(details.open)demoOpenHistory.add(k);else demoOpenHistory.delete(k);});
+  var few=h.slice(-5).reverse();few.forEach(function(p){var r=el("div","check-row");r.append(el("span","",p.round?"Simulação "+p.round:"Inicial"),el("strong","",brl(p.unit)+" / un."));details.appendChild(r);});
+  if(h.length>1)details.appendChild(el("p","meta","Menor valor desta sessão: "+brl(Math.min.apply(null,h.map(function(p){return p.unit;})))+" / un."));
+  c.appendChild(details);
+  var actions=el("div","offer-actions"),btn=el("button","lnk",a?"Editar alerta":"Criar alerta");btn.type="button";
+  btn.onclick=function(){demoEditor=demoEditor===k?null:k;drawCatalog();var input=$("alert-target");if(input)input.focus();};actions.appendChild(btn);
+  if(a)actions.appendChild(el("span","meta",a.reached?"Alvo atingido":"Alvo "+brl(a.target/100)));c.appendChild(actions);
+  if(demoEditor===k){
+    var form=el("div","alert-form"),label=el("label","","Preço-alvo por unidade (R$)"),input=el("input"),status=el("div","meta");
+    input.id="alert-target";input.type="number";input.min=".01";input.step=".01";input.inputMode="decimal";input.value=(a?a.target/100:Math.max(.01,Math.floor(x.preco_unitario*90)/100)).toFixed(2);
+    label.htmlFor=input.id;status.setAttribute("role","status");
+    var save=el("button","","Salvar alerta"),cancel=el("button","outline","Cancelar"),row=el("div","row");save.type=cancel.type="button";
+    save.onclick=function(){var val=input.valueAsNumber;var cents=Math.round(val*100);if(!Number.isFinite(val)||cents<1||cents>1000000||Math.abs(val*100-cents)>.000001){status.textContent="Informe um valor válido com até duas casas decimais.";return;}
+      demoAlerts.set(k,{name:x.produto,store:x.loja,target:cents,reached:false});evaluateAlerts();demoEditor=null;drawCatalog();drawAlerts();
+    };
+    cancel.onclick=function(){demoEditor=null;drawCatalog();};row.append(save,cancel);form.append(label,input,status,row);c.appendChild(form);
+  }
+}
+$("cat-sim").onclick=simulateCheck;
+$("alert-back").onclick=function(){showTab("cat");};
+$("n-alert").onclick=function(){showTab("alert");};
 function drawCatalog() {
-  var out=$("cat-results");out.replaceChildren();
+  var out=$("cat-results");out.replaceChildren();$("cat-sim").disabled=!catLoaded||catBusy||!catData.length;
   if(catBusy){$("cat-count").textContent="Carregando…";return;}
   if(catError){$("cat-count").textContent="Catálogo indisponível";out.appendChild(el("p","msg","Não foi possível carregar os exemplos. Toque em Recarregar catálogo."));return;}
   if(!catLoaded)return;
@@ -669,16 +817,16 @@ function drawCatalog() {
   var ord=$("cat-ord").value, marca=$("cat-marca").value,loja=$("cat-loja").value,tipo=$("cat-tipo").value;
   if(Number.isFinite(min)&&Number.isFinite(max)&&min>max){$("cat-count").textContent="Intervalo inválido";out.appendChild(el("p","msg","O preço mínimo deve ser menor ou igual ao máximo."));return;}
   var rows=catData.filter(function(x){return x.categoria===catCategory && (!catSize||catCategory!=="fralda"||x.tamanho===catSize) && (!marca||x.marca===marca)&&(!loja||x.loja===loja)&&(!tipo||x.tipo===tipo)&&(!query||normCat([x.produto,x.marca,x.loja].join(" ")).includes(query))&&(!Number.isFinite(min)||x.preco_unitario>=min)&&(!Number.isFinite(max)||x.preco_unitario<=max);});
-  rows.sort(function(a,b){return (ord==="total"?a.preco_total-b.preco_total:a.preco_unitario-b.preco_unitario)||a.preco_unitario-b.preco_unitario||a.produto.localeCompare(b.produto,"pt-BR");});
+  rows.sort(function(a,b){return (ord==="queda"?dropFor(b)-dropFor(a):ord==="total"?a.preco_total-b.preco_total:a.preco_unitario-b.preco_unitario)||a.preco_unitario-b.preco_unitario||a.produto.localeCompare(b.produto,"pt-BR");});
   $("cat-count").textContent=rows.length+(rows.length===1?" exemplo encontrado":" exemplos encontrados");
   if(!rows.length){out.appendChild(el("p","msg","Nenhum exemplo com estes filtros. Ajuste os filtros ou limpe a seleção."));return;}
   rows.forEach(function(x,i){
     var c=el("article","card"), layout=el("div","offer-sample"), name=el("div"),price=el("div","price");
-    if(i===0&&rows.length>1)c.appendChild(el("div","badge",ord==="total"?"Menor preço do pacote entre exemplos":"Menor preço por unidade entre exemplos"));
+    if(i===0&&rows.length>1&&ord!=="queda")c.appendChild(el("div","badge",ord==="total"?"Menor preço do pacote entre exemplos":"Menor preço por unidade entre exemplos"));
     name.appendChild(el("div","meta",x.marca+" · "+x.loja));name.appendChild(el("div","name",x.produto));
     [x.tamanho,x.tipo,x.unidades+" un."].filter(Boolean).forEach(function(t){name.appendChild(el("span","offer-tag",t));});
     price.appendChild(el("b","",brl(x.preco_unitario)));price.appendChild(el("div","meta",catCategory==="fralda"?"por fralda":"por lenço"));price.appendChild(el("div","meta","Pacote "+brl(x.preco_total)));
-    layout.appendChild(name);layout.appendChild(price);c.appendChild(layout);c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
+    layout.appendChild(name);layout.appendChild(price);c.appendChild(layout);offerExtras(c,x);c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
   });
 }
 async function loadCatalog(){
@@ -689,7 +837,7 @@ async function loadCatalog(){
     if(!mesmaSessao(ep,uid))return;
     if(r.error||!Array.isArray(r.data))throw Error("catalogo");
     catData=r.data.map(function(x){return Object.assign({},x,{preco_total:Number(x.preco_total),preco_unitario:Number(x.preco_unitario),unidades:Number(x.unidades)});}).filter(function(x){return ["fralda","lenco"].includes(x.categoria)&&Number.isFinite(x.preco_total)&&x.preco_total>0&&Number.isFinite(x.preco_unitario)&&x.preco_unitario>0&&x.unidades>0;});
-    catLoaded=true;catControls();
+    catLoaded=true;rebuildTracks();catControls();drawAlerts();
   }catch(e){if(mesmaSessao(ep,uid))catError=true;}
   finally{if(mesmaSessao(ep,uid)){catBusy=false;drawCatalog();}}
 }
@@ -704,8 +852,12 @@ $("cat-refresh").onclick=loadCatalog;
 function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
 function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
 function showTab(t) {
-  if (t === "cat" && engAmbiente !== "teste") t = "busca";
+  if ((t === "cat" || t === "alert") && engAmbiente !== "teste") t = "busca";
   $("n-cat").hidden = engAmbiente !== "teste";
+  $("n-alert").hidden = engAmbiente !== "teste";
+  $("v-alert").style.display=t==="alert"?"block":"none";
+  $("n-alert").className="tab"+(t==="alert"?" on":"");
+  if(t==="alert")drawAlerts();
   $("app-tabs").classList.toggle("demo-tabs", engAmbiente === "teste");
   $("v-cat").style.display = t === "cat" ? "block" : "none";
   $("n-cat").className = "tab" + (t === "cat" ? " on" : "");
@@ -714,7 +866,7 @@ function showTab(t) {
   $("v-hist").style.display = t === "hist" ? "block" : "none";
   $("n-busca").className = "tab" + (t === "busca" ? " on" : "");
   $("n-hist").className = "tab" + (t === "hist" ? " on" : "");
-  ["cat","busca","hist"].forEach(function(v) {
+  ["cat","busca","alert","hist"].forEach(function(v) {
     $("n-"+v).setAttribute("aria-pressed",String(t===v));
   });
   if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); renderHist(); }
