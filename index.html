@@ -308,6 +308,31 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 #share-copy{min-height:44px}
 @media(max-width:600px){#share-panel{margin:auto auto 12px}}
 </style>
+<style>
+/* V2.4 — tour compacto com destaque dos controles reais */
+#tour-invite{background:var(--mint);border:1px solid var(--bd);border-radius:16px;padding:13px 14px;margin-bottom:14px}
+#tour-invite[hidden],#tour-panel[hidden],#tour-settings[hidden]{display:none}
+#tour-invite h2{font-size:17px;color:var(--saving);margin:0 0 3px;font-weight:700}
+#tour-invite p{font-size:13px;color:var(--mut);margin:0 0 9px}
+.tour-invite-actions{display:flex;gap:8px;align-items:center}
+.tour-invite-actions button{min-height:44px;font-family:inherit;font-size:13px}
+.tour-invite-actions #tour-start{flex:1;min-width:0}
+.tour-invite-actions #tour-dismiss{width:auto;padding:8px 12px;white-space:nowrap}
+#tour-settings{min-height:44px;margin-top:8px}
+#app.tour-active{padding-bottom:calc(340px + env(safe-area-inset-bottom,0px))}
+.tour-highlight{outline:3px solid var(--ac)!important;outline-offset:4px!important;scroll-margin-top:12px!important;border-radius:12px}
+#tour-panel{position:fixed;z-index:100;bottom:max(8px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));max-height:52vh;max-height:52dvh;overflow:auto;display:flex;flex-direction:column;gap:8px;background:var(--card);border:2px solid var(--rose);border-radius:20px;padding:13px 14px;box-shadow:0 9px 36px rgba(36,52,59,.28);color:var(--tx)}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#tour-progress{font-size:12px;font-weight:700;color:var(--saving)}
+#tour-close{width:auto;min-height:44px;padding:6px 10px}
+#tour-meter{display:block;width:100%;height:6px;accent-color:var(--ac);border-radius:99px;overflow:hidden}
+#tour-title{font-size:19px;margin:0;color:var(--tx)}
+#tour-text{font-size:14px;line-height:1.4;margin:4px 0 0;color:var(--mut)}
+.tour-controls{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.tour-controls button{font-family:inherit;min-height:44px;font-size:14px;padding:9px}
+@media(max-width:340px){#tour-panel{padding:10px 11px;gap:6px}#tour-text{font-size:13px}.tour-invite-actions{flex-wrap:wrap}}
+@media(max-height:520px){#tour-panel{max-height:65vh;max-height:65dvh}}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -380,6 +405,11 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <p class="meta" id="region-privacy-note" hidden>A região de pesquisa no teste é opcional e não altera o cadastro. A consulta de localização utiliza um provedor externo somente quando você pede; os detalhes aparecem no seletor de região. O Poupa Fralda não guarda histórico de deslocamentos.</p>
 <div id="eng-status" class="meta" role="status" aria-live="polite"></div>
 <button id="eng-retry" type="button" class="lnk" hidden>Consultar preferência novamente</button>
+<button id="tour-settings" type="button" class="outline" hidden>Iniciar tour do aplicativo</button>
+</section>
+<section id="tour-invite" aria-labelledby="tour-invite-title" hidden>
+<h2 id="tour-invite-title">Conheça o Poupa Fralda</h2><p>Descubra como comparar preços, criar alertas e aproveitar os recursos do app.</p>
+<div class="tour-invite-actions"><button id="tour-start" type="button">Iniciar tour</button><button id="tour-dismiss" class="lnk" type="button">Agora não</button></div>
 </section>
 <section id="region-bar" aria-label="Região da pesquisa" hidden>
 <div><p class="region-title">Região da pesquisa</p><div id="region-label">Localização não definida</div><div id="region-source" aria-live="polite"></div></div>
@@ -422,6 +452,12 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <p class="meta">Você escolhe o contato ou grupo e confirma o envio no WhatsApp. Nada é enviado automaticamente.</p>
 </div>
 </dialog>
+<section id="tour-panel" role="region" aria-label="Tour guiado do Poupa Fralda" hidden>
+<div class="tour-top"><span id="tour-progress"></span><button id="tour-close" type="button" class="lnk">Encerrar tour</button></div>
+<progress id="tour-meter" max="8" value="0" aria-label="Progresso do tour"></progress>
+<div aria-live="polite" aria-atomic="true"><h2 id="tour-title" tabindex="-1"></h2><p id="tour-text"></p></div>
+<div class="tour-controls"><button id="tour-prev" type="button" class="outline">Anterior</button><button id="tour-next" type="button">Próximo</button></div>
+</section>
 <div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-alert" class="tab" hidden>Alertas</button><button id="n-hist" class="tab">Histórico</button></div>
 
 <section id="v-cat" style="display:none">
@@ -430,7 +466,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div class="demo-tools"><span class="meta" id="cat-check">Verificação inicial</span><button id="cat-sim" class="outline" type="button" disabled>Simular nova verificação</button></div>
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
-<div class="cat-searchline"><label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="cat-open-filters" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
+<div class="cat-searchline" id="cat-searchline"><label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="cat-open-filters" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
 <div class="cat-switch" id="cat-categorias" aria-label="Categoria"><button class="cat-chip" type="button" data-cat="fralda" aria-pressed="true">Fraldas</button><button class="cat-chip" type="button" data-cat="lenco" aria-pressed="false">Lenços</button></div>
 <div id="cat-sizes"><div class="size-heading"><label>Tamanho</label><button id="guide-open" class="size-help" type="button" aria-haspopup="dialog">Qual tamanho escolher?</button></div><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
 <dialog id="size-guide" aria-labelledby="guide-title">
@@ -551,7 +587,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  resetCatalog();regionReset();shareClose(false);
+  tourReset();resetCatalog();regionReset();shareClose(false);
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -812,6 +848,102 @@ $("region-clear").onclick=function(){
   regionSelection=null;regionClose();regionRender();$("region-open").focus();
 };
 
+/* V2.4 — tour guiado opcional, restrito ao ambiente de testes. */
+var TOUR_KEY="poupa-fralda-tour-v24-seen";
+var tourSeenMemory=false,tourActive=false,tourNavigating=false,tourIndex=0,tourTarget=null,tourReturnTab="cat",tourReturnY=0,tourOrigin=null;
+var TOUR_STEPS=[
+  {tab:"cat",title:"Escolha a região",text:"Toque em Definir ou Alterar para usar a localização do celular, outro CEP ou o endereço cadastrado. Por enquanto, a região não altera os preços exibidos.",targets:["#region-bar"]},
+  {tab:"cat",title:"Encontre o produto certo",text:"Escolha fraldas ou lenços. Pesquise por nome, marca ou loja e use Filtros para combinar tamanhos, marcas, lojas e faixa de preço.",targets:["#cat-searchline","#cat-categorias"]},
+  {tab:"cat",title:"Descubra o tamanho",text:"Na categoria Fraldas, toque em Qual tamanho escolher? e informe o peso atual. O guia sugere tamanhos de referência sem guardar o peso do bebê.",targets:["#guide-open","#cat-categorias"]},
+  {tab:"cat",title:"Compare o custo por unidade",text:"Confira o preço por fralda ou lenço e o valor total do pacote. As ofertas do catálogo de testes são fictícias. Simular nova verificação permite explorar o histórico de preços.",targets:["#cat-results .offer-sample","#cat-ord","#cat-count"]},
+  {tab:"alert",title:"Acompanhe seus alertas",text:"No cartão de um produto, toque em Criar alerta e defina o preço desejado por unidade. Aqui você acompanha os alertas salvos. Só as verificações simuladas disparam alertas nesta versão.",targets:["#alert-stats","#alert-heading"]},
+  {tab:"cat",title:"Compartilhe uma oferta",text:"No cartão do produto, toque em Compartilhar no WhatsApp, confira a prévia e escolha o destinatário. Exemplos fictícios são marcados como teste.",targets:["#cat-results .share-offer-button","#cat-searchline"]},
+  {tab:"busca",title:"Experimente a Busca IA",text:"Escolha tamanho, tipo e marca e toque em Buscar melhor preço para consultar resultados da web. Confirme valores, disponibilidade e frete na loja. A pesquisa não é regionalizada.",targets:["#go","#v-busca .card"]},
+  {tab:"hist",title:"Registre suas compras",text:"Use Histórico para registrar compras e acompanhar o valor pago. Você pode voltar ao tour a qualquer momento pelas Configurações.",targets:["#h-add","#n-hist"]}
+];
+function tourAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
+function tourSeen(){
+  if(tourSeenMemory)return true;
+  try{return localStorage.getItem(TOUR_KEY)==="1";}catch(e){return false;}
+}
+function tourMarkSeen(){
+  tourSeenMemory=true;try{localStorage.setItem(TOUR_KEY,"1");}catch(e){}
+  $("tour-invite").hidden=true;
+}
+function tourInvite(){
+  $("tour-settings").hidden=!tourAllowed();
+  $("tour-invite").hidden=!tourAllowed()||tourSeen()||tourActive;
+}
+function tourCurrentTab(){
+  return ["cat","busca","alert","hist"].find(function(t){return $("v-"+t).style.display==="block";})||"cat";
+}
+function tourUnhighlight(){
+  if(tourTarget){tourTarget.classList.remove("tour-highlight");tourTarget=null;}
+}
+function tourVisible(elm){
+  return !!elm&&!elm.hidden&&elm.getClientRects().length>0&&elm.getBoundingClientRect().width>0&&elm.getBoundingClientRect().height>0;
+}
+function tourHighlight(scroll){
+  if(!tourActive||!tourAllowed())return;
+  var step=TOUR_STEPS[tourIndex],target=null;
+  for(var selector of step.targets){
+    var node=document.querySelector(selector);
+    if(tourVisible(node)){target=node;break;}
+  }
+  if(tourTarget!==target){tourUnhighlight();tourTarget=target;if(target)target.classList.add("tour-highlight");}
+  if(scroll&&target)target.scrollIntoView({behavior:"auto",block:"start",inline:"nearest"});
+}
+function tourPaint(){
+  if(!tourActive||!tourAllowed())return;
+  var step=TOUR_STEPS[tourIndex];
+  $("tour-progress").textContent=(tourIndex+1)+" de "+TOUR_STEPS.length;
+  $("tour-meter").max=TOUR_STEPS.length;$("tour-meter").value=tourIndex+1;
+  $("tour-title").textContent=step.title;$("tour-text").textContent=step.text;
+  $("tour-prev").disabled=tourIndex===0;
+  $("tour-next").textContent=tourIndex===TOUR_STEPS.length-1?"Concluir":"Próximo";
+  tourUnhighlight();
+  tourNavigating=true;
+  try{if(tourCurrentTab()!==step.tab)showTab(step.tab);}finally{tourNavigating=false;}
+  tourHighlight(true);
+}
+function tourStart(origin){
+  if(!tourAllowed()||tourActive)return;
+  tourReturnTab=tourCurrentTab();tourReturnY=window.scrollY||0;tourOrigin=origin||null;
+  tourMarkSeen();setSettings(false);
+  tourActive=true;tourIndex=0;$("tour-panel").hidden=false;$("app").classList.add("tour-active");
+  tourPaint();$("tour-title").focus({preventScroll:true});
+}
+function tourFinish(restore,focus){
+  var wasActive=tourActive,origin=tourOrigin,previous=tourReturnTab,y=tourReturnY;
+  tourActive=false;tourNavigating=false;tourIndex=0;tourOrigin=null;tourUnhighlight();
+  $("tour-panel").hidden=true;$("app").classList.remove("tour-active");
+  $("tour-title").textContent="";$("tour-text").textContent="";$("tour-progress").textContent="";
+  $("tour-meter").value=0;
+  if(!wasActive||!tourAllowed())return;
+  if(restore){
+    if(tourCurrentTab()!==previous)showTab(previous);
+    window.scrollTo(0,y);
+  }
+  if(focus)$("settings-toggle").focus({preventScroll:true});
+}
+function tourReset(){
+  tourFinish(false,false);$("tour-settings").hidden=true;$("tour-invite").hidden=true;
+}
+$("tour-start").onclick=function(){tourStart(this);};
+$("tour-settings").onclick=function(){tourStart(this);};
+$("tour-dismiss").onclick=function(){if(tourAllowed())tourMarkSeen();};
+$("tour-close").onclick=function(){tourFinish(true,true);};
+$("tour-prev").onclick=function(){if(tourActive&&tourAllowed()&&tourIndex>0){tourIndex--;tourPaint();}};
+$("tour-next").onclick=function(){
+  if(!tourActive||!tourAllowed())return;
+  if(tourIndex===TOUR_STEPS.length-1)tourFinish(true,true);else{tourIndex++;tourPaint();}
+};
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&tourActive&&!["region-panel","size-guide","filter-panel","share-panel"].some(function(id){return $(id).open;})){
+    e.preventDefault();tourFinish(true,true);
+  }
+});
+
 /* ---------- máscaras e validações ---------- */
 function mask(id, fn) { $(id).addEventListener("input", function () { this.value = fn(d(this.value)); }); }
 mask("c-cpf", function (v) { v = v.slice(0, 11); return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); });
@@ -839,7 +971,7 @@ async function enter(u) {
   show("app"); showTab(engAmbiente === "teste" ? "cat" : "busca"); carregarPreferencia();
   if(engAmbiente==="teste"){
     regionRegisteredCEP=regionCEP(profile&&profile.cep)||regionCEP(u.user_metadata&&u.user_metadata.cep);
-    regionRender();loadAlerts();
+    regionRender();loadAlerts();tourInvite();
   }
 }
 $("t-in").onclick = function () { show("login"); };
@@ -1495,6 +1627,7 @@ $("cat-alert-retry").onclick=loadAlerts;
 $("alert-back").onclick=function(){showTab("cat");};
 $("n-alert").onclick=function(){showTab("alert");};
 function drawCatalog() {
+  try{
   var out=$("cat-results");out.replaceChildren();$("cat-sim").disabled=!catLoaded||catBusy||alertBusy||!alertReady||!catData.length;$("cat-refresh").disabled=catBusy||alertBusy;$("cat-open-filters").disabled=!catLoaded||catBusy;
   if($("size-guide").open)renderSizeGuide();
   if(catBusy){$("cat-count").textContent="Carregando…";return;}
@@ -1513,6 +1646,7 @@ function drawCatalog() {
     price.appendChild(el("b","",brl(x.preco_unitario)));price.appendChild(el("div","meta",x.categoria==="fralda"?"por fralda":"por lenço"));price.appendChild(el("div","meta","Pacote "+brl(x.preco_total)));
     layout.appendChild(name);layout.appendChild(price);c.appendChild(layout);offerExtras(c,x);if(shareAllowed())c.appendChild(makeShareButton(x,true,null));c.appendChild(el("div","sample-footer","Exemplo fictício · indisponível para compra"));out.appendChild(c);
   });
+  }finally{if(tourActive&&!tourNavigating)tourHighlight(false);}
 }
 async function loadCatalog(){
   if(engAmbiente!=="teste"||!currentUserId||catBusy||alertBusy)return;
@@ -1537,6 +1671,7 @@ $("cat-refresh").onclick=loadCatalog;
 function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
 function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
 function showTab(t) {
+  if(tourActive&&!tourNavigating)tourFinish(false,false);
   shareClose(false);
   if(t!=="cat"){closeFilterPanel();closeSizeGuide();}
   if ((t === "cat" || t === "alert") && engAmbiente !== "teste") t = "busca";
