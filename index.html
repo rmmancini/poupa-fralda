@@ -261,6 +261,36 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 .guide-actions button{min-height:44px}
 @media(max-width:600px){#size-guide{margin:auto auto 12px}}
 </style>
+<style>
+/* V2.2 — seletor de região do Poupa Fralda */
+#region-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--mint);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+#region-bar[hidden]{display:none}
+#region-bar .region-title{font-size:12px;color:var(--mut);margin:0}
+#region-label{font-size:17px;font-weight:700;color:var(--saving);overflow-wrap:anywhere}
+#region-source{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+#region-open{min-height:44px;padding:8px 12px;width:auto;white-space:nowrap}
+#region-bar .region-limit{grid-column:1/-1;margin:0;padding-top:6px;border-top:1px solid var(--bd);font-size:12px;color:var(--mut)}
+#region-panel{width:min(510px,calc(100% - 28px));max-width:none;max-height:87vh;max-height:87dvh;overflow:auto;padding:0;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 18px 70px rgba(36,52,59,.25)}
+#region-panel::backdrop{background:rgba(20,37,42,.58)}
+#region-panel .filter-header{position:sticky;top:0;background:var(--card);z-index:1}
+.region-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.region-body p{margin:0}
+.region-option{border:1px solid var(--bd);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.region-option h3{font-size:16px;margin:0;color:var(--tx)}
+.region-option button{min-height:44px;font-size:14px}
+.region-cep-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.region-cep-row input{min-height:44px}
+.region-cep-row button{width:auto}
+#region-preview{background:var(--mint);border-radius:14px;padding:12px}
+#region-result{font-weight:700;color:var(--saving);font-size:18px;overflow-wrap:anywhere}
+#region-status:not(:empty){padding:8px 10px;border-radius:10px;background:var(--soft)}
+.region-body a{color:var(--ac);text-underline-offset:2px}
+#region-panel .region-confirm-actions{padding:12px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:7px}
+#region-confirm{min-height:48px}
+#region-clear{min-height:44px}
+@media(max-width:600px){#region-panel{margin:auto auto 12px}}
+@media(max-width:340px){.region-body{padding:12px}.region-cep-row{grid-template-columns:1fr}.region-cep-row button{width:100%}}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -330,9 +360,40 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <p class="meta">Se você permitir, registraremos as pesquisas que retornam ofertas, as marcas, produtos e lojas exibidos e os cliques nos links, associados à sua conta, para melhorar o app. Não enviamos CPF, endereço, CEP ou links completos nesse monitoramento.</p>
 <label class="chk"><input id="eng-permitir" type="checkbox" disabled>Permitir monitoramento de pesquisas e cliques</label>
 <p class="meta">É opcional. Ao desativar, os registros desse monitoramento são apagados; seu cadastro e histórico normal permanecem.</p>
+<p class="meta" id="region-privacy-note" hidden>A região de pesquisa no teste é opcional e não altera o cadastro. A consulta de localização utiliza um provedor externo somente quando você pede; os detalhes aparecem no seletor de região. O Poupa Fralda não guarda histórico de deslocamentos.</p>
 <div id="eng-status" class="meta" role="status" aria-live="polite"></div>
 <button id="eng-retry" type="button" class="lnk" hidden>Consultar preferência novamente</button>
 </section>
+<section id="region-bar" aria-label="Região da pesquisa" hidden>
+<div><p class="region-title">Região da pesquisa</p><div id="region-label">Localização não definida</div><div id="region-source" aria-live="polite"></div></div>
+<button id="region-open" type="button" class="outline" aria-haspopup="dialog">Definir</button>
+<p class="region-limit">Teste de localização · ainda não altera preços, estoque, frete ou prazo.</p>
+</section>
+<dialog id="region-panel" aria-labelledby="region-title">
+<div class="filter-header"><h2 id="region-title">Onde pesquisar?</h2><button id="region-close" type="button" aria-label="Fechar sem alterar">×</button></div>
+<div class="region-body">
+<p class="meta">Escolha a região desta sessão. Você pode mudar quando viajar, sem alterar seu cadastro.</p>
+<section class="region-option">
+<h3>Localização atual</h3>
+<p class="meta">Ao tocar no botão e permitir o acesso, as coordenadas atuais e o IP da conexão serão enviados à BigDataCloud para identificar a cidade. O provedor informa que agrega a relação coordenadas/IP para melhorar sua geolocalização. <a href="https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free" target="_blank" rel="noopener noreferrer">Como os dados são usados</a>.</p>
+<button id="region-gps" type="button">Usar localização atual</button>
+</section>
+<section class="region-option">
+<h3>Outro CEP</h3>
+<label for="region-cep">CEP da região desejada</label><div class="region-cep-row"><input id="region-cep" type="text" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off"><button id="region-cep-go" type="button" class="outline">Consultar CEP</button></div>
+<p class="meta">O CEP informado é consultado no <a href="https://viacep.com.br/" target="_blank" rel="noopener noreferrer">ViaCEP</a>.</p>
+</section>
+<section class="region-option">
+<h3>Endereço cadastrado</h3>
+<p class="meta" id="region-registered-note"></p>
+<button id="region-registered" type="button" class="outline">Usar CEP cadastrado (ViaCEP)</button>
+</section>
+<p class="meta" id="region-status" role="status" aria-live="polite"></p>
+<div id="region-preview" role="status" aria-live="polite" hidden><div id="region-result"></div><div class="meta" id="region-result-source"></div></div>
+<p class="meta">O Poupa Fralda mantém apenas a cidade, UF e o CEP escolhido (quando informado) na memória desta sessão. Não guarda coordenadas nem histórico de viagens. Os preços ainda não são regionais.</p>
+</div>
+<div class="region-confirm-actions"><button id="region-confirm" type="button" disabled>Usar esta região</button><button id="region-clear" type="button" class="lnk" hidden>Remover localização selecionada</button></div>
+</dialog>
 <div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-alert" class="tab" hidden>Alertas</button><button id="n-hist" class="tab">Histórico</button></div>
 
 <section id="v-cat" style="display:none">
@@ -462,7 +523,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  resetCatalog();
+  resetCatalog();regionReset();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -576,6 +637,153 @@ async function run(btn, fn) {
   try { await fn(); } catch (e) { msg("Algo deu errado. Tente novamente."); } finally { btn.disabled = false; }
 }
 
+/* V2.2 — região escolhida somente na sessão de teste.
+   GPS é acionado só pelo botão explícito; sem fallback por IP,
+   sem gravação de coordenadas, CEP de viagem ou histórico no Supabase. */
+var regionSelection=null,regionDraft=null,regionRegisteredCEP="",regionBusy=false,regionEpoch=0,regionAbort=null;
+var BR_UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+function regionAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
+function regionCEP(v){
+  var s=String(v==null?"":v).trim();
+  return /^\d{5}-?\d{3}$/.test(s)?s.replace("-",""):"";
+}
+function regionCEPLabel(v){return v.slice(0,5)+"-"+v.slice(5);}
+function regionInfo(city,uf,cep,source){
+  city=typeof city==="string"?city.trim():"";
+  uf=typeof uf==="string"?uf.toUpperCase().trim():"";
+  if(!city||city.length>120||!BR_UFS.includes(uf))return null;
+  return {city:city,uf:uf,cep:cep||"",source:source};
+}
+function regionLabel(r){return r.city+" – "+r.uf;}
+function regionSource(r){return r.source==="gps"?"Localização aproximada do celular":r.source==="cadastro"?"CEP cadastrado":"CEP informado";}
+function regionRender(){
+  var allowed=regionAllowed();
+  $("region-bar").hidden=!allowed;
+  $("region-privacy-note").hidden=!allowed;
+  $("region-label").textContent=regionSelection?regionLabel(regionSelection):"Localização não definida";
+  $("region-source").textContent=regionSelection?regionSource(regionSelection)+(regionSelection.cep?" · "+regionCEPLabel(regionSelection.cep):""):"Use sua localização atual ou informe um CEP";
+  $("region-open").textContent=regionSelection?"Alterar":"Definir";
+  if(allowed)$("cep-info").textContent=regionSelection?"Região selecionada: "+regionLabel(regionSelection)+". Preços, estoque, frete e prazo ainda não são consultados por região.":"Frete e prazo não consultados. Confirme na loja.";
+}
+function regionInvalidate(){
+  regionEpoch++;
+  if(regionAbort){regionAbort.abort();regionAbort=null;}
+  regionBusy=false;
+}
+function regionClose(){
+  regionInvalidate();regionDraft=null;$("region-cep").value="";$("region-status").textContent="";
+  $("region-preview").hidden=true;$("region-result").textContent="";$("region-result-source").textContent="";
+  $("region-confirm").disabled=true;
+  if($("region-panel").open)$("region-panel").close();
+}
+function regionReset(){
+  regionClose();regionSelection=null;regionRegisteredCEP="";
+  $("region-bar").hidden=true;$("region-privacy-note").hidden=true;
+  $("region-label").textContent="Localização não definida";$("region-source").textContent="";
+}
+function regionDialogUI(){
+  $("region-gps").disabled=regionBusy;$("region-cep").disabled=regionBusy;
+  $("region-cep-go").disabled=regionBusy;
+  $("region-registered").disabled=regionBusy||!regionRegisteredCEP;
+  $("region-registered-note").textContent=regionRegisteredCEP?"Consultar o CEP do seu cadastro sem alterar o endereço salvo.":"Nenhum CEP cadastrado disponível.";
+  $("region-clear").hidden=!regionSelection;$("region-clear").disabled=regionBusy;
+  $("region-preview").hidden=!regionDraft;
+  $("region-confirm").disabled=regionBusy||!regionDraft;
+  $("region-result").textContent=regionDraft?regionLabel(regionDraft):"";
+  $("region-result-source").textContent=regionDraft?regionSource(regionDraft)+(regionDraft.cep?" · CEP "+regionCEPLabel(regionDraft.cep):" · informe um CEP para futura consulta de entrega"):"";
+}
+function regionOpen(){
+  if(!regionAllowed()||$("region-panel").open)return;
+  closeFilterPanel();closeSizeGuide();
+  regionInvalidate();regionDraft=null;$("region-cep").value="";$("region-status").textContent="";
+  regionDialogUI();$("region-panel").showModal();
+}
+function regionStart(message){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy)return null;
+  regionInvalidate();regionDraft=null;regionBusy=true;$("region-status").textContent=message;regionDialogUI();
+  return {ep:sessionEpoch,uid:currentUserId,request:regionEpoch};
+}
+function regionCurrent(t){return !!t&&regionAllowed()&&mesmaSessao(t.ep,t.uid)&&t.request===regionEpoch&&$("region-panel").open;}
+function regionComplete(t,result,message){
+  if(!regionCurrent(t))return;
+  regionBusy=false;regionDraft=result;$("region-status").textContent=message||"";regionDialogUI();
+}
+async function regionFetch(t,url){
+  if(!regionCurrent(t))throw Error("cancelado");
+  var controller=new AbortController();regionAbort=controller;
+  var timer=setTimeout(function(){controller.abort();},12000);
+  try{
+    var response=await fetch(url,{method:"GET",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal,headers:{Accept:"application/json"}});
+    if(!response.ok)throw Error("consulta");
+    return await response.json();
+  }finally{
+    clearTimeout(timer);if(regionAbort===controller)regionAbort=null;
+  }
+}
+async function regionByCEP(source){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy)return;
+  var cep=source==="cadastro"?regionRegisteredCEP:regionCEP($("region-cep").value);
+  if(!cep){regionDraft=null;$("region-status").textContent="Informe um CEP brasileiro válido com 8 dígitos.";regionDialogUI();return;}
+  var t=regionStart("Consultando CEP…");if(!t)return;
+  try{
+    var r=await regionFetch(t,"https://viacep.com.br/ws/"+cep+"/json/");
+    if(!regionCurrent(t))return;
+    if(!r||r.erro===true||r.erro==="true"){regionComplete(t,null,"CEP não encontrado. Confira e tente novamente.");return;}
+    var result=regionInfo(r.localidade,r.uf,cep,source);
+    regionComplete(t,result,result?"Confirme a região abaixo.":"Não foi possível identificar a cidade desse CEP.");
+  }catch(e){regionComplete(t,null,"Não foi possível consultar o CEP. Confira sua conexão e tente novamente.");}
+}
+function regionByGPS(){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy)return;
+  if(typeof navigator==="undefined"||!navigator.geolocation){regionDraft=null;$("region-status").textContent="Localização do celular indisponível. Use um CEP.";regionDialogUI();return;}
+  var t=regionStart("Aguardando permissão e localização do celular…");if(!t)return;
+  try{
+    navigator.geolocation.getCurrentPosition(async function(pos){
+      if(!regionCurrent(t))return;
+      var coords=pos&&pos.coords,lat=coords&&coords.latitude,lon=coords&&coords.longitude;
+      if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
+        regionComplete(t,null,"Não recebemos uma localização válida. Use um CEP.");return;
+      }
+      if(Number.isFinite(coords.accuracy)&&coords.accuracy>30000){
+        regionComplete(t,null,"A localização está muito imprecisa. Informe um CEP para evitar outra região.");return;
+      }
+      $("region-status").textContent="Identificando cidade e estado…";
+      try{
+        // Provedor de geocodificação client-side: somente coordenadas atuais autorizadas.
+        // Não enviamos identificador de usuário, endereço cadastrado ou dados de conta.
+        var url="https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&localityLanguage=pt";
+        var r=await regionFetch(t,url);
+        if(!regionCurrent(t))return;
+        if(!r||r.countryCode!=="BR"){regionComplete(t,null,"A localização não foi reconhecida no Brasil. Você pode informar um CEP brasileiro.");return;}
+        var uf=String(r.principalSubdivisionCode||"").replace(/^BR-/i,"");
+        var result=regionInfo(r.city||r.locality,uf,"","gps");
+        regionComplete(t,result,result?"Confira a cidade estimada antes de confirmar.":"Não foi possível identificar cidade e estado. Use um CEP.");
+      }catch(e){regionComplete(t,null,"Não foi possível identificar a cidade. Tente novamente ou informe um CEP.");}
+    },function(e){
+      regionComplete(t,null,e&&e.code===1?"Permissão de localização não concedida. Use um CEP ou habilite a localização no navegador.":e&&e.code===3?"A localização demorou demais. Tente novamente ou use um CEP.":"Não foi possível obter a localização. Informe um CEP.");
+    },{enableHighAccuracy:false,maximumAge:0,timeout:12000});
+  }catch(e){regionComplete(t,null,"Localização indisponível neste navegador. Informe um CEP.");}
+}
+$("region-open").onclick=regionOpen;
+$("region-close").onclick=function(){regionClose();$("region-open").focus();};
+$("region-panel").addEventListener("cancel",function(e){e.preventDefault();regionClose();$("region-open").focus();});
+$("region-gps").onclick=regionByGPS;
+$("region-cep-go").onclick=function(){return regionByCEP("manual");};
+$("region-registered").onclick=function(){return regionByCEP("cadastro");};
+$("region-cep").addEventListener("input",function(){
+  if(regionBusy)return;
+  regionDraft=null;var s=this.value.replace(/\D/g,"").slice(0,8);this.value=s.length>5?s.slice(0,5)+"-"+s.slice(5):s;
+  $("region-status").textContent="";regionDialogUI();
+});
+$("region-confirm").onclick=function(){
+  if(!regionAllowed()||!$("region-panel").open||regionBusy||!regionDraft)return;
+  regionSelection=Object.assign({},regionDraft);regionClose();regionRender();$("region-open").focus();
+};
+$("region-clear").onclick=function(){
+  if(!regionAllowed()||regionBusy)return;
+  regionSelection=null;regionClose();regionRender();$("region-open").focus();
+};
+
 /* ---------- máscaras e validações ---------- */
 function mask(id, fn) { $(id).addEventListener("input", function () { this.value = fn(d(this.value)); }); }
 mask("c-cpf", function (v) { v = v.slice(0, 11); return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); });
@@ -601,7 +809,10 @@ async function enter(u) {
   $("cep-info").textContent = "Frete e prazo não consultados. Confirme na loja.";
   ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
   show("app"); showTab(engAmbiente === "teste" ? "cat" : "busca"); carregarPreferencia();
-  if(engAmbiente==="teste")loadAlerts();
+  if(engAmbiente==="teste"){
+    regionRegisteredCEP=regionCEP(profile&&profile.cep)||regionCEP(u.user_metadata&&u.user_metadata.cep);
+    regionRender();loadAlerts();
+  }
 }
 $("t-in").onclick = function () { show("login"); };
 $("t-cad").onclick = function () { show("cad"); };
