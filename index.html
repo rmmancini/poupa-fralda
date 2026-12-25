@@ -230,6 +230,28 @@ button.active-filter{width:auto;border:1px solid var(--rose);background:var(--so
 @media(max-width:600px){#filter-panel{margin:auto auto 12px;max-height:90vh;max-height:90dvh}}
 @media(max-width:340px){.filter-body,.filter-header,.filter-footer{padding-left:12px;padding-right:12px}#cat-open-filters{padding:8px}.filter-footer{grid-template-columns:1fr}.filter-footer button{width:100%}}
 </style>
+<style>
+/* V2.0 — guia de tamanho por peso, sem cadastro de dados infantis */
+.size-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.size-heading label{margin:0}
+button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700;font-size:13px;padding:5px 0;width:auto;min-height:44px}
+#size-guide{width:min(510px,calc(100% - 28px));max-width:none;max-height:87vh;max-height:87dvh;overflow:auto;padding:0;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:0 18px 70px rgba(36,52,59,.25)}
+#size-guide::backdrop{background:rgba(20,37,42,.58)}
+#size-guide .filter-header{position:sticky;top:0;background:var(--card);z-index:1}
+#size-guide .guide-body{padding:16px 18px}
+.guide-body>p{margin:0 0 12px}
+.guide-body #guide-weight{min-height:48px}
+#guide-result{background:var(--mint);border-radius:14px;padding:14px;margin:14px 0;color:var(--tx)}
+.guide-sizes{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}
+.guide-size{display:grid;place-items:center;min-height:44px;min-width:52px;border-radius:12px;background:var(--card);color:var(--saving);font-size:20px;font-weight:700;padding:6px 12px}
+.guide-reference{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;border-top:1px solid var(--bd);padding:9px 0}
+.guide-reference span{overflow-wrap:anywhere}
+.guide-sources{font-size:12px;line-height:1.5;margin:10px 0}
+.guide-sources a{color:var(--ac);text-underline-offset:2px}
+.guide-actions{display:flex;flex-direction:column;gap:8px}
+.guide-actions button{min-height:44px}
+@media(max-width:600px){#size-guide{margin:auto auto 12px}}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -311,7 +333,20 @@ button.active-filter{width:auto;border:1px solid var(--rose);background:var(--so
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <div class="cat-searchline"><label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="cat-open-filters" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
 <div class="cat-switch" id="cat-categorias" aria-label="Categoria"><button class="cat-chip" type="button" data-cat="fralda" aria-pressed="true">Fraldas</button><button class="cat-chip" type="button" data-cat="lenco" aria-pressed="false">Lenços</button></div>
-<div id="cat-sizes"><label>Tamanho</label><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
+<div id="cat-sizes"><div class="size-heading"><label>Tamanho</label><button id="guide-open" class="size-help" type="button" aria-haspopup="dialog">Qual tamanho escolher?</button></div><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
+<dialog id="size-guide" aria-labelledby="guide-title">
+<div class="filter-header"><h2 id="guide-title">Guia de tamanho</h2><button id="guide-close" type="button" aria-label="Fechar guia">×</button></div>
+<div class="guide-body">
+<p class="meta">Informe o peso atual para consultar os tamanhos de referência de duas marcas. A idade não é necessária.</p>
+<label for="guide-weight">Peso atual (kg)</label>
+<input id="guide-weight" type="text" inputmode="decimal" placeholder="Ex.: 7,5" maxlength="12" autocomplete="off" aria-describedby="guide-note">
+<p id="guide-note" class="meta">O peso fica apenas nesta tela e não é enviado nem armazenado.</p>
+<div id="guide-result" role="status" aria-live="polite" hidden></div>
+<p class="meta">Cada linha pode vestir de forma diferente. Confira a faixa de peso da embalagem e o ajuste na cintura e nas pernas antes de comprar.</p>
+<p class="guide-sources">Referências: <a href="https://www.pampers.com.br/bebe/trocando-fralda/como-saber-qual-tamanho-de-fralda-usar" target="_blank" rel="noopener noreferrer">Guia Pampers</a> · <a href="https://www.huggies.com.br/fraldas" target="_blank" rel="noopener noreferrer">Tamanhos Huggies</a> (<a href="https://www.huggies.com.br/artigos/bebe/recem-nascido/tamanho-fralda" target="_blank" rel="noopener noreferrer">referência RN</a>).</p>
+<div class="guide-actions"><button id="guide-apply" type="button" disabled>Pesquisar tamanhos sugeridos</button></div>
+</div>
+</dialog>
 <div id="active-filters" aria-label="Filtros aplicados" hidden></div>
 <dialog id="filter-panel" aria-labelledby="filter-title">
 <div class="filter-header"><h2 id="filter-title">Refinar sua busca</h2><button id="filter-close" type="button" aria-label="Fechar sem aplicar">×</button></div>
@@ -795,8 +830,61 @@ function renderActive(){
     b.onclick=function(){if(Array.isArray(catFilters[item.field]))catFilters[item.field]=catFilters[item.field].filter(function(v){return v!==item.value;});else catFilters[item.field]=item.field==="drops"?false:null;catControls();drawCatalog();};out.appendChild(b);
   });
 }
+/* Referências gerais dos fabricantes; não equivalem às medidas de cada SKU. */
+var GUIDE_TABLES=[
+  {name:"Pampers",ranges:[["RN",0,4],["RN+",0,5],["P",5,8],["M",6,10],["G",9,13],["XG",11,15],["XXG",14,18]]},
+  {name:"Huggies",ranges:[["RN",0,4],["P",3.5,6],["M",5.5,9.5],["G",9,12],["XG",12,15],["XXG",14,18]]}
+];
+function guideWeight(raw){
+  var value=String(raw||"").trim();
+  if(!/^\d+(?:[,.]\d{1,3})?$/.test(value))return null;
+  var n=Number(value.replace(",","."));
+  return Number.isFinite(n)&&n>0?n:null;
+}
+function guideRecommendation(weight){
+  if(!Number.isFinite(weight)||weight<=0)return {sizes:[],references:[],extra:[]};
+  var references=GUIDE_TABLES.map(function(brand){return {name:brand.name,sizes:brand.ranges.filter(function(r){return weight>=r[1]&&weight<=r[2];}).map(function(r){return r[0];})};});
+  var all=references.reduce(function(a,b){return a.concat(b.sizes);},[]);
+  return {sizes:CAT_SIZES.filter(function(s){return all.includes(s);}),references:references,extra:Array.from(new Set(all.filter(function(s){return !CAT_SIZES.includes(s);})))};
+}
+function renderSizeGuide(){
+  var input=$("guide-weight"),out=$("guide-result"),apply=$("guide-apply"),weight=guideWeight(input.value);
+  out.replaceChildren();out.hidden=!input.value.trim();apply.disabled=true;
+  input.setAttribute("aria-invalid",String(!!input.value.trim()&&weight===null));
+  if(weight===null){if(!out.hidden)out.appendChild(el("p","","Informe um peso positivo em kg, por exemplo 7,5."));return;}
+  var rec=guideRecommendation(weight);
+  if(rec.sizes.length){
+    out.appendChild(el("div","name","Tamanhos para começar a comparar"));
+    var chips=el("div","guide-sizes");rec.sizes.forEach(function(s){chips.appendChild(el("span","guide-size",s));});out.appendChild(chips);
+    apply.disabled=!(engAmbiente==="teste"&&currentUserId&&catLoaded&&!catBusy&&catFilters.category==="fralda");
+  }else{
+    out.appendChild(el("div","name","Nenhum tamanho pesquisável nesta faixa"));
+    out.appendChild(el("p","meta","Consulte as tabelas de cada modelo, inclusive tamanhos maiores ou especiais."));
+  }
+  rec.references.forEach(function(r){var line=el("div","guide-reference");line.append(el("strong","",r.name),el("span","",r.sizes.length?r.sizes.join(" · "):"Sem correspondência nesta tabela"));out.appendChild(line);});
+  if(rec.extra.length)out.appendChild(el("p","meta",rec.extra.join(", ")+" também aparece como referência, mas não está no filtro atual."));
+  if(rec.sizes.length)out.appendChild(el("p","meta","A busca usa os tamanhos sugeridos em todas as marcas selecionadas; confirme o peso recomendado de cada pacote."));
+}
+function clearSizeGuide(){
+  $("guide-weight").value="";$("guide-result").replaceChildren();$("guide-result").hidden=true;$("guide-apply").disabled=true;$("guide-weight").setAttribute("aria-invalid","false");
+}
+function closeSizeGuide(){clearSizeGuide();if($("size-guide").open)$("size-guide").close();}
+$("guide-open").onclick=function(){
+  if(engAmbiente!=="teste"||!currentUserId||catFilters.category!=="fralda")return;
+  closeFilterPanel();clearSizeGuide();$("size-guide").showModal();
+};
+$("guide-close").onclick=closeSizeGuide;
+$("size-guide").addEventListener("cancel",clearSizeGuide);
+$("size-guide").addEventListener("close",clearSizeGuide);
+$("guide-weight").addEventListener("input",renderSizeGuide);
+$("guide-apply").onclick=function(){
+  if(engAmbiente!=="teste"||!currentUserId||!catLoaded||catBusy||catFilters.category!=="fralda")return;
+  var rec=guideRecommendation(guideWeight($("guide-weight").value));
+  if(!rec.sizes.length)return;
+  catFilters.sizes=rec.sizes.slice();closeSizeGuide();catControls();drawCatalog();$("guide-open").focus();
+};
 function resetCatalog() {
-  catData=[];catLoaded=false;catBusy=false;catError=false;catFilters=emptyFilters("fralda");closeFilterPanel();
+  catData=[];catLoaded=false;catBusy=false;catError=false;catFilters=emptyFilters("fralda");closeFilterPanel();closeSizeGuide();
   demoTracks.clear();demoAlerts.clear();demoOpenHistory.clear();demoRound=0;demoEditor=null;
   $("cat-check").textContent="Verificação inicial";$("cat-sim-msg").textContent="";$("cat-sim").disabled=true;
   $("alert-stats").replaceChildren();$("alert-results").replaceChildren();
@@ -807,6 +895,7 @@ function resetCatalog() {
 function catControls(){
   $("cat-categorias").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.cat===catFilters.category));});
   $("cat-sizes").hidden=catFilters.category!=="fralda";
+  if(catFilters.category!=="fralda")closeSizeGuide();
   $("cat-chips").replaceChildren();
   [""].concat(CAT_SIZES).forEach(function(size){
     var b=el("button","cat-chip",size||"Todos");b.type="button";b.setAttribute("aria-pressed",String(size?catFilters.sizes.includes(size):!catFilters.sizes.length));
@@ -936,6 +1025,7 @@ $("alert-back").onclick=function(){showTab("cat");};
 $("n-alert").onclick=function(){showTab("alert");};
 function drawCatalog() {
   var out=$("cat-results");out.replaceChildren();$("cat-sim").disabled=!catLoaded||catBusy||!catData.length;$("cat-open-filters").disabled=!catLoaded||catBusy;
+  if($("size-guide").open)renderSizeGuide();
   if(catBusy){$("cat-count").textContent="Carregando…";return;}
   if(catError){$("cat-count").textContent="Catálogo indisponível";out.appendChild(el("p","msg","Não foi possível carregar os exemplos. Toque em Recarregar catálogo."));return;}
   if(!catLoaded)return;
@@ -976,7 +1066,7 @@ $("cat-refresh").onclick=loadCatalog;
 function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
 function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
 function showTab(t) {
-  if(t!=="cat")closeFilterPanel();
+  if(t!=="cat"){closeFilterPanel();closeSizeGuide();}
   if ((t === "cat" || t === "alert") && engAmbiente !== "teste") t = "busca";
   $("n-cat").hidden = engAmbiente !== "teste";
   $("n-alert").hidden = engAmbiente !== "teste";
