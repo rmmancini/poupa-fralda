@@ -43,6 +43,8 @@ a.card{display:block;color:inherit;text-decoration:none}
 .f{margin-bottom:10px}
 button.lnk{width:auto;background:none;color:var(--ac);padding:4px 0;font-size:14px;font-weight:600}
 .go{color:var(--ac);font-size:13px;font-weight:600;margin-top:6px}
+#app .tabs.demo-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:480px){#app .tabs.demo-tabs{display:flex;overflow-x:auto;gap:5px}#app .tabs.demo-tabs .tab{flex:0 0 auto;width:auto;padding:9px 10px;white-space:nowrap}}
 </style>
 <style>
 :root{--bg:#EEF4FF;--card:#fff;--tx:#14213D;--mut:#5B6785;--ac:#2F6FED;--acx:#fff;--bd:#D3E0FA;--coin:#FFC53D;--coinx:#4A3300;--navy:#14213D}
@@ -405,6 +407,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <p class="meta" id="region-privacy-note" hidden>A região de pesquisa no teste é opcional e não altera o cadastro. A consulta de localização utiliza um provedor externo somente quando você pede; os detalhes aparecem no seletor de região. O Poupa Fralda não guarda histórico de deslocamentos.</p>
 <div id="eng-status" class="meta" role="status" aria-live="polite"></div>
 <button id="eng-retry" type="button" class="lnk" hidden>Consultar preferência novamente</button>
+<div id="test-tools" hidden><div class="demo-tools"><span class="meta" id="cat-check">Verificação inicial</span><button id="cat-sim" class="outline" type="button" disabled>Simular nova verificação</button></div></div>
 <button id="tour-settings" type="button" class="outline" hidden>Iniciar tour do aplicativo</button>
 </section>
 <section id="tour-invite" aria-labelledby="tour-invite-title" hidden>
@@ -458,17 +461,17 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div aria-live="polite" aria-atomic="true"><h2 id="tour-title" tabindex="-1"></h2><p id="tour-text"></p></div>
 <div class="tour-controls"><button id="tour-prev" type="button" class="outline">Anterior</button><button id="tour-next" type="button">Próximo</button></div>
 </section>
-<div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-alert" class="tab" hidden>Alertas</button><button id="n-hist" class="tab">Histórico</button></div>
+<div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden>Filtros</button><button id="n-busca" class="tab on">Busca IA</button><button id="n-alert" class="tab" hidden>Alertas</button><button id="n-hist" class="tab">Histórico</button><button id="guide-open" class="tab" type="button" aria-haspopup="dialog" hidden>Guia de tamanho</button></div>
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
 <div class="demo-note"><strong>Ambiente de testes</strong> · Preços e alterações simulados. Sem compra ou notificações externas.</div>
-<div class="demo-tools"><span class="meta" id="cat-check">Verificação inicial</span><button id="cat-sim" class="outline" type="button" disabled>Simular nova verificação</button></div>
+
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
 <div class="cat-searchline" id="cat-searchline"><label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="cat-open-filters" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
 <div class="cat-switch" id="cat-categorias" aria-label="Categoria"><button class="cat-chip" type="button" data-cat="fralda" aria-pressed="true">Fraldas</button><button class="cat-chip" type="button" data-cat="lenco" aria-pressed="false">Lenços</button></div>
-<div id="cat-sizes"><div class="size-heading"><label>Tamanho</label><button id="guide-open" class="size-help" type="button" aria-haspopup="dialog">Qual tamanho escolher?</button></div><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
+<div id="cat-sizes"><div class="size-heading"><label>Tamanho</label></div><div class="size-chips" id="cat-chips" role="group" aria-label="Tamanho"></div></div>
 <dialog id="size-guide" aria-labelledby="guide-title">
 <div class="filter-header"><h2 id="guide-title">Guia de tamanho</h2><button id="guide-close" type="button" aria-label="Fechar guia">×</button></div>
 <div class="guide-body">
@@ -854,8 +857,8 @@ var tourSeenMemory=false,tourActive=false,tourNavigating=false,tourIndex=0,tourT
 var TOUR_STEPS=[
   {tab:"cat",title:"Escolha a região",text:"Toque em Definir ou Alterar para usar a localização do celular, outro CEP ou o endereço cadastrado. Por enquanto, a região não altera os preços exibidos.",targets:["#region-bar"]},
   {tab:"cat",title:"Encontre o produto certo",text:"Escolha fraldas ou lenços. Pesquise por nome, marca ou loja e use Filtros para combinar tamanhos, marcas, lojas e faixa de preço.",targets:["#cat-searchline","#cat-categorias"]},
-  {tab:"cat",title:"Descubra o tamanho",text:"Na categoria Fraldas, toque em Qual tamanho escolher? e informe o peso atual. O guia sugere tamanhos de referência sem guardar o peso do bebê.",targets:["#guide-open","#cat-categorias"]},
-  {tab:"cat",title:"Compare o custo por unidade",text:"Confira o preço por fralda ou lenço e o valor total do pacote. As ofertas do catálogo de testes são fictícias. Simular nova verificação permite explorar o histórico de preços.",targets:["#cat-results .offer-sample","#cat-ord","#cat-count"]},
+  {tab:"cat",title:"Descubra o tamanho",text:"Na barra superior, toque em Guia de tamanho e informe o peso atual. O guia sugere tamanhos de referência sem guardar o peso do bebê.",targets:["#guide-open","#cat-categorias"]},
+  {tab:"cat",title:"Compare o custo por unidade",text:"Confira o preço por fralda ou lenço e o valor total do pacote. As ofertas do catálogo de testes são fictícias. Em Configurações, Simular nova verificação permite explorar o histórico de preços.",targets:["#cat-results .offer-sample","#cat-ord","#cat-count"]},
   {tab:"alert",title:"Acompanhe seus alertas",text:"No cartão de um produto, toque em Criar alerta e defina o preço desejado por unidade. Aqui você acompanha os alertas salvos. Só as verificações simuladas disparam alertas nesta versão.",targets:["#alert-stats","#alert-heading"]},
   {tab:"cat",title:"Compartilhe uma oferta",text:"No cartão do produto, toque em Compartilhar no WhatsApp, confira a prévia e escolha o destinatário. Exemplos fictícios são marcados como teste.",targets:["#cat-results .share-offer-button","#cat-searchline"]},
   {tab:"busca",title:"Experimente a Busca IA",text:"Escolha tamanho, tipo e marca e toque em Buscar melhor preço para consultar resultados da web. Confirme valores, disponibilidade e frete na loja. A pesquisa não é regionalizada.",targets:["#go","#v-busca .card"]},
@@ -871,8 +874,8 @@ function tourMarkSeen(){
   $("tour-invite").hidden=true;
 }
 function tourInvite(){
-  $("tour-settings").hidden=!tourAllowed();
-  $("tour-invite").hidden=!tourAllowed()||tourSeen()||tourActive;
+  $("tour-settings").hidden=!tourAllowed();$("test-tools").hidden=!tourAllowed();
+  $("tour-invite").hidden=true;
 }
 function tourCurrentTab(){
   return ["cat","busca","alert","hist"].find(function(t){return $("v-"+t).style.display==="block";})||"cat";
@@ -927,7 +930,7 @@ function tourFinish(restore,focus){
   if(focus)$("settings-toggle").focus({preventScroll:true});
 }
 function tourReset(){
-  tourFinish(false,false);$("tour-settings").hidden=true;$("tour-invite").hidden=true;
+  tourFinish(false,false);$("tour-settings").hidden=true;$("test-tools").hidden=true;$("tour-invite").hidden=true;
 }
 $("tour-start").onclick=function(){tourStart(this);};
 $("tour-settings").onclick=function(){tourStart(this);};
@@ -1341,7 +1344,8 @@ function clearSizeGuide(){
 }
 function closeSizeGuide(){clearSizeGuide();if($("size-guide").open)$("size-guide").close();}
 $("guide-open").onclick=function(){
-  if(engAmbiente!=="teste"||!currentUserId||catFilters.category!=="fralda")return;
+  if(engAmbiente!=="teste"||!currentUserId)return;
+  showTab("cat");if(catFilters.category!=="fralda"){catFilters=emptyFilters("fralda");catControls();drawCatalog();}
   closeFilterPanel();clearSizeGuide();$("size-guide").showModal();
 };
 $("guide-close").onclick=closeSizeGuide;
@@ -1677,6 +1681,7 @@ function showTab(t) {
   if ((t === "cat" || t === "alert") && engAmbiente !== "teste") t = "busca";
   $("n-cat").hidden = engAmbiente !== "teste";
   $("n-alert").hidden = engAmbiente !== "teste";
+  $("guide-open").hidden = engAmbiente !== "teste";
   $("v-alert").style.display=t==="alert"?"block":"none";
   $("n-alert").className="tab"+(t==="alert"?" on":"");
   if(t==="alert")drawAlerts();
