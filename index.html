@@ -641,7 +641,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes V3.3</strong> · Preços fictícios, sem compra ou notificações externas.</div>
+<div class="demo-note"><strong>Ambiente de testes V3.8 · prévia parcial</strong> · Preços fictícios, sem compra ou notificações externas.</div>
 
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
@@ -727,7 +727,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div class="f"><label for="h-prod">Marca e produto</label><input id="h-prod" placeholder="Ex.: Pampers Confort Sec"></div>
 <div class="row"><div><label for="h-tam">Tamanho</label><select id="h-tam"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select></div><div><label for="h-un">Fraldas no pacote</label><input id="h-un" type="number" inputmode="numeric" min="1"></div></div>
 <div class="f"><label for="h-preco">Preço pago (R$)</label><input id="h-preco" type="number" inputmode="decimal" step="0.01" min="0"></div>
-<label id="stock-purchase-wrap" class="stock-purchase-option" hidden><input id="stock-purchase-add" type="checkbox"> Somar esta compra de hoje ao estoque neste aparelho</label>
+<label id="stock-purchase-wrap" class="stock-purchase-option" hidden><input id="stock-purchase-add" type="checkbox"> <span id="stock-purchase-label">Somar esta compra de hoje ao estoque neste aparelho</span></label>
 <button id="h-add">Salvar compra</button>
 <div id="h-msg" class="meta" style="margin-top:8px"></div>
 </div>
@@ -762,6 +762,8 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <section id="v-stock" style="display:none" aria-labelledby="stock-title">
 <div class="catalog-head"><h1 id="stock-title">Meu estoque</h1></div>
 <p class="stock-note">Dados neste navegador, separados por conta, sem sincronização. Alertas aqui no app; sem notificações externas.</p>
+<div class="card" id="family-card"><label for="family-active">Estoque de</label><select id="family-active"><option value="">Casa (estoque geral)</option></select><p class="meta" id="family-note">O estoque geral existente permanece separado de cada perfil. Não some estoques duplicados.</p>
+<details id="family-manage"><summary>Gerenciar perfis</summary><p class="meta">Use um apelido ou identificação genérica, sem data de nascimento ou outros dados pessoais. Perfis locais neste navegador.</p><label for="family-label">Identificação</label><input id="family-label" maxlength="40" placeholder="Ex.: Criança 1"><div class="stock-actions"><button id="family-add" type="button">Adicionar perfil</button><button id="family-remove" type="button" class="outline" disabled>Remover perfil selecionado</button></div></details><p id="family-status" class="meta" role="status" aria-live="polite"></p></div>
 <p id="stock-status" class="meta" role="status" aria-live="polite"></p>
 <div id="stock-list"></div>
 <details class="card" id="plan-panel">
@@ -830,7 +832,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();
+  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -1288,7 +1290,7 @@ $("h-del").onclick = async function () {
   if (!mesmaSessao(ep,uid)) return;
   armed = false; this.textContent = "Excluir minha conta e dados";
   if (r.error) { alert("Não foi possível excluir a conta."); return; }
-  var localCleared=clearStockForAccount(uid);var planCleared=clearPlanForAccount(uid);var favCleared=clearFavForAccount(uid);localCleared=localCleared&&planCleared&&favCleared;
+  var localCleared=clearStockForAccount(uid);var planCleared=clearPlanForAccount(uid);var favCleared=clearFavForAccount(uid),familyCleared=clearFamilyForAccount(uid);localCleared=localCleared&&planCleared&&favCleared&&familyCleared;
   resetSessao(null); await sb.auth.signOut(); show("login");
   msg(localCleared?"Conta e dados excluídos.":"Conta excluída. Não foi possível limpar todos os dados locais deste navegador.", localCleared);
 };
@@ -2049,7 +2051,7 @@ function showTab(t) {
   });
   if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); syncStockPurchaseOption(true); renderHist(); }
   if (t === "econ") loadEconomy();
-  if (t === "stock") { renderStock(); fillStockForm($("stock-size").value); refreshPlan(); }
+  if (t === "stock") { renderFamily();renderStock(); fillStockForm($("stock-size").value); refreshPlan(); }
 }
 $("n-busca").onclick = function () { showTab("busca"); };
 $("n-hist").onclick = function () { showTab("hist"); };
@@ -2097,11 +2099,11 @@ async function renderHist() {
 $("h-add").onclick = function () { run(this, async function () {
   var m = $("h-msg"), data = $("h-data").value, loja = $("h-loja").value.trim(), prod = $("h-prod").value.trim(), tam = $("h-tam").value, un = parseInt($("h-un").value, 10), preco = parseFloat($("h-preco").value);
   if (!data || !loja || !(un > 0) || !(preco > 0)) { m.textContent = "Preencha data, loja, fraldas no pacote e preço pago."; m.style.color = "#c0392b"; return; }
-  var ep=sessionEpoch,uid=currentUserId,addStock=stockAllowed()&&!$("stock-purchase-wrap").hidden&&$("stock-purchase-add").checked&&data===today();
+  var ep=sessionEpoch,uid=currentUserId,purchaseScope=familyScope,addStock=stockAllowed()&&!$("stock-purchase-wrap").hidden&&$("stock-purchase-add").checked&&data===today();
   var r = await sb.from("compras").insert({ data: data, loja: loja, prod: prod, tam: tam, un: un, preco: preco });
   if(!mesmaSessao(ep,uid))return;
   if (r.error) { m.textContent = "Não foi possível salvar. Tente de novo."; m.style.color = "#c0392b"; return; }
-  var stockAdded=addStock?stockAddConfirmedPurchase(tam,un,data):false;
+  var stockAdded=addStock&&purchaseScope===familyScope?stockAddConfirmedPurchase(tam,un,data):false;
   ["h-loja", "h-prod", "h-un", "h-preco"].forEach(function (i) { $(i).value = ""; });
   m.textContent = addStock?(stockAdded?"Compra salva e somada ao estoque local.":"Compra salva; estoque local não atualizado. Ajuste manualmente."):"Compra salva.";
   m.style.color = addStock&&!stockAdded?"#c0392b":"var(--ac)";syncStockPurchaseOption(true);invalidatePlanHistory();renderHist();
@@ -2247,7 +2249,8 @@ $("econ-month").onchange=function(){econMonth=this.value;renderEconomyDashboard(
 /* V3.1 — inventário local, isolado por conta e ambiente, sem alterar o banco. */
 var STOCK_PREFIX="poupa-fralda-teste-stock-v31:";
 function stockAllowed(){return engAmbiente==="teste"&&!!currentUserId;}
-function stockKey(uid){return STOCK_PREFIX+encodeURIComponent(String(uid));}
+function stockBaseKey(uid){return STOCK_PREFIX+encodeURIComponent(String(uid));}
+function stockKey(uid){return scopedFamilyKey(stockBaseKey(uid));}
 function stockInteger(raw,min,max){
   var v=String(raw==null?"":raw).trim();
   if(!/^\d{1,6}$/.test(v))return null;
@@ -2290,7 +2293,7 @@ function stockWrite(entries){
   try{localStorage.setItem(stockKey(currentUserId),JSON.stringify({version:1,entries:entries}));return true;}catch(e){return false;}
 }
 function clearStockForAccount(uid){
-  if(!uid)return true;try{localStorage.removeItem(stockKey(uid));return true;}catch(e){return false;}
+  if(!uid)return true;return clearScopedFamilyKeys(stockBaseKey(uid));
 }
 function resetStockUI(){
   ["stock-list","stock-status","stock-form-status"].forEach(function(id){$(id).replaceChildren();});
@@ -2358,7 +2361,7 @@ function syncStockPurchaseOption(resetChoice){
   var wrap=$("stock-purchase-wrap"),box=$("stock-purchase-add"),wasVisible=!wrap.hidden;
   var state=stockAllowed()?stockRead():{ok:false,entries:{}},size=$("h-tam").value;
   var eligible=state.ok&&!!state.entries[size]&&$("h-data").value===today();
-  wrap.hidden=!eligible;
+  wrap.hidden=!eligible;$("stock-purchase-label").textContent="Somar esta compra de hoje ao estoque: "+familyScopeLabel()+" (neste aparelho)";
   if(!eligible)box.checked=false;else if(resetChoice||!wasVisible)box.checked=false;
 }
 function stockAddConfirmedPurchase(size,units,purchaseDate){
@@ -2385,7 +2388,8 @@ window.addEventListener("storage",function(e){
 
 /* V3.2 — planejamento a partir do estoque local; catálogo fictício e histórico real separados. */
 var PLAN_PREFIX="poupa-fralda-teste-plan-v32:",planGeneration=0,planHist=null,planHistBusy=false,planHistError="";
-function planKey(uid){return PLAN_PREFIX+encodeURIComponent(String(uid));}
+function planBaseKey(uid){return PLAN_PREFIX+encodeURIComponent(String(uid));}
+function planKey(uid){return scopedFamilyKey(planBaseKey(uid));}
 function planCalculate(entry,days,day){
   if(![15,30,60].includes(days)||!stockValidEntry(entry)||entry.daily===0)return null;
   var f=stockForecast(entry,day);if(!f)return null;
@@ -2416,7 +2420,7 @@ function planWrite(items){
   if(!stockAllowed()||!Object.keys(items).every(function(k){return CAT_SIZES.includes(k)&&planEntryValid(items[k]);}))return false;
   try{localStorage.setItem(planKey(currentUserId),JSON.stringify({version:1,items:items}));return true;}catch(e){return false;}
 }
-function clearPlanForAccount(uid){if(!uid)return true;try{localStorage.removeItem(planKey(uid));return true;}catch(e){return false;}}
+function clearPlanForAccount(uid){if(!uid)return true;return clearScopedFamilyKeys(planBaseKey(uid));}
 function resetPlanUI(){
   planGeneration++;planHist=null;planHistBusy=false;planHistError="";
   $("plan-panel").open=false;$("plan-size").value="M";$("plan-days").value="30";
@@ -2464,8 +2468,8 @@ function renderPlanHistory(){
   if(planHistBusy){out.textContent="Consultando compras registradas…";return;}
   if(planHistError){out.textContent=planHistError;return;}
   if(!planHist||planHist.size!==size)return;
-  var h=planHist.summary;if(!h.count){out.textContent="Nenhuma compra válida registrada deste tamanho.";return;}
-  out.append(el("strong","","Compras registradas · tamanho "+size),el("p","meta",h.count+" registro(s) entre as 20 compras mais recentes · média ponderada: "+planUnit(h.unit)+(h.ignored?" · "+h.ignored+" registro(s) inválido(s) ignorado(s).":".")));
+  var h=planHist.summary;if(!h.count){out.textContent="Nenhuma compra válida registrada deste tamanho na conta.";return;}
+  out.append(el("strong","","Compras registradas da conta (não por perfil) · tamanho "+size),el("p","meta",h.count+" registro(s) entre as 20 compras mais recentes · média ponderada: "+planUnit(h.unit)+(h.ignored?" · "+h.ignored+" registro(s) inválido(s) ignorado(s).":".")));
   var samples=catLoaded&&!catError&&!catBusy?planOffers(catData,size,1):null;
   if(samples){
     var u=samples.cheapest.unit,diff=u-h.unit;
@@ -2593,6 +2597,59 @@ function saveFavPref(apply){
 $("fav-all").onclick=function(){showFav(false);};$("fav-only").onclick=function(){showFav(true);};
 $("fav-pref-save").onclick=function(){saveFavPref(false);};$("fav-pref-apply").onclick=function(){saveFavPref(true);};
 window.addEventListener("storage",function(e){if(stockAllowed()&&(e.key===favKey(currentUserId)||e.key===null)){drawCatalog();}});
+
+
+/* V3.8 — perfis locais opcionais, sem dados de nascimento; estoque geral intacto. */
+var FAMILY_PREFIX="poupa-fralda-teste-family-v38:",familyScope="";
+function familyKey(uid){return FAMILY_PREFIX+encodeURIComponent(String(uid));}
+function scopedFamilyKey(base){return base+(familyScope?":profile:"+familyScope:"");}
+function validFamilyProfile(p){return !!p&&typeof p.id==="string"&&/^[a-f0-9-]{36}$/.test(p.id)&&typeof p.label==="string"&&p.label.trim()===p.label&&p.label.length>0&&p.label.length<=40;}
+function familyRead(){
+  if(!stockAllowed())return {ok:false,profiles:[]};
+  try{var raw=localStorage.getItem(familyKey(currentUserId));if(!raw)return {ok:true,profiles:[]};var data=JSON.parse(raw);
+    if(!data||data.version!==1||!Array.isArray(data.profiles)||data.profiles.length>8||!data.profiles.every(validFamilyProfile)||new Set(data.profiles.map(function(p){return p.id;})).size!==data.profiles.length)throw Error("format");
+    return {ok:true,profiles:data.profiles.map(function(p){return {id:p.id,label:p.label};})};
+  }catch(e){return {ok:false,profiles:[]};}
+}
+function familyWrite(profiles){if(!stockAllowed()||profiles.length>8||!profiles.every(validFamilyProfile)||new Set(profiles.map(function(p){return p.id;})).size!==profiles.length)return false;try{localStorage.setItem(familyKey(currentUserId),JSON.stringify({version:1,profiles:profiles}));return true;}catch(e){return false;}}
+function clearScopedFamilyKeys(base){try{var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k===base||k&&k.startsWith(base+":profile:"))keys.push(k);}keys.forEach(function(k){localStorage.removeItem(k);});return true;}catch(e){return false;}}
+function clearFamilyForAccount(uid){if(!uid)return true;try{localStorage.removeItem(familyKey(uid));return true;}catch(e){return false;}}
+function familyScopeLabel(){if(!familyScope)return "Casa (estoque geral)";var s=familyRead(),p=s.profiles.find(function(x){return x.id===familyScope;});return p?p.label:"Perfil selecionado";}
+function resetFamilyUI(){familyScope="";$("family-active").replaceChildren();$("family-active").appendChild(Object.assign(el("option","","Casa (estoque geral)"),{value:""}));$("family-active").value="";$("family-label").value="";$("family-status").textContent="";$("family-manage").open=false;}
+function renderFamily(){
+  if(!stockAllowed())return;
+  var s=familyRead(),select=$("family-active");select.replaceChildren();var home=el("option","","Casa (estoque geral)");home.value="";select.appendChild(home);
+  s.profiles.forEach(function(p){var opt=el("option","",p.label);opt.value=p.id;select.appendChild(opt);});
+  if(!s.ok||familyScope&&!s.profiles.some(function(p){return p.id===familyScope;}))familyScope="";
+  select.value=familyScope;$("family-add").disabled=!s.ok;$("family-remove").disabled=!s.ok||!familyScope;
+  if(!s.ok)$("family-status").textContent="Perfis locais indisponíveis; estoque geral preservado.";
+}
+function switchFamily(scope){
+  if(!stockAllowed())return;
+  var s=familyRead();if(scope&&(!s.ok||!s.profiles.some(function(p){return p.id===scope;})))return;
+  familyScope=scope;renderFamily();resetStockUI();resetPlanUI();renderStock();fillStockForm("M");syncStockPurchaseOption(true);
+}
+function familyAdd(){
+  if(!stockAllowed())return;
+  var s=familyRead(),status=$("family-status"),label=$("family-label").value.trim();if(!s.ok){status.textContent="Não foi possível ler perfis locais.";return;}
+  if(!label||label.length>40||s.profiles.length>=8||s.profiles.some(function(p){return p.label.toLowerCase()===label.toLowerCase();})){status.textContent="Use uma identificação única de até 40 caracteres (máximo 8 perfis).";return;}
+  if(!window.crypto||typeof window.crypto.randomUUID!=="function"){status.textContent="Não foi possível gerar o identificador local com segurança.";return;}
+  var p={id:window.crypto.randomUUID(),label:label};if(!familyWrite(s.profiles.concat(p))){status.textContent="Não foi possível salvar perfil local.";return;}
+  $("family-label").value="";switchFamily(p.id);status.textContent="Perfil criado. Registre uma contagem independente.";
+}
+function familyRemove(){
+  if(!stockAllowed()||!familyScope)return;
+  var s=familyRead(),id=familyScope,p=s.profiles.find(function(x){return x.id===id;}),status=$("family-status");
+  if(!s.ok||!p||!window.confirm("Remover este perfil e seu estoque e lista locais? Compras registradas e estoque geral não serão excluídos."))return;
+  try{localStorage.removeItem(stockBaseKey(currentUserId)+":profile:"+id);localStorage.removeItem(planBaseKey(currentUserId)+":profile:"+id);}catch(e){status.textContent="Não foi possível limpar todos os dados deste perfil; confira o estoque e tente de novo.";renderStock();refreshPlan();return;}
+  if(!familyWrite(s.profiles.filter(function(x){return x.id!==id;}))){status.textContent="Dados do estoque e lista removidos, mas não foi possível remover o perfil. Tente novamente.";renderStock();refreshPlan();return;}
+  switchFamily("");status.textContent="Perfil removido; estoque geral preservado.";
+}
+$("family-active").onchange=function(){switchFamily(this.value);};
+$("family-add").onclick=familyAdd;$("family-remove").onclick=familyRemove;
+window.addEventListener("storage",function(e){if(!stockAllowed()||(e.key!==familyKey(currentUserId)&&e.key!==null))return;
+  var old=familyScope;renderFamily();if(old!==familyScope){resetStockUI();resetPlanUI();}if($("v-stock").style.display==="block"){renderStock();fillStockForm($("stock-size").value);refreshPlan();}syncStockPurchaseOption(true);
+});
 
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
