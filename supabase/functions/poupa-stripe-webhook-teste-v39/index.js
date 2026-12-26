@@ -147,9 +147,14 @@ async function process(c,e){
     return {received:true,applied:done.result==="applied"};
   }finally{try{await rpc("release",common)}catch{/* lease expires; errors are retried by Stripe */}}
 }
+let configDiagnosticLogged=false;
 async function handler(req){
   if(req.method!=="POST")return resp(405,{error:"method_not_allowed"});
-  const c=cfg();if(!configOk(c))return resp(503,{error:"sandbox_not_configured"});
+  const c=cfg();if(!configOk(c)){
+    // Diagnostic: report presence/format only, never the values. One per runtime instance.
+    if(!configDiagnosticLogged){configDiagnosticLogged=true;const st=(v,regex)=>!v?"missing":regex.test(v)?"format_ok":"invalid_format";console.warn("POUPA_STRIPE_TEST_CONFIG_STATUS "+JSON.stringify({api_key:st(c.key,/^(sk|rk)_test_[A-Za-z0-9]+$/),price_id:st(c.price,/^price_[A-Za-z0-9]+$/),webhook_secret:st(c.secret,/^whsec_[A-Za-z0-9]+$/)}));}
+    return resp(503,{error:"sandbox_not_configured"});
+  }
   const header=req.headers.get("stripe-signature");
   if(!header)return resp(400,{error:"signature_required"});
   try{
