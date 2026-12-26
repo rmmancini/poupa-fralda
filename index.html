@@ -623,7 +623,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div class="filter-footer"><p id="filter-preview" role="status" aria-live="polite"></p><button id="filter-clear" class="outline" type="button">Limpar seleção</button><button id="filter-apply" type="button">Ver resultados</button></div>
 </dialog>
 
-<dialog id="plan-panel" aria-labelledby="plan-title"><div class="filter-header"><h2 id="plan-title">Poupa Fralda Premium</h2><button id="plan-close" type="button" aria-label="Fechar planos">×</button></div><div class="plan-body"><p id="plan-context" class="plan-context" role="status"></p><div class="plan-price"><strong>R$ 9,90</strong><span>/ mês</span></div><p class="meta">Acompanhe a evolução dos preços e planeje as próximas compras.</p><table class="plan-compare" aria-label="Comparação de planos"><thead><tr><th scope="col">Recursos</th><th scope="col">Gratuito</th><th scope="col">Premium</th></tr></thead><tbody id="plan-compare-body"></tbody></table><p class="plan-test-note">Alertas de preço funcionam neste aparelho ao carregar ou atualizar ofertas. Push automático ainda não está disponível. Limites de consultas externas serão definidos antes do lançamento.</p><div class="plan-test"><strong>Minha assinatura · ambiente de teste</strong><p id="plan-subscription-status" class="plan-test-note" role="status">Verificando o plano…</p><div class="row"><button id="plan-status-refresh" type="button" class="outline">Atualizar status</button><button id="plan-checkout" type="button" disabled>Pagamento em configuração</button></div><p class="plan-test-note">Nenhuma cobrança real está ativa neste ambiente.</p></div></div></dialog>
+<dialog id="plan-panel" aria-labelledby="plan-title"><div class="filter-header"><h2 id="plan-title">Poupa Fralda Premium</h2><button id="plan-close" type="button" aria-label="Fechar planos">×</button></div><div class="plan-body"><p id="plan-context" class="plan-context" role="status"></p><div class="plan-price"><strong>R$ 9,90</strong><span>/ mês</span></div><p class="meta">Acompanhe a evolução dos preços e planeje as próximas compras.</p><table class="plan-compare" aria-label="Comparação de planos"><thead><tr><th scope="col">Recursos</th><th scope="col">Gratuito</th><th scope="col">Premium</th></tr></thead><tbody id="plan-compare-body"></tbody></table><p class="plan-test-note">Alertas de preço funcionam neste aparelho ao carregar ou atualizar ofertas. Push automático ainda não está disponível. Limites de consultas externas serão definidos antes do lançamento.</p><div class="plan-test"><strong>Minha assinatura · ambiente de teste</strong><p id="plan-subscription-status" class="plan-test-note" role="status">Verificando o plano…</p><div class="row"><button id="plan-status-refresh" type="button" class="outline">Atualizar status</button><button id="plan-check-payment" type="button" class="outline">Verificar Stripe</button><button id="plan-checkout" type="button" disabled>Assinar em teste</button></div><p id="plan-payment-status" class="plan-test-note" role="status">Pagamento em configuração. Nenhuma cobrança real neste ambiente.</p></div></div></dialog>
 <section id="premium-banner" aria-label="Conheça o plano Premium"><div><strong>Economize mais com o Premium</strong><p>Histórico de preços, alertas e controle de estoque · R$ 9,90/mês</p></div><button id="plan-ad" type="button">Conhecer</button></section>
 <section id="v-busca">
 <h1 class="production-heading">Ofertas de fraldas</h1>
@@ -717,6 +717,7 @@ var engPermit = false, engTrack = null;
 var CAT_SIZES=["RN","P","M","G","XG","XXG"];
 var resultFilters=emptyResultFilters(),resultDraft=null,searchPending=false;
 var planEntitlement=null,planOrigin=null,planCheckSeq=0,planLoadState="idle";
+var planCheckoutReady=false,planCheckoutBusy=false,planCheckoutMessage="Pagamento em configuração. Nenhuma cobrança real neste ambiente.";
 var offerState={history:[],alerts:[]},offerHistoryOpen=new Set(),offerStorageOK=true;
 var catalogBusy=false,catalogEpoch=0,catalogLastRead=0,CATALOG_AGE=48*60*60*1000,CATALOG_TTL=6*60*60*1000;
 var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
@@ -1968,7 +1969,9 @@ function planRefresh(){
   var status=planEntitlement&&planEntitlement.subscription_status;
   var labels={none:"Nenhuma assinatura de teste registrada.",pending:"Aguardando confirmação do pagamento.",active:"Assinatura não vigente.",cancel_at_period_end:"Renovação desativada.",past_due:"Pagamento pendente.",cancelled:"Assinatura cancelada.",expired:"Assinatura vencida.",refunded:"Pagamento reembolsado.",disputed:"Pagamento contestado."};
   $("plan-subscription-status").textContent=planLoadState==="loading"?"Consultando autorização no servidor…":planLoadState==="error"?"Não foi possível verificar a assinatura. Acesso Premium temporariamente bloqueado.":enabled?"Premium de teste autorizado até "+new Date(planEntitlement.paid_through).toLocaleDateString("pt-BR")+".":labels[status]||"Plano gratuito.";
-  $("plan-checkout").disabled=true;
+  $("plan-check-payment").disabled=!currentUserId||planCheckoutBusy;
+  $("plan-checkout").disabled=!currentUserId||!planCheckoutReady||planCheckoutBusy||planLoadState!=="ready"||status!=="none"||enabled;
+  $("plan-payment-status").textContent=planCheckoutMessage;
 }
 function planUpdateUI(){
   offerHistoryOpen.clear();
@@ -1976,7 +1979,7 @@ function planUpdateUI(){
   if(planAllowed())offerMatchAlerts(all);
   planRefresh();draw();
 }
-function planReset(){planCheckSeq++;planEntitlement=null;planLoadState="idle";planOrigin=null;if($("plan-panel").open)$("plan-panel").close();planRefresh();}
+function planReset(){planCheckSeq++;planEntitlement=null;planLoadState="idle";planCheckoutReady=false;planCheckoutBusy=false;planCheckoutMessage="Pagamento em configuração. Nenhuma cobrança real neste ambiente.";planOrigin=null;if($("plan-panel").open)$("plan-panel").close();planRefresh();}
 async function planLoad(){
   if(!currentUserId||!sb||!/\/poupa-fralda\/assinaturas-v39\/(?:index\.html)?$/.test(location.pathname)||planLoadState==="loading")return;
   var uid=currentUserId,ep=sessionEpoch,seq=++planCheckSeq;
@@ -2005,6 +2008,29 @@ $("plan-ad").onclick=function(){planOpen(null,this);};
 $("plan-close").onclick=planClose;
 $("plan-panel").addEventListener("cancel",function(e){e.preventDefault();planClose();});
 $("plan-status-refresh").onclick=planLoad;
+async function planPayment(action){
+  if(!currentUserId||!sb||planCheckoutBusy||!/\/poupa-fralda\/assinaturas-v39\/(?:index\.html)?$/.test(location.pathname))return;
+  if(action==="checkout"&&(!planCheckoutReady||$("plan-checkout").disabled))return;
+  var uid=currentUserId,ep=sessionEpoch;planCheckoutBusy=true;planRefresh();
+  try{
+    var r=await sb.functions.invoke("poupa-stripe-checkout-teste-v39",{body:{action:action}});
+    if(!mesmaSessao(ep,uid))return;
+    if(r.error||!r.data||r.data.mode!=="test")throw Error("payment");
+    if(action==="check"){
+      if(r.data.price_verified!==true||r.data.amount_cents!==990||r.data.currency!=="BRL"||r.data.interval!=="month")throw Error("price");
+      planCheckoutReady=r.data.checkout_enabled===true;
+      planCheckoutMessage=planCheckoutReady?"Preço confirmado: R$ 9,90/mês. Checkout de teste disponível.":"Preço confirmado: R$ 9,90/mês. Checkout ainda bloqueado para validação do webhook.";
+    }else{
+      var u=new URL(r.data.url);
+      if(u.protocol!=="https:"||u.hostname!=="checkout.stripe.com"||u.username||u.password)throw Error("url");
+      location.assign(u.href);return;
+    }
+  }catch(e){if(mesmaSessao(ep,uid)){planCheckoutReady=false;planCheckoutMessage="Não foi possível confirmar o pagamento de teste. O acesso Premium depende de confirmação no servidor.";}}
+  finally{if(mesmaSessao(ep,uid)){planCheckoutBusy=false;planRefresh();}}
+}
+$("plan-check-payment").onclick=function(){planPayment("check");};
+$("plan-checkout").onclick=function(){planPayment("checkout");};
+
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&currentUserId)planLoad();});
 setInterval(function(){if(!document.hidden&&currentUserId){if(!planAllowed()&&planEntitlement&&planEntitlement.plan==="premium")planUpdateUI();planLoad();}},60000);
 PLAN_FEATURES.forEach(function(f){var tr=el("tr");tr.append(el("td","",f[0]),el("td",f[1]?"plan-yes":"plan-no",f[1]?"✓":"—"),el("td",f[2]?"plan-yes":"plan-no",f[2]?"✓":"—"));$("plan-compare-body").appendChild(tr);});
@@ -2026,7 +2052,7 @@ if (sb) sb.auth.onAuthStateChange(function(event, session) {
     history.replaceState(null, "", location.pathname);
     msg("O link de confirmação é inválido ou expirou. Tente entrar ou solicite um novo e-mail de confirmação."); return;
   }
-  if (r.data.session) await enter(r.data.session.user);
+  if (r.data.session) { await enter(r.data.session.user); if (["return","cancel"].includes(query.get("payment")) && /\/poupa-fralda\/assinaturas-v39\/(?:index\.html)?$/.test(location.pathname)) { planCheckoutMessage=query.get("payment")==="return"?"Retorno do Stripe: aguardando confirmação segura do pagamento.":"Checkout de teste cancelado. Nenhuma autorização foi concedida."; history.replaceState(null,"",location.pathname); planOpen(null,$("plan-open")); } }
 })();
 })();
 </script>
