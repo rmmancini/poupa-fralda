@@ -45,6 +45,12 @@ jobs:
           ref: migracao-v39-producao
           path: candidata
 
+      - name: Baixar previa de planos V3.9
+        uses: actions/checkout@v4
+        with:
+          ref: planos-v39-preview
+          path: planos
+
       - name: Preparar interfaces
         run: |
           mkdir -p public
@@ -55,6 +61,8 @@ jobs:
           cp testes/manifest-teste.webmanifest testes/sw-teste.js public/
           mkdir -p public/candidata-v39
           cp candidata/index.html candidata/sw-prod.js candidata/manifest.webmanifest candidata/*.png public/candidata-v39/
+          mkdir -p public/planos-v39
+          cp planos/index.html planos/manifest.webmanifest planos/*.png public/planos-v39/
 
           python3 - <<'PY'
           from pathlib import Path
@@ -64,6 +72,14 @@ jobs:
           assert candidate.count("</body>") == 1
           candidate = candidate.replace("</body>", '<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#80501B;color:white;text-align:center;padding:8px">V3.9 CANDIDATA — CONTA E DADOS REAIS</div><style>main{padding-bottom:80px}</style></body>')
           preview.write_text(candidate)
+          plan_preview = Path("public/planos-v39/index.html")
+          plan = plan_preview.read_text()
+          assert plan.count("</body>") == 1
+          assert "planPreviewPremium" in plan
+          assert "/planos-v39/" in plan
+          plan = plan.replace("</body>", '<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#80501B;color:white;text-align:center;padding:8px;font-size:12px">PRÉVIA DE PLANOS — DADOS REAIS — SEM COBRANÇA</div><style>main{padding-bottom:80px}</style></body>')
+          plan_preview.write_text(plan)
+          assert "planPreviewPremium" not in candidate
           html = Path("testes/index.html").read_text()
 
           origem = 'sb.functions.invoke("buscar-precos",'
@@ -148,6 +164,13 @@ jobs:
           Path("/tmp/candidata.js").write_text("\n".join(re.findall(r"<script\b[^>]*>(.*?)</script>",s,re.S)))
           PY
           node --check /tmp/candidata.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("public/planos-v39/index.html").read_text()
+          Path("/tmp/planos-v39.js").write_text("\n".join(re.findall(r"<script\b[^>]*>(.*?)</script>",s,re.S)))
+          PY
+          node --check /tmp/planos-v39.js
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5
