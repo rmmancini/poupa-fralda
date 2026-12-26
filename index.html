@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Poupa Fralda">
+<link rel="manifest" href="./manifest-teste.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Poupa Fralda Testes">
 <title>Poupa Fralda – preços de fraldas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -708,10 +708,17 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-alert" style="display:none" aria-labelledby="alert-heading">
 <h1 id="alert-heading">Central de avisos</h1>
-<p class="meta">Acompanhe as reposições estimadas neste aparelho e os preços-alvo do catálogo fictício. Não há envio externo, monitoramento automático de preços ou avisos com o app fechado.</p>
+<p class="meta">Acompanhe as reposições estimadas neste aparelho e os preços-alvo do catálogo fictício. Os avisos de preços e estoque não são enviados automaticamente. O push experimental permite somente testes manuais.</p>
 <div id="notice-overview" class="notice-overview"></div>
 <p id="notice-status" class="meta" role="status"></p>
 <details class="card" id="notice-stock-panel"><summary>Reposição de estoque</summary><div id="notice-stock-list"></div></details>
+<details class="card" id="push-test-panel"><summary style="cursor:pointer;font-weight:700">Notificações push (teste)</summary>
+<p class="meta">Um aparelho por conta. No iPhone, adicione esta página à Tela de Início e abra pelo ícone. Os testes são manuais e não incluem dados pessoais.</p>
+<p id="push-status" role="status" aria-live="polite" class="meta">Consulte ou ative neste aparelho.</p>
+<div class="row"><button id="push-enable" type="button">Ativar neste aparelho</button><button id="push-status-btn" class="outline" type="button">Consultar cadastro</button></div>
+<div class="row"><button id="push-send" class="outline" type="button">Enviar teste</button><button id="push-disable" class="outline" type="button">Desativar cadastro</button></div>
+<p class="meta">Até 3 testes por dia. Alertas automáticos de preços e estoque ainda não são enviados. Desative antes de compartilhar ou trocar de aparelho.</p>
+</details>
 <h2 id="notice-price-title" class="h2" tabindex="-1">Seus alertas de preço</h2>
 <p class="meta">Alertas de teste salvos na conta, avaliados ao salvar o alvo ou simular nova verificação.</p>
 <p id="alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="alert-reload" class="lnk" type="button">Atualizar alertas</button>
@@ -865,7 +872,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();resetSyncUI();resetNotices();
+  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();resetSyncUI();resetNotices();pushReset();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -2950,6 +2957,67 @@ window.addEventListener("storage",function(e){if(stockAllowed()&&noticeStorageKe
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&stockAllowed())renderNotices();});
 window.addEventListener("focus",function(){if(stockAllowed())renderNotices();});
 window.setInterval(function(){if(document.visibilityState==="visible"&&stockAllowed()&&noticeDay!==today())renderNotices();},60000);
+
+/* Push V3.6 — exclusivamente no ambiente de testes. */
+var pushBusy=false;
+var pushOwnerKey="poupa-push-teste-owner-v35";
+function pushReset(){pushBusy=false;$("push-status").textContent="Consulte ou ative neste aparelho.";["push-enable","push-status-btn","push-send","push-disable"].forEach(function(id){$(id).disabled=false;});$("push-test-panel").open=false;}
+function pushSupported(){return window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
+function pushKey(key){var b=atob(key.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(key.length/4)*4,"="));return Uint8Array.from(b,function(x){return x.charCodeAt(0);});}
+async function pushApi(action,extra,ep,uid){
+ if(!mesmaSessao(ep,uid)||engAmbiente!=="teste")throw Error("Sessão alterada.");
+ var r=await sb.functions.invoke("poupa-push-teste-v35",{body:Object.assign({action:action},extra||{})});
+ if(!mesmaSessao(ep,uid))throw Error("Sessão alterada.");
+ if(r.error){var m="Não foi possível acessar o serviço de teste.";try{var j=await r.error.context.json();if(j&&typeof j.message==="string")m=j.message;}catch(e){}throw Error(m);}
+ if(!r.data||r.data.ok!==true)throw Error("Resposta do serviço inválida.");return r.data;
+}
+async function pushWorker(){
+ var scope=new URL("./teste.html",location.href).href;
+ var reg=await navigator.serviceWorker.register("./sw-teste.js",{scope:"./teste.html"});
+ if(reg.scope!==scope)throw Error("Escopo de teste inválido.");
+ for(var i=0;i<40;i++){if(reg.active)return reg;await new Promise(function(resolve){setTimeout(resolve,250);});}
+ throw Error("A instalação demorou. Reabra o aplicativo e tente novamente.");
+}
+function pushOwner(){try{return localStorage.getItem(pushOwnerKey);}catch(e){return null;}}
+function pushMark(uid){try{if(uid)localStorage.setItem(pushOwnerKey,uid);else localStorage.removeItem(pushOwnerKey);}catch(e){}}
+async function pushAction(action){
+ if(pushBusy||engAmbiente!=="teste"||!currentUserId)return;
+ var ep=sessionEpoch,uid=currentUserId,sub=null,created=false;
+ if(action==="disable"&&!confirm("Desativar a notificação de teste do aparelho cadastrado nesta conta?"))return;
+ pushBusy=true;["push-enable","push-status-btn","push-send","push-disable"].forEach(function(id){$(id).disabled=true;});$("push-status").textContent="Processando…";
+ try{
+  var result,reg;
+  if(action==="enable"){
+   if(!pushSupported())throw Error("Push indisponível neste navegador. No iPhone abra o atalho instalado na Tela de Início.");
+   if(pushOwner()&&pushOwner()!==uid)throw Error("Este aparelho está associado a outra conta. Entre na conta anterior e desative o cadastro.");
+   var permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
+   if(permission!=="granted")throw Error("Permissão não concedida. Consulte os ajustes de notificações do aparelho.");
+   if(!mesmaSessao(ep,uid))return;
+   result=await pushApi("publicKey",null,ep,uid);
+   reg=await pushWorker();if(!mesmaSessao(ep,uid))return;
+   sub=await reg.pushManager.getSubscription();
+   var pk=pushKey(result.publicKey);
+   if(sub&&sub.options.applicationServerKey){var old=new Uint8Array(sub.options.applicationServerKey);if(old.length!==pk.length||old.some(function(b,i){return b!==pk[i];}))throw Error("Inscrição anterior incompatível. Desative-a antes de ativar novamente.");}
+   if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pk});created=true;}
+   if(!mesmaSessao(ep,uid)){if(created)await sub.unsubscribe();return;}
+   await pushApi("register",{subscription:sub.toJSON()},ep,uid);created=false;pushMark(uid);
+   $("push-status").textContent="Notificações ativadas neste aparelho. Envie um teste quando desejar.";
+  }else if(action==="status"){
+   result=await pushApi("status",null,ep,uid);$("push-status").textContent=result.registered?"Há um aparelho cadastrado nesta conta.":"Nenhum aparelho cadastrado nesta conta.";
+  }else if(action==="test"){
+   await pushApi("test",null,ep,uid);$("push-status").textContent="Teste aceito pelo serviço de push. Confira a notificação no aparelho cadastrado.";
+  }else if(action==="disable"){
+   await pushApi("disable",null,ep,uid);
+   if(pushOwner()===uid&&pushSupported()){reg=await navigator.serviceWorker.getRegistration(new URL("./teste.html",location.href).href);if(reg){sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();}pushMark(null);}
+   if(mesmaSessao(ep,uid))$("push-status").textContent="Cadastro desativado. Nenhum novo teste será enviado.";
+  }
+ }catch(e){if(created&&sub){try{await sub.unsubscribe();}catch(ignore){}}if(mesmaSessao(ep,uid))$("push-status").textContent=e.message||"Falha no teste.";}
+ finally{if(mesmaSessao(ep,uid)){pushBusy=false;["push-enable","push-status-btn","push-send","push-disable"].forEach(function(id){$(id).disabled=false;});}}
+}
+$("push-enable").onclick=function(){pushAction("enable");};
+$("push-status-btn").onclick=function(){pushAction("status");};
+$("push-send").onclick=function(){pushAction("test");};
+$("push-disable").onclick=function(){pushAction("disable");};
 
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
