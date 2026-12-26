@@ -1,0 +1,147 @@
+name: Deploy Interface Poupa Fralda
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - teste-v2
+    paths:
+      - 'index.html'
+      - 'admin.html'
+      - '*.png'
+      - 'manifest-teste.webmanifest'
+      - 'sw-teste.js'
+      - '.github/workflows/deploy-interface.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: poupa-fralda-pages
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar producao
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: producao
+
+      - name: Baixar ambiente de testes
+        uses: actions/checkout@v4
+        with:
+          ref: teste-v2
+          path: testes
+
+      - name: Preparar interfaces
+        run: |
+          mkdir -p public
+          cp producao/index.html public/
+          cp producao/admin.html public/
+          cp producao/*.png public/
+          cp producao/manifest.webmanifest public/
+          cp testes/manifest-teste.webmanifest testes/sw-teste.js public/
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          html = Path("testes/index.html").read_text()
+
+          origem = 'sb.functions.invoke("buscar-precos",'
+          destino = 'sb.functions.invoke("buscar-precos-v2",'
+
+          assert html.count(origem) == 1
+          html = html.replace(origem, destino)
+
+          faixa = '''
+          <div style="position:fixed;bottom:0;left:0;right:0;
+          z-index:9999;background:#80501B;color:white;
+          text-align:center;padding:12px;font-size:12px;
+          padding-bottom:calc(12px + env(safe-area-inset-bottom))">
+          POUPA FRALDA V2 — AMBIENTE DE TESTES
+          </div>
+          <style>main{padding-bottom:100px}</style>
+          '''
+
+          assert html.count("</body>") == 1
+          html = html.replace("</body>", faixa + "</body>")
+
+          Path("public/teste.html").write_text(html)
+
+          assert destino in html
+          assert origem not in html
+          assert destino not in Path("public/index.html").read_text()
+
+          crm = Path("testes/admin.html").read_text()
+
+          marcador = " · acesso restrito"
+          assert crm.count(marcador) == 1
+
+          crm = crm.replace(
+              marcador,
+              " · AMBIENTE DE TESTES · acesso restrito",
+              1
+          )
+
+          Path("public/admin-teste.html").write_text(crm)
+
+          assert Path("public/admin.html").read_bytes() == Path("producao/admin.html").read_bytes()
+          assert Path("public/index.html").read_bytes() == Path("producao/index.html").read_bytes()
+          assert Path("public/manifest.webmanifest").read_bytes() == Path("producao/manifest.webmanifest").read_bytes()
+          assert "manifest-teste.webmanifest" in html
+          assert "sw-teste.js" in html
+          import json
+          m = json.loads(Path("public/manifest-teste.webmanifest").read_text())
+          assert m["scope"] == m["start_url"] == "./teste.html"
+          PY
+
+      - name: Validar interfaces
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          for nome in ["index", "teste", "admin", "admin-teste"]:
+              html = Path(f"public/{nome}.html").read_text()
+              scripts = re.findall(
+                  r"<script\b[^>]*>(.*?)</script>",
+                  html, re.S
+              )
+              assert any(s.strip() for s in scripts)
+              Path(f"/tmp/{nome}.js").write_text(
+                  "\n".join(scripts)
+              )
+          PY
+
+          node --check /tmp/index.js
+          node --check /tmp/teste.js
+          node --check /tmp/admin.js
+          node --check /tmp/admin-teste.js
+          node --check public/sw-teste.js
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar publicacao
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publicar interfaces
+        id: deployment
+        uses: actions/deploy-pages@v4
