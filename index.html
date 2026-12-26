@@ -389,6 +389,31 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 .compact-real .ind+.meta{font-size:11px}
 @media(max-width:360px){.offer-v27{grid-template-columns:52px minmax(0,1fr);gap:7px}.offer-v27 .offer-photo{width:52px}.offer-actionbar{gap:2px}.offer-v27 .unit-v27{font-size:20px}}
 </style>
+
+<style>
+/* V2.9 — oportunidades e gráfico do histórico simulado */
+.offer-v27 .offer-opportunity{display:inline-block;font-size:11px;line-height:1.3;font-weight:700;margin-top:4px;padding:3px 7px;border-radius:7px;max-width:100%;overflow-wrap:anywhere}
+.offer-opportunity.good{color:var(--saving);background:var(--mint)}
+.offer-opportunity.neutral{color:var(--mut);background:var(--bg)}
+.offer-opportunity.high{color:var(--ac);background:var(--soft)}
+.offer-chart{padding:8px 6px 5px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;margin-top:7px}
+.offer-chart svg{display:block;width:100%;height:auto;max-height:210px;overflow:visible}
+.offer-chart .chart-grid{stroke:var(--bd);stroke-width:1}
+.offer-chart .chart-label{fill:var(--mut);font-size:10px;font-family:inherit}
+.offer-chart .chart-line{stroke:var(--saving);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.offer-chart .chart-point{fill:var(--card);stroke:var(--saving);stroke-width:1.6}
+.offer-chart .chart-current{fill:var(--saving);stroke:var(--card);stroke-width:2}
+.offer-chart .chart-average{stroke:var(--mut);stroke-width:1;stroke-dasharray:4 3}
+.offer-chart-caption{font-size:11px;color:var(--mut);margin:5px 0 0;line-height:1.4}
+.offer-chart-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+.offer-chart-stat{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:6px 3px;text-align:center;min-width:0}
+.offer-chart-stat span{display:block;font-size:10px;color:var(--mut);line-height:1.25}
+.offer-chart-stat strong{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere;color:var(--tx)}
+.offer-chart-stat:first-child strong{color:var(--saving)}
+.offer-chart-values{margin-top:7px}
+.offer-chart-values summary{font-size:12px;color:var(--ac);font-weight:700;cursor:pointer;padding:7px 0;min-height:36px}
+.offer-chart-values summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -519,7 +544,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes</strong> · Preços fictícios, sem compra ou notificações externas.</div>
+<div class="demo-note"><strong>Ambiente de testes V2.9</strong> · Preços fictícios, sem compra ou notificações externas.</div>
 
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
@@ -912,7 +937,7 @@ var TOUR_STEPS=[
   {tab:"cat",title:"Escolha a região",text:"Toque em Definir ou Alterar para usar a localização do celular, outro CEP ou o endereço cadastrado. Por enquanto, a região não altera os preços exibidos.",targets:["#region-bar"]},
   {tab:"cat",title:"Encontre o produto certo",text:"Escolha fraldas ou lenços. Pesquise por nome, marca ou loja e use Filtros para combinar tamanhos, marcas, lojas e faixa de preço.",targets:["#cat-searchline","#cat-categorias"]},
   {tab:"cat",title:"Descubra o tamanho",text:"Na barra superior, toque em Guia de tamanho e informe o peso atual. O guia sugere tamanhos de referência sem guardar o peso do bebê.",targets:["#guide-open","#cat-categorias"]},
-  {tab:"cat",title:"Compare o custo por unidade",text:"Confira o preço por fralda ou lenço e o valor total do pacote. As ofertas do catálogo de testes são fictícias. Em Configurações, Simular nova verificação permite explorar o histórico de preços.",targets:["#cat-results .offer-sample","#cat-ord","#cat-count"]},
+  {tab:"cat",title:"Compare o custo por unidade",text:"Confira o preço por fralda ou lenço e o valor total do pacote. As ofertas do catálogo de testes são fictícias. Toque no ícone de gráfico para ver mínimo, média e máximo simulados. Em Configurações, Simular nova verificação atualiza o gráfico e a oportunidade de preço.",targets:["#cat-results .offer-sample","#cat-ord","#cat-count"]},
   {tab:"alert",title:"Acompanhe seus alertas",text:"No cartão de um produto, toque no sino e defina o preço desejado por unidade. Aqui você acompanha os alertas salvos. Só as verificações simuladas disparam alertas nesta versão.",targets:["#alert-stats","#alert-heading"]},
   {tab:"cat",title:"Compartilhe uma oferta",text:"No cartão do produto, toque no ícone do WhatsApp, confira a prévia e escolha o destinatário. Exemplos fictícios são marcados como teste.",targets:["#cat-results .share-offer-button","#cat-searchline"]},
   {tab:"busca",title:"Experimente a Busca IA",text:"Escolha tamanho, tipo e marca e toque em Buscar melhor preço para consultar resultados da web. Confirme valores, disponibilidade e frete na loja. A pesquisa não é regionalizada.",targets:["#go","#v-busca .card"]},
@@ -1271,7 +1296,12 @@ function offerLayoutV27(x, demo){
   priceLine.append(el("div","unit-v27",brl(demo?x.preco_unitario:x.pu)+"/un."),el("div","total-v27","Total: "+brl(x.preco_total)));
   var product=String(x.produto||""),brand=String(x.marca||"");
   var productName=brand&&normCat(product).startsWith(normCat(brand))?product:[brand,product].filter(Boolean).join(" ");
-  body.append(tags,el("div","offer-store",x.loja||"Loja não informada"),el("div","name",productName),priceLine,el("div","meta offer-average","Média 30 dias: "+(demo?"indisponível (simulação)":"histórico insuficiente")));
+  body.append(tags,el("div","offer-store",x.loja||"Loja não informada"),el("div","name",productName),priceLine);
+  if(demo){
+    var summary=historySummary(historyFor(x)),opp=opportunityFor(summary);
+    body.appendChild(el("div","meta offer-average",summary.previousMean===null?"Média anterior: aguardando simulação":"Média anterior (sim.): "+brl(summary.previousMean)+"/un."));
+    if(opp)body.appendChild(el("span","offer-opportunity "+opp.kind,opp.label));
+  }else body.appendChild(el("div","meta offer-average","Média 30 dias: histórico insuficiente"));
   layout.append(photo,body);return {layout:layout,body:body};
 }
 
@@ -1511,6 +1541,79 @@ $("filter-drops").addEventListener("change",previewFilters);
 function offerKey(x){return JSON.stringify([x.categoria,x.produto,x.marca,x.tamanho,x.tipo,x.loja,x.unidades]);}
 function historyFor(x){return demoTracks.get(offerKey(x))||[];}
 function dropFor(x){var h=historyFor(x),p=h[h.length-2];return p?(p.unit-x.preco_unitario)/p.unit*100:0;}
+
+/* V2.9 — cálculos apenas sobre verificações simuladas válidas da sessão. */
+function historySummary(rows){
+  var valid=rows.filter(function(p){return p&&Number.isFinite(p.unit)&&p.unit>0&&Number.isFinite(p.round);});
+  if(!valid.length)return {rows:[],count:0,min:null,mean:null,max:null,current:null,previousMean:null,delta:null};
+  var values=valid.map(function(p){return p.unit;}),current=values[values.length-1],sum=values.reduce(function(a,b){return a+b;},0);
+  var previous=values.slice(0,-1),previousMean=previous.length?previous.reduce(function(a,b){return a+b;},0)/previous.length:null;
+  var delta=previousMean===null?null:Math.round((previousMean-current)/previousMean*1000)/10;
+  return {rows:valid,count:values.length,min:values.reduce(function(a,b){return Math.min(a,b);},Infinity),mean:sum/values.length,max:values.reduce(function(a,b){return Math.max(a,b);},-Infinity),current:current,previousMean:previousMean,delta:delta};
+}
+function opportunityFor(h){
+  if(h.delta===null)return null;
+  var pct=Math.abs(h.delta).toFixed(1).replace(".",",")+"%";
+  if(h.delta>0)return {kind:"good",label:pct+" abaixo da média sim."};
+  if(h.delta<0)return {kind:"high",label:pct+" acima da média sim."};
+  return {kind:"neutral",label:"Na média anterior (sim.)"};
+}
+function chartNode(tag,attrs,txt){
+  var n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,String(attrs[k]));});
+  if(txt!==undefined)n.textContent=txt;
+  return n;
+}
+function buildOfferChart(h){
+  var panel=el("div","offer-chart");
+  if(!h.count){panel.appendChild(el("p","meta","Sem verificações nesta sessão."));return panel;}
+  var rows=h.rows.slice(-12),values=rows.map(function(p){return p.unit;});
+  var lo=values.reduce(function(a,b){return Math.min(a,b);},Infinity),hi=values.reduce(function(a,b){return Math.max(a,b);},-Infinity);
+  // Folga no eixo inclusive em preço constante e em séries de um único ponto.
+  var pad=Math.max((hi-lo)*.12,hi*.015,.01);
+  var bottom=Math.max(0,lo-pad),top=hi+pad;
+  var left=67,right=318,yTop=15,yBottom=111;
+  function posX(i){return rows.length===1?(left+right)/2:left+(right-left)*i/(rows.length-1);}
+  function posY(v){return yBottom-(v-bottom)/(top-bottom)*(yBottom-yTop);}
+  function roundLabel(row){return row.round?"Sim. "+row.round:"Inicial";}
+  var svg=chartNode("svg",{viewBox:"0 0 334 140",role:"img","aria-label":"Gráfico de preços simulados por unidade. "+rows.length+" verificações exibidas. Atual: "+brl(h.current)+". Menor valor na sessão: "+brl(h.min)+". Maior: "+brl(h.max)+"."});
+  for(var i=0;i<=2;i++){
+    var v=bottom+(top-bottom)*i/2,y=posY(v);
+    svg.append(chartNode("line",{x1:left,y1:y,x2:right,y2:y,class:"chart-grid"}),chartNode("text",{x:left-7,y:y+3.5,"text-anchor":"end",class:"chart-label"},brl(v)));
+  }
+  // Média da série desenhada: jamais confundir com média de 30 dias.
+  var visibleMean=values.reduce(function(a,b){return a+b;},0)/values.length;
+  if(rows.length>1){
+    svg.appendChild(chartNode("line",{x1:left,x2:right,y1:posY(visibleMean),y2:posY(visibleMean),class:"chart-average"}));
+    svg.appendChild(chartNode("polyline",{points:rows.map(function(p,i){return posX(i)+","+posY(p.unit);}).join(" "),class:"chart-line"}));
+  }
+  rows.forEach(function(p,i){
+    var point=chartNode("circle",{cx:posX(i),cy:posY(p.unit),r:i===rows.length-1?4.5:3,class:i===rows.length-1?"chart-current":"chart-point"});
+    point.appendChild(chartNode("title",{},roundLabel(p)+": "+brl(p.unit)+" / un."));svg.appendChild(point);
+  });
+  var ticks=rows.length===1?[0]:rows.length>=5?[0,Math.floor((rows.length-1)/2),rows.length-1]:[0,rows.length-1];
+  ticks.forEach(function(i){svg.appendChild(chartNode("text",{x:posX(i),y:131,"text-anchor":rows.length===1?"middle":i===0?"start":i===rows.length-1?"end":"middle",class:"chart-label"},roundLabel(rows[i])));});
+  panel.appendChild(svg);
+  if(rows.length>1)panel.appendChild(el("p","offer-chart-caption","Linha tracejada: média das verificações exibidas."));
+  else panel.appendChild(el("p","offer-chart-caption","Simule uma nova verificação para acompanhar a evolução."));
+  return panel;
+}
+function buildHistoryPanel(details,h){
+  details.appendChild(el("h3","","Histórico de preços (simulação)"));
+  details.appendChild(buildOfferChart(h));
+  if(h.count){
+    var stats=el("div","offer-chart-stats");
+    [["Menor",h.min],["Média da sessão",h.mean],["Maior",h.max]].forEach(function(pair){
+      var stat=el("div","offer-chart-stat");stat.append(el("span","",pair[0]),el("strong","",brl(pair[1])));stats.appendChild(stat);
+    });
+    details.appendChild(stats);
+    details.appendChild(el("p","offer-chart-caption",h.count+" "+(h.count===1?"verificação simulada":"verificações simuladas")+" · R$ por unidade. Exibe até as 12 verificações mais recentes. Média real de 30 dias: indisponível."));
+    var values=el("details","offer-chart-values");values.appendChild(el("summary","","Últimas verificações ("+Math.min(12,h.count)+")"));
+    h.rows.slice(-12).reverse().forEach(function(p){var r=el("div","check-row");r.append(el("span","",p.round?"Simulação "+p.round:"Inicial"),el("strong","",brl(p.unit)+" / un."));values.appendChild(r);});
+    details.appendChild(values);
+  }
+}
+
 /* V2.1 — alertas guardados no Supabase; somente ambiente de testes */
 var ALERT_TABLE="alertas_preco_teste_v21";
 var ALERT_COLUMNS="id,user_id,oferta_chave,produto,loja,alvo_centavos,status,atingido_centavos,revisao,criado_em,atualizado_em";
@@ -1689,14 +1792,11 @@ function drawAlerts(){
   });
 }
 function offerExtras(c,x){
-  var k=offerKey(x),h=historyFor(x),pct=dropFor(x),a=demoAlerts.get(k);
-  if(h.length>1&&Math.abs(pct)>.005)c.appendChild(el("div","offer-trend"+(pct>0?" good":""),(pct>0?"↓ ":"↑ ")+Math.abs(pct).toFixed(1).replace(".",",")+"% vs. verificação anterior (teste)"));
+  var k=offerKey(x),h=historySummary(historyFor(x)),a=demoAlerts.get(k);
   var actions=el("div","offer-actionbar"),details=el("div","offer-history"),history=offerIconButton("history","Histórico de preços (teste)");
   details.hidden=!demoOpenHistory.has(k);history.setAttribute("aria-expanded",String(!details.hidden));
   history.onclick=function(){details.hidden=!details.hidden;history.setAttribute("aria-expanded",String(!details.hidden));if(details.hidden)demoOpenHistory.delete(k);else demoOpenHistory.add(k);};
-  details.appendChild(el("h3","","Histórico de preços (teste)"));
-  h.slice(-5).reverse().forEach(function(p){var r=el("div","check-row");r.append(el("span","",p.round?"Simulação "+p.round:"Inicial"),el("strong","",brl(p.unit)+" / un."));details.appendChild(r);});
-  if(h.length>1)details.appendChild(el("p","meta","Menor valor desta sessão: "+brl(Math.min.apply(null,h.map(function(p){return p.unit;})))+" / un."));
+  buildHistoryPanel(details,h);
   var state=a?a.status:"",label=state==="ativo"?"Editar alerta ativo":state==="disparado"?"Alerta: alvo atingido":state==="cancelado"?"Editar alerta cancelado":"Criar alerta";
   var btn=offerIconButton(state==="cancelado"?"cancelled":state==="disparado"?"reached":"bell",label);
   btn.disabled=!alertCanWrite();btn.setAttribute("aria-expanded",String(demoEditor===k));
