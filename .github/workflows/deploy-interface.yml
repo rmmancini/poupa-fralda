@@ -72,6 +72,7 @@ jobs:
 
           mkdir -p public/assinaturas-v39
           cp assinaturas/sandbox/assinaturas/index.html public/assinaturas-v39/
+          cp assinaturas/sandbox/assinaturas/sw-premium-teste.js assinaturas/sandbox/assinaturas/manifest-premium-teste.webmanifest public/assinaturas-v39/
           cp assinaturas/icon-192.png public/assinaturas-v39/
 
           python3 - <<'PY'
@@ -83,6 +84,11 @@ jobs:
           assert "poupa_premium_teste_v39_insights" in sandbox
           assert "poupa_premium_teste_v39_manage" in sandbox
           assert "poupa_premium_teste_v39_dashboard" in sandbox
+          assert "poupa-push-premium-teste-v39" in sandbox
+          assert "sw-premium-teste.js" in sandbox
+          import json
+          premium_manifest = json.loads(Path("public/assinaturas-v39/manifest-premium-teste.webmanifest").read_text())
+          assert premium_manifest["scope"] == premium_manifest["start_url"] == "./"
           assert "planPreviewPremium" not in sandbox
           assert "poupa-catalogo-prod" not in sandbox
           assert "poupa_sync_producao" not in sandbox
@@ -178,7 +184,8 @@ jobs:
           node --check /tmp/admin.js
           node --check /tmp/admin-teste.js
           node --check /tmp/assinaturas-v39-index.js
-          (cd assinaturas && node supabase/tests/poupa-premium-insights-ui-teste-v39.cjs && node supabase/tests/poupa-premium-manage-ui-teste-v39.cjs && node supabase/tests/poupa-premium-dashboard-ui-teste-v39.cjs)
+          (cd assinaturas && node supabase/tests/poupa-premium-insights-ui-teste-v39.cjs && node supabase/tests/poupa-premium-manage-ui-teste-v39.cjs && node supabase/tests/poupa-premium-dashboard-ui-teste-v39.cjs && node supabase/tests/poupa-premium-push-teste-v39.cjs && node supabase/tests/poupa-premium-push-ui-teste-v39.cjs)
+          node --check public/assinaturas-v39/sw-premium-teste.js
           node --check public/sw-teste.js
           node --check public/candidata-v39/sw-prod.js
           python3 - <<'PY'
