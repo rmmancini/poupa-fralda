@@ -708,16 +708,23 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-alert" style="display:none" aria-labelledby="alert-heading">
 <h1 id="alert-heading">Central de avisos</h1>
-<p class="meta">Acompanhe as reposições estimadas neste aparelho e os preços-alvo do catálogo fictício. Os avisos de preços e estoque não são enviados automaticamente. O push experimental permite somente testes manuais.</p>
+<p class="meta">Acompanhe as reposições estimadas neste aparelho e os preços-alvo do catálogo fictício. Ative os avisos de preço para receber push quando um alvo for atingido em uma nova simulação. Avisos de estoque ainda não são enviados.</p>
 <div id="notice-overview" class="notice-overview"></div>
 <p id="notice-status" class="meta" role="status"></p>
 <details class="card" id="notice-stock-panel"><summary>Reposição de estoque</summary><div id="notice-stock-list"></div></details>
 <details class="card" id="push-test-panel"><summary style="cursor:pointer;font-weight:700">Notificações push (teste)</summary>
-<p class="meta">Um aparelho por conta. No iPhone, adicione esta página à Tela de Início e abra pelo ícone. Os testes são manuais e não incluem dados pessoais.</p>
+<p class="meta">Um aparelho por conta. No iPhone, adicione esta página à Tela de Início e abra pelo ícone. Os avisos são experimentais e não incluem dados pessoais.</p>
 <p id="push-status" role="status" aria-live="polite" class="meta">Consulte ou ative neste aparelho.</p>
 <div class="row"><button id="push-enable" type="button">Ativar neste aparelho</button><button id="push-status-btn" class="outline" type="button">Consultar cadastro</button></div>
 <div class="row"><button id="push-send" class="outline" type="button">Enviar teste</button><button id="push-disable" class="outline" type="button">Desativar cadastro</button></div>
-<p class="meta">Até 3 testes por dia. Alertas automáticos de preços e estoque ainda não são enviados. Desative antes de compartilhar ou trocar de aparelho.</p>
+<p class="meta">Limite compartilhado: 3 envios por dia e intervalo de 1 minuto. Desative antes de compartilhar ou trocar de aparelho.</p>
+<div class="card" style="margin-top:12px;margin-bottom:0">
+<strong>Avisos de preço (simulação)</strong>
+<p class="meta">Ativação opcional. Um aviso por verificação simulada com novos alvos atingidos. Sem busca em segundo plano ou ofertas reais.</p>
+<p id="price-push-status" class="meta" role="status" aria-live="polite">Consulte a preferência.</p>
+<div class="row"><button id="price-push-enable" type="button">Ativar avisos de preço</button><button id="price-push-disable" type="button" class="outline">Desativar avisos</button></div>
+<button id="price-push-check" type="button" class="lnk">Consultar preferência</button>
+</div>
 </details>
 <h2 id="notice-price-title" class="h2" tabindex="-1">Seus alertas de preço</h2>
 <p class="meta">Alertas de teste salvos na conta, avaliados ao salvar o alvo ou simular nova verificação.</p>
@@ -1927,7 +1934,7 @@ async function simulateCheck(){
   });
   $("cat-check").textContent="Simulação "+demoRound;
   $("cat-sim-msg").textContent="Verificando alertas salvos…";
-  var ep=sessionEpoch,uid=currentUserId,round=demoRound;
+  var ep=sessionEpoch,uid=currentUserId,round=demoRound,priceEvents=[];
   var ok=await alertOperation(async function(e,u){
     if(!await readAlerts(e,u))return false;
     var reached=0;
@@ -1935,12 +1942,13 @@ async function simulateCheck(){
       var k=offerKey(x),a=demoAlerts.get(k),price=alertPrice(x);
       if(a&&a.status==="ativo"&&price!==null&&price<=a.alvo_centavos){
         if(!await writeAlert(e,u,k,a,{status:"disparado",atingido_centavos:price},x))return false;
+        var saved=demoAlerts.get(k);if(saved&&Number.isSafeInteger(Number(saved.revisao)))priceEvents.push({id:saved.id,revision:Number(saved.revisao)});
         reached++;
       }
     }
     return reached;
   },function(n){return n?n+(n===1?" alerta disparado na simulação.":" alertas disparados na simulação."):"Nenhum novo alerta disparado nesta simulação.";});
-  if(mesmaSessao(ep,uid)&&demoRound===round)$("cat-sim-msg").textContent=ok?"Preços de teste atualizados.":"Preços simulados; não foi possível confirmar todos os alertas.";
+  if(mesmaSessao(ep,uid)&&demoRound===round){$("cat-sim-msg").textContent=ok?"Preços de teste atualizados.":"Preços simulados; não foi possível confirmar todos os alertas.";if(ok&&priceEvents.length)await pricePushDispatch(priceEvents,ep,uid,round);}
 }
 function alertButton(label,fn,cls){
   var b=el("button",cls||"outline",label);b.type="button";b.disabled=!alertCanWrite();b.onclick=fn;return b;
@@ -2959,9 +2967,9 @@ window.addEventListener("focus",function(){if(stockAllowed())renderNotices();});
 window.setInterval(function(){if(document.visibilityState==="visible"&&stockAllowed()&&noticeDay!==today())renderNotices();},60000);
 
 /* Push V3.6 — exclusivamente no ambiente de testes. */
-var pushBusy=false;
+var pushBusy=false,pricePushBusy=false;
 var pushOwnerKey="poupa-push-teste-owner-v35";
-function pushReset(){pushBusy=false;$("push-status").textContent="Consulte ou ative neste aparelho.";["push-enable","push-status-btn","push-send","push-disable"].forEach(function(id){$(id).disabled=false;});$("push-test-panel").open=false;}
+function pushReset(){pricePushBusy=false;$("price-push-status").textContent="Consulte a preferência.";pricePushButtons(false);pushBusy=false;$("push-status").textContent="Consulte ou ative neste aparelho.";["push-enable","push-status-btn","push-send","push-disable"].forEach(function(id){$(id).disabled=false;});$("push-test-panel").open=false;}
 function pushSupported(){return window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
 function pushKey(key){var b=atob(key.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(key.length/4)*4,"="));return Uint8Array.from(b,function(x){return x.charCodeAt(0);});}
 async function pushApi(action,extra,ep,uid){
@@ -3019,6 +3027,35 @@ $("push-status-btn").onclick=function(){pushAction("status");};
 $("push-send").onclick=function(){pushAction("test");};
 $("push-disable").onclick=function(){pushAction("disable");};
 
+/* V3.7 — consentimento separado e envio de alerta simulado. */
+function pricePushButtons(disabled){["price-push-enable","price-push-disable","price-push-check"].forEach(function(id){$(id).disabled=disabled;});}
+async function pricePushApi(action,extra,ep,uid){
+ if(!mesmaSessao(ep,uid)||engAmbiente!=="teste")throw Error("Sessão alterada.");
+ var r=await sb.functions.invoke("poupa-alerta-push-teste-v37",{body:Object.assign({action:action},extra||{})});
+ if(!mesmaSessao(ep,uid))throw Error("Sessão alterada.");
+ if(r.error){var m="Serviço de avisos de preço indisponível.";try{var j=await r.error.context.json();if(typeof j.message==="string")m=j.message;}catch(e){}throw Error(m);}
+ if(!r.data||r.data.ok!==true)throw Error("Resposta inválida.");return r.data;
+}
+async function pricePushPreference(action){
+ if(pricePushBusy||!alertAllowed())return;
+ var ep=sessionEpoch,uid=currentUserId;
+ pricePushBusy=true;pricePushButtons(true);$("price-push-status").textContent="Consultando…";
+ try{var r=await pricePushApi(action,null,ep,uid);if(!mesmaSessao(ep,uid))return;
+ $("price-push-status").textContent=r.enabled?"Avisos de preço simulados ativados.":r.registered===false?"Ative primeiro as notificações no aparelho.":"Avisos de preço desativados.";
+ }catch(e){if(mesmaSessao(ep,uid))$("price-push-status").textContent=e.message;}
+ finally{if(mesmaSessao(ep,uid)){pricePushBusy=false;pricePushButtons(false);}}
+}
+async function pricePushDispatch(events,ep,uid,round){
+ if(!mesmaSessao(ep,uid)||!events.length)return;
+ try{var r=await pricePushApi("dispatch",{events:events.slice(0,20)},ep,uid);
+ if(!mesmaSessao(ep,uid)||demoRound!==round)return;
+ var msg=r.sent?" Aviso de preço aceito pelo serviço de push.":r.reason==="limit"?" Limite de push atingido; alerta salvo na central.":r.reason==="disabled"?" Avisos push de preço desativados.":" Nenhum novo aviso push enviado.";
+ $("cat-sim-msg").textContent+=msg;$("price-push-status").textContent=msg.trim();
+ }catch(e){if(mesmaSessao(ep,uid)&&demoRound===round){$("cat-sim-msg").textContent+=" Alerta salvo; aviso push não confirmado.";$("price-push-status").textContent=e.message;}}
+}
+$("price-push-enable").onclick=function(){pricePushPreference("enable");};
+$("price-push-disable").onclick=function(){pricePushPreference("disable");};
+$("price-push-check").onclick=function(){pricePushPreference("status");};
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
   if (currentUserId && (event === "SIGNED_OUT" || (session && session.user && session.user.id !== currentUserId))) {
