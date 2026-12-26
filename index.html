@@ -540,17 +540,18 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 </dialog>
 
 <section id="v-busca">
-<h1 class="production-heading">Encontre o melhor preço</h1>
+<h1 class="production-heading">Ofertas de fraldas</h1>
 <div class="card" id="search-card">
 <div class="size-heading"><label id="size-label">Tamanho da fralda</label></div>
-<select id="tam" aria-label="Tamanho da fralda" hidden><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select>
+<select id="tam" aria-label="Tamanho da fralda" hidden><option value="" selected>Todos os tamanhos</option><option>RN</option><option>P</option><option>M</option><option>G</option><option>XG</option><option>XXG</option></select>
 <div id="size-chips" class="size-chips" role="group" aria-labelledby="size-label"></div>
 <div class="row">
-<div><label for="tipo">Tipo</label><select id="tipo"><option>Descartável</option><option>Ecológica/premium</option><option>Calça (pants)</option></select></div>
+<div><label for="tipo">Tipo</label><select id="tipo"><option value="" selected>Todos os tipos</option><option>Descartável</option><option>Ecológica/premium</option><option>Calça (pants)</option></select></div>
 <div><label for="marca">Marca</label><select id="marca"><option value="">Todas as marcas</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Babysec</option><option>Personal</option><option>Cremer</option></select></div>
 </div>
 <p id="cep-info" class="meta" style="margin-bottom:12px"></p>
-<button id="go">Buscar melhor preço</button>
+<button id="go" type="button">Atualizar preços</button>
+<p id="catalog-status" class="meta" role="status" aria-live="polite" style="margin-top:8px"></p><button id="catalog-reload" class="lnk" type="button" hidden>Recarregar ofertas salvas</button>
 </div>
 <div id="filtros" class="card" style="display:none">
 <div class="result-filter-line"><label class="visually-hidden" for="result-q">Filtrar por produto, marca ou loja</label><input id="result-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="result-filter-open" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
@@ -559,7 +560,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div class="catalog-bar"><span id="result-count" class="meta" role="status" aria-live="polite"></span><button id="result-clear" class="lnk" type="button">Limpar filtros</button></div>
 </div>
 <div id="aviso"></div>
-<div id="res"><div class="msg">Escolha o tamanho e toque em Buscar melhor preço.</div></div>
+<div id="res" aria-live="polite"><div class="msg">Carregando ofertas consultadas…</div></div>
 </section>
 
 <section id="v-hist" style="display:none">
@@ -629,6 +630,7 @@ var sessionEpoch = 0, currentUserId = null, consentEpoch = 0;
 var engPermit = false, engTrack = null;
 var CAT_SIZES=["RN","P","M","G","XG","XXG"];
 var resultFilters=emptyResultFilters(),resultDraft=null,searchPending=false;
+var catalogBusy=false,catalogEpoch=0,catalogLastRead=0,CATALOG_AGE=48*60*60*1000,CATALOG_TTL=6*60*60*1000;
 var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
   /\/poupa-fralda\/(?:candidata-v39\/)?(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
 
@@ -642,12 +644,12 @@ function resetSessao(uid) {
   $("fav-list").replaceChildren();$("fav-status").textContent="";
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
   tourReset();resetResultFilters();closeSizeGuide();regionReset();shareClose(false);
-  searchPending=false;$("go").disabled=false;$("go").textContent="Buscar melhor preço";$("tam").value="M";$("tipo").selectedIndex=0;$("marca").value="";renderSizeChips();
+  searchPending=false;catalogEpoch++;catalogBusy=false;catalogLastRead=0;$("go").disabled=false;$("go").textContent="Atualizar preços";$("tam").value="";$("tipo").value="";$("marca").value="";$("catalog-status").textContent="";$("catalog-reload").hidden=true;renderSizeChips();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
   $("filtros").style.display = "none"; $("aviso").replaceChildren();
-  $("res").replaceChildren(el("div", "msg", "Escolha o tamanho e toque em Buscar melhor preço."));
+  $("res").replaceChildren(el("div", "msg", "Carregando ofertas consultadas…"));
   ["h-resumo", "h-compras", "h-pesq", "h-msg"].forEach(function(i){ $(i).replaceChildren(); });
   $("h-del").textContent = "Excluir minha conta e dados";
 }
@@ -700,16 +702,16 @@ $("eng-permitir").onchange = async function() {
 function autorizadoEng(t) {
   return !!t && engPermit && mesmaSessao(t.ep,t.uid) && t.ce === consentEpoch;
 }
-function prepararEng(pedido, ep, uid, ce, permitido) {
+function prepararEng(pedido, ep, uid, ce, permitido, items, metadata) {
   if (!engAmbiente || !permitido || !engPermit || ce !== consentEpoch ||
-      !mesmaSessao(ep,uid) || !all.length || typeof crypto.randomUUID !== "function") return null;
-  var ids = new Map(), ofertas = all.slice(0,10).map(function(x,i) {
+      !mesmaSessao(ep,uid) || !items.length || typeof crypto.randomUUID !== "function") return null;
+  var ids = new Map(), ofertas = items.slice(0,10).map(function(x,i) {
     ids.set(x,i+1);
     return {marca:String(x.marca||"").slice(0,160), produto:String(x.produto||"").slice(0,160),
       loja:String(x.loja||"").slice(0,160), tipo_link:ofertaDestino(x).kind};
   });
   return {id:crypto.randomUUID(),ep:ep,uid:uid,ce:ce,ids:ids,ofertas:ofertas,pedido:pedido,
-    origem:last.cache === true ? "cache" : last.cache === false ? "externa" : "desconhecida", promise:null};
+    origem:metadata.cache === true ? "cache" : metadata.cache === false ? "externa" : "desconhecida", promise:null};
 }
 function registrarBuscaEng(t) {
   if (!autorizadoEng(t)) return;
@@ -908,9 +910,9 @@ var TOUR_KEY="poupa-fralda-tour-oficial-v24-seen";
 var tourSeenMemory=false,tourActive=false,tourNavigating=false,tourIndex=0,tourTarget=null,tourReturnTab="busca",tourReturnY=0,tourOrigin=null;
 var TOUR_STEPS=[
   {tab:"busca",title:"Escolha a região",text:"Defina a localização atual, outro CEP ou o endereço cadastrado. A região é informativa: por enquanto, não altera preços, estoque ou frete.",targets:["#region-bar"]},
-  {tab:"busca",title:"Selecione o tamanho",text:"Toque em um tamanho para pesquisar. Se tiver dúvida, abra o guia e informe o peso atual do bebê; ele não fica armazenado.",targets:["#guide-open","#size-chips"]},
-  {tab:"busca",title:"Faça sua consulta",text:"Escolha tipo e marca e toque em Buscar melhor preço. A consulta pode levar alguns segundos. O tour não inicia pesquisas automaticamente.",targets:["#go"]},
-  {tab:"busca",title:"Refine os resultados",text:"Depois da busca, filtre por produto, marcas, lojas, preço por unidade, quantidade e valor do pacote. Os filtros não fazem novas consultas.",targets:["#result-filter-open","#search-card"]},
+  {tab:"busca",title:"Selecione o tamanho",text:"Escolha um tamanho para filtrar as ofertas. Se tiver dúvida, abra o guia e informe o peso atual do bebê; ele não fica armazenado.",targets:["#guide-open","#size-chips"]},
+  {tab:"busca",title:"Faça sua consulta",text:"O catálogo carrega preços já consultados. Escolha tamanho e tipo e toque em Atualizar preços quando quiser consultar mais ofertas. O tour não inicia pesquisas automaticamente.",targets:["#go"]},
+  {tab:"busca",title:"Refine os resultados",text:"Filtre as ofertas por produto, marcas, lojas, preço por unidade, quantidade e valor do pacote. Os filtros não fazem novas consultas.",targets:["#result-filter-open","#search-card"]},
   {tab:"busca",title:"Compare antes de comprar",text:"Compare o preço por fralda e o total do pacote. Os preços consultados podem mudar; confirme preço, estoque e frete na loja.",targets:["#res .card","#res"]},
   {tab:"busca",title:"Compartilhe no WhatsApp",text:"Nos resultados, use Compartilhar no WhatsApp para conferir a mensagem e escolher o destinatário. Nada é enviado automaticamente.",targets:["#res .share-offer-button","#go"]},
   {tab:"hist",title:"Registre suas compras",text:"Use Histórico para guardar compras e acompanhar o valor pago. Você pode reiniciar este tour em Configurações.",targets:["#h-add","#n-hist"]}
@@ -1022,7 +1024,7 @@ async function enter(u) {
   profile = p.data || null;
   $("cep-info").textContent = "Frete e prazo não consultados. Confirme na loja.";
   ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
-  show("app"); showTab("busca"); renderSizeChips(); carregarPreferencia();
+  show("app"); showTab("busca"); renderSizeChips(); carregarPreferencia(); loadCatalog();
   if(engAmbiente==="producao"){
     regionRegisteredCEP=regionCEP(profile&&profile.cep)||regionCEP(u.user_metadata&&u.user_metadata.cep);
     regionRender();tourInvite();
@@ -1138,8 +1140,9 @@ function shareMessage(x,isDemo,metadata){
   if(size)parts.push("Tamanho: "+size);
   if(store)parts.push("Loja: "+store);
   parts.push("Pacote: "+units+" unidades", "Preço por "+label+": "+brl(unit), "Preço do pacote: "+brl(total),"");
-  if(metadata&&metadata.cache===true)parts.push("Preço de consulta anterior.");
-  else if(!metadata||metadata.ao_vivo!==true)parts.push("Valor estimado, não confirmado em tempo real.");
+  if(x.atualizado_em)parts.push("Consultado em: "+catalogTime(x)+(catalogFresh(x)?"":" (consulta anterior; preço a confirmar)"));
+   if(metadata&&metadata.cache===true)parts.push("Preço de consulta anterior.");
+  else if(!x.atualizado_em&&(!metadata||metadata.ao_vivo!==true))parts.push("Valor estimado, não confirmado em tempo real.");
   parts.push("Confirme preço, disponibilidade e frete na loja. A consulta não é regionalizada.");
   var link=sharePublicLink(x);
   if(link)parts.push("Página consultada: "+link);
@@ -1198,44 +1201,89 @@ function ofertaDestino(x) {
     }
   return {link:link,kind:kind};
 }
+function catalogLink(raw){
+  try{var u=new URL(String(raw||""));if(u.protocol!=="https:"||u.username||u.password||u.href.length>2000)return "";u.hash="";Array.from(u.searchParams.keys()).forEach(function(k){if(/^utm_/i.test(k)||["gclid","fbclid","msclkid"].includes(k.toLowerCase()))u.searchParams.delete(k);});u.searchParams.sort();u.pathname=u.pathname.replace(/\/+$/,"")||"/";return u.href;}catch(e){return "";}
+}
+function catalogItem(x,pedido,metadata){
+  if(!x||typeof x.produto!=="string"||!x.produto.trim()||typeof x.marca!=="string"||!x.marca.trim()||typeof x.loja!=="string"||!x.loja.trim())return null;
+  var tamanho=pedido?pedido.tam:x.tamanho,tipo=pedido?pedido.tipo:x.tipo,units=Number(x.unidades),total=Number(x.preco_total),link=catalogLink(x.url);
+  if(!CAT_SIZES.includes(tamanho)||!["Descartável","Ecológica/premium","Calça (pants)"].includes(tipo)||!Number.isSafeInteger(units)||units<=0||!Number.isFinite(total)||total<=0||!link)return null;
+  var updated=Date.parse(metadata?metadata.atualizado_em:x.atualizado_em);
+  var expires=metadata?updated+CATALOG_TTL:Date.parse(x.expira_em),now=Date.now();
+  if(!Number.isFinite(updated)||!Number.isFinite(expires)||updated<now-CATALOG_AGE||updated>now+60000||expires<=updated)return null;
+  return Object.assign({},x,{tamanho:tamanho,tipo:tipo,unidades:units,preco_total:total,pu:total/units,gratis:false,fv:null,pt:null,prazo_dias:null,atualizado_em:new Date(updated).toISOString(),expira_em:new Date(expires).toISOString(),cache:metadata?metadata.cache===true:true,ao_vivo:metadata?metadata.ao_vivo===true:false,catalogKey:JSON.stringify([tamanho,tipo,link,units])});
+}
+function catalogFresh(x){return Date.parse(x.expira_em)>Date.now();}
+function catalogTime(x){return new Date(x.atualizado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}
+function catalogMerge(items,preferNew){
+  var map=new Map();
+  all.concat(items).forEach(function(x){
+    if(Date.parse(x.atualizado_em)<Date.now()-CATALOG_AGE)return;
+    var old=map.get(x.catalogKey);
+    if(!old||Date.parse(x.atualizado_em)>Date.parse(old.atualizado_em)||(preferNew===true&&Date.parse(x.atualizado_em)===Date.parse(old.atualizado_em)))map.set(x.catalogKey,x);
+  });
+  all=Array.from(map.values());
+}
+function catalogControls(){
+  $("go").disabled=catalogBusy||searchPending;
+  $("go").textContent=searchPending?"Pesquisando…":"Atualizar preços";
+  $("filtros").style.display=all.length?"block":"none";
+}
+async function loadCatalog(){
+  var ep=sessionEpoch,uid=currentUserId;
+  if(engAmbiente!=="producao"||!uid||catalogBusy||searchPending)return;
+  var g=++catalogEpoch;catalogBusy=true;catalogControls();$("catalog-status").textContent="Carregando ofertas consultadas…";$("catalog-reload").hidden=true;
+  try{
+    var r=await sb.functions.invoke("poupa-catalogo-prod-v39",{body:{}});
+    if(!mesmaSessao(ep,uid)||g!==catalogEpoch)return;
+    if(r.error||!Array.isArray(r.data&&r.data.itens))throw Error("catalogo");
+    catalogMerge(r.data.itens.map(function(x){return catalogItem(x,null,null);}).filter(Boolean),false);
+    catalogLastRead=Date.now();
+    $("catalog-status").textContent=all.length?"": "Nenhuma consulta recente disponível. Escolha tamanho e tipo para consultar preços.";
+  }catch(e){
+    if(!mesmaSessao(ep,uid)||g!==catalogEpoch)return;
+    $("catalog-status").textContent="Não foi possível carregar as ofertas salvas. Você pode recarregar ou consultar preços.";
+    $("catalog-reload").hidden=false;
+  }finally{
+    if(mesmaSessao(ep,uid)&&g===catalogEpoch){catalogBusy=false;catalogControls();draw();}
+  }
+}
+$("catalog-reload").onclick=loadCatalog;
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&currentUserId&&Date.now()-catalogLastRead>5*60*1000)loadCatalog();});
+$("tipo").onchange=function(){draw();};
+$("marca").onchange=function(){resultFilters.brands=[];draw();};
 $("go").onclick = async function () {
-  var ep = sessionEpoch, uid = currentUserId, ce = consentEpoch, permitido = engPermit;
-  var pedido = {tam:$("tam").value,tipo:$("tipo").value,marca:$("marca").value};
-  if(engAmbiente!=="producao"||!uid||searchPending)return;
-  searchPending=true;this.disabled=true;engTrack = null;all=[];last={};resetResultFilters();shareClose(false);closeSizeGuide();
-  $("aviso").innerHTML = ""; $("filtros").style.display = "none";
-  $("res").innerHTML = '<div class="msg">Comparando preços nas lojas. Pode levar até 90 segundos…</div>';
-  var btn = $("go"); btn.textContent = "Pesquisando…";
+  var ep=sessionEpoch,uid=currentUserId,ce=consentEpoch,permitido=engPermit;
+  var pedido={tam:$("tam").value,tipo:$("tipo").value,marca:$("marca").value};
+  if(engAmbiente!=="producao"||!uid||searchPending||catalogBusy)return;
+  if(!CAT_SIZES.includes(pedido.tam)||!pedido.tipo){$("catalog-status").textContent="Para atualizar os preços, escolha um tamanho e um tipo de fralda.";return;}
+  searchPending=true;engTrack=null;catalogControls();
+  $("catalog-status").textContent="Comparando preços nas lojas. Pode levar até 90 segundos…";
   try {
-    var r = await sb.functions.invoke("buscar-precos", { body: pedido });
-    if (!mesmaSessao(ep,uid)) return;
-    if (r.error) {
-      var m = "Não foi possível concluir a pesquisa. Tente novamente.";
-      try { var j = await r.error.context.json(); if (j && j.erro) m = j.erro; } catch (e) {}
-      if (!mesmaSessao(ep,uid)) return;
-      $("res").innerHTML = ""; $("res").appendChild(el("div", "msg", m)); return;
+    shareClose(false);closeSizeGuide();
+    var r=await sb.functions.invoke("buscar-precos", {body:pedido});
+    if(!mesmaSessao(ep,uid))return;
+    if(r.error){
+      var m="Não foi possível concluir a pesquisa. Tente novamente.";
+      try{var j=await r.error.context.json();if(j&&j.erro)m=j.erro;}catch(e){}
+      if(mesmaSessao(ep,uid))$("catalog-status").textContent=m;
+      return;
     }
-    render(r.data,pedido,ep,uid,ce,permitido);
-  } catch(e) { if(mesmaSessao(ep,uid))$("res").replaceChildren(el("div","msg","Não foi possível concluir a pesquisa. Tente novamente.")); }
-  finally { if(mesmaSessao(ep,uid)){searchPending=false;btn.disabled=false;btn.textContent = "Buscar melhor preço";} }
+    var data=r.data||{};
+    // A resposta pode vir de cache válido. Não rotular como consulta ao vivo quando não for.
+    var items=(data.ao_vivo===true||data.cache===true)&&Array.isArray(data.itens)?
+      data.itens.map(function(x){return catalogItem(x,pedido,data);}).filter(Boolean):[];
+    if(items.length){
+      catalogMerge(items,true);
+      try{engTrack=prepararEng(pedido,ep,uid,ce,permitido,items,data);}catch(e){engTrack=null;}
+      if(engTrack)registrarBuscaEng(engTrack);
+      $("catalog-status").textContent=data.cache===true?"Consulta recente recuperada do cache.":"Novas ofertas consultadas na web.";
+      if(data.aviso)$("catalog-status").textContent+=" "+data.aviso;
+    }else $("catalog-status").textContent=data.aviso||"Nenhum preço verificável retornado. As ofertas anteriores foram preservadas.";
+  }catch(e){if(mesmaSessao(ep,uid))$("catalog-status").textContent="Não foi possível concluir a pesquisa. Tente novamente.";}
+  finally{if(mesmaSessao(ep,uid)){searchPending=false;catalogControls();draw();}}
 };
 
-function render(data,pedido,ep,uid,ce,permitido) {
-  last = data || {};
-  all = (Array.isArray(last.itens) ? last.itens : []).filter(function (x) {
-    return x&&typeof x.produto==="string"&&x.produto.trim()&&Number.isInteger(Number(x.unidades))&&Number(x.unidades)>0&&Number.isFinite(Number(x.preco_total))&&Number(x.preco_total)>0;
-  }).map(function(x){return Object.assign({},x,{unidades:Number(x.unidades),preco_total:Number(x.preco_total)});});
-  all.forEach(function (x) {
-    x.pu = x.preco_total / x.unidades;
-    // Backend atual não consulta entrega. Não exibir frete/prazo como regionalizado.
-    x.gratis=false;x.fv=null;x.pt=null;x.prazo_dias=null;x.tamanho=pedido.tam;
-  });
-  resetResultFilters();
-  $("filtros").style.display = all.length ? "block" : "none";
-  try { engTrack = prepararEng(pedido,ep,uid,ce,permitido); } catch(e) { engTrack = null; }
-  draw();
-  if (engTrack) registrarBuscaEng(engTrack);
-}
 function draw() {
   try{
   var ord=$("ford").value,itens=matchResults(resultFilters,$("result-q").value);
@@ -1243,16 +1291,15 @@ function draw() {
   $("result-count").textContent=itens.length+(itens.length===1?" resultado":" resultados");
   renderActiveResults();
   var av = $("aviso"); av.innerHTML = "";
-  if(all.length)av.appendChild(el("div","meta","Preços consultados na web. Frete e estoque não verificados; confirme na loja."));
-  if (last.aviso) av.appendChild(el("div", "warn", last.aviso));
-  if(last.cache===true&&!last.aviso)av.appendChild(el("div","warn","Preços de consulta anterior. Confirme na loja."));
-  if (last.ao_vivo !== true && last.cache !== true) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
+  if(all.length)av.appendChild(el("div","meta","Preços consultados na web e sujeitos a alteração. Frete e estoque não verificados; confirme na loja."));
+  if(itens.some(function(x){return !catalogFresh(x);}))av.appendChild(el("div","warn","Consultas anteriores fora da validade do cache podem estar desatualizadas."));
   var res = $("res"); res.innerHTML = "";
-  if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhum preço com esses filtros. Ajuste ou limpe os filtros." : "Nenhum preço validado nesta pesquisa.")); return; }
-  prodRecommend(itens,res);
+  if (!itens.length) { res.appendChild(el("div", "msg", catalogBusy?"Carregando ofertas consultadas…":all.length?"Nenhuma oferta com esses filtros. Ajuste a seleção ou consulte novos preços.":"Nenhuma oferta recente disponível. Escolha tamanho e tipo e toque em Atualizar preços.")); return; }
+  var fresh=itens.filter(catalogFresh),comparable=itens.every(function(x){return catalogFresh(x)&&x.tamanho===itens[0].tamanho&&x.tipo===itens[0].tipo;});
+  prodRecommend(fresh,res);
   var maxpu = 0, minpu = Infinity;
   itens.forEach(function (x) { if (x.pu > maxpu) maxpu = x.pu; if (x.pu < minpu) minpu = x.pu; });
-  if (itens.length > 1 && (maxpu - minpu) * 100 >= 0.01) {
+  if (comparable && itens.length > 1 && (maxpu - minpu) * 100 >= 0.01) {
     var eco = el("div", "eco"); eco.appendChild(el("span", "coinb", "R$"));
     eco.appendChild(el("span", "", "Diferença potencial de " + brl((maxpu - minpu) * 100) + " a cada 100 fraldas entre os resultados exibidos."));
     res.appendChild(eco);
@@ -1267,9 +1314,10 @@ function draw() {
     }
     var it = el("div", "item"), l = el("div");
     var n = el("div", "name"); n.appendChild(el("span", "rank", (i + 1) + "º")); n.appendChild(document.createTextNode((x.marca || "") + " " + (x.produto || "")));
-    var m = el("div", "meta", [x.loja, x.tamanho, x.unidades + " un."].filter(Boolean).join(" · "));
+    var m = el("div", "meta", [x.loja, x.tamanho, x.tipo, x.unidades + " un."].filter(Boolean).join(" · "));
     if (x.gratis) m.appendChild(el("span", "tag", "frete grátis"));
     l.appendChild(n); l.appendChild(m);
+    l.appendChild(el("div",catalogFresh(x)?"meta":"warn",(catalogFresh(x)?"Consultado em ":"Preço anterior · ")+catalogTime(x)));
     if (x.observacao) l.appendChild(el("div", "meta", x.observacao));
     var fi = [];
     if (x.fv !== null && !x.gratis) fi.push("frete ~" + brl(x.fv));
@@ -1279,15 +1327,15 @@ function draw() {
     var p = el("div", "price"); p.appendChild(el("b", "", brl(x.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pacote " + brl(x.preco_total)));
     if (x.pt !== null && !x.gratis && x.fv > 0) p.appendChild(el("div", "meta", "com frete " + brl(x.pt) + "/un."));
     it.appendChild(l); it.appendChild(p); c.appendChild(it);
-    if (i === 0) c.insertBefore(el("div", "badge", ord === "total" ? "Menor preço do pacote" : "Menor preço por fralda"), it);
+    if (i === 0) c.insertBefore(el("div", "badge", ord === "total" ? "Menor pacote consultado" : "Menor preço consultado por fralda"), it);
     var sv = maxpu > 0 ? Math.round((maxpu - x.pu) / maxpu * 100) : 0;
-    if (itens.length > 1 && sv > 0) {
+    if (comparable && itens.length > 1 && sv > 0) {
       var ind = el("div", "ind"), f2 = document.createElement("i"); f2.style.width = Math.max(sv, 4) + "%"; ind.appendChild(f2);
       c.appendChild(ind); c.appendChild(el("div", "meta", sv + "% mais barata que a mais cara"));
     }
     if(shareAllowed()){
       // O botão é irmão do link de compra: compartilhar não aciona o link nem sua telemetria.
-      var wrap=el("article","share-real-wrap");wrap.appendChild(c);wrap.appendChild(makeShareButton(x,false,last));wrap.appendChild(prodFavButton(x));res.appendChild(wrap);
+      var wrap=el("article","share-real-wrap");wrap.appendChild(c);wrap.appendChild(makeShareButton(x,false,{cache:x.cache,ao_vivo:x.ao_vivo&&catalogFresh(x)}));wrap.appendChild(prodFavButton(x));res.appendChild(wrap);
     }else res.appendChild(c);
   });
   }finally{if(tourActive&&!tourNavigating)tourHighlight(false);}
@@ -1311,10 +1359,10 @@ function guideRecommendation(weight){
 }
 function renderSizeChips(){
   var out=$("size-chips");out.replaceChildren();
-  CAT_SIZES.forEach(function(size){
-    var b=el("button","cat-chip",size);b.type="button";
+  [""].concat(CAT_SIZES).forEach(function(size){
+    var label=size||"Todos",b=el("button","cat-chip",label);b.type="button";
     b.setAttribute("aria-pressed",String($("tam").value===size));
-    b.onclick=function(){ $("tam").value=size;renderSizeChips();var next=Array.from(out.children).find(function(n){return n.textContent===size;});if(next)next.focus(); };
+    b.onclick=function(){ $("tam").value=size;renderSizeChips();draw();var next=Array.from(out.children).find(function(n){return n.textContent===label;});if(next)next.focus(); };
     out.appendChild(b);
   });
 }
@@ -1329,7 +1377,7 @@ function renderSizeGuide(){
     var chips=el("div","guide-sizes");
     rec.sizes.forEach(function(size){
       var b=el("button","guide-size",size);b.type="button";b.setAttribute("aria-label","Selecionar tamanho "+size);
-      b.onclick=function(){if(!currentUserId||!$("size-guide").open)return;$("tam").value=size;closeSizeGuide();renderSizeChips();$("guide-open").focus();};chips.appendChild(b);
+      b.onclick=function(){if(!currentUserId||!$("size-guide").open)return;$("tam").value=size;closeSizeGuide();renderSizeChips();draw();$("guide-open").focus();};chips.appendChild(b);
     });out.appendChild(chips);
   }else{out.appendChild(el("p","meta","Nenhum tamanho disponível na busca para esta faixa. Consulte a tabela de cada modelo."));}
   rec.references.forEach(function(r){var line=el("div","guide-reference");line.append(el("strong","",r.name),el("span","",r.sizes.length?r.sizes.join(" · "):"Sem correspondência nesta tabela"));out.appendChild(line);});
@@ -1347,10 +1395,10 @@ function normResult(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u
 function emptyResultFilters(){return {brands:[],stores:[],min:null,max:null,units:null,total:null};}
 function copyResultFilters(f){return Object.assign({},f,{brands:f.brands.slice(),stores:f.stores.slice()});}
 function matchResults(f,q){
-  var words=normResult(q).split(/\s+/).filter(Boolean);
+  var words=normResult(q).split(/\s+/).filter(Boolean),size=$("tam").value,tipo=$("tipo").value,brand=f.brands.length?"":normResult($("marca").value);
   return all.filter(function(x){
-    var hay=normResult([x.produto,x.marca,x.loja,x.tamanho].join(" ")),cents=Math.round(x.pu*100);
-    return (!f.brands.length||f.brands.includes(normResult(x.marca)))&&(!f.stores.length||f.stores.includes(normResult(x.loja)))&&words.every(function(w){return w.length===1?hay.split(/[^a-z0-9]+/).includes(w):hay.includes(w);})&&(f.min===null||cents>=Math.round(f.min*100))&&(f.max===null||cents<=Math.round(f.max*100))&&(f.units===null||x.unidades>=f.units)&&(f.total===null||x.preco_total<=f.total);
+    var hay=normResult([x.produto,x.marca,x.loja,x.tamanho,x.tipo].join(" ")),cents=Math.round(x.pu*100);
+    return Date.parse(x.atualizado_em)>=Date.now()-CATALOG_AGE&&(!size||x.tamanho===size)&&(!tipo||x.tipo===tipo)&&(!brand||normResult(x.marca)===brand)&&(!f.brands.length||f.brands.includes(normResult(x.marca)))&&(!f.stores.length||f.stores.includes(normResult(x.loja)))&&words.every(function(w){return w.length===1?hay.split(/[^a-z0-9]+/).includes(w):hay.includes(w);})&&(f.min===null||cents>=Math.round(f.min*100))&&(f.max===null||cents<=Math.round(f.max*100))&&(f.units===null||x.unidades>=f.units)&&(f.total===null||x.preco_total<=f.total);
   });
 }
 function resultOptions(prop){
@@ -1408,11 +1456,11 @@ $("result-filter-open").onclick=function(){if(!currentUserId||!all.length||searc
 $("filter-close").onclick=closeFilterPanel;
 $("filter-panel").addEventListener("cancel",function(){resultDraft=null;});
 $("filter-clear").onclick=function(){if(resultDraft){resultDraft=emptyResultFilters();renderResultDraft();}};
-$("filter-apply").onclick=function(){if(!resultDraft)return;previewResultFilters();if(this.disabled)return;resultFilters=copyResultFilters(resultDraft);closeFilterPanel();draw();$("result-filter-open").focus();};
+$("filter-apply").onclick=function(){if(!resultDraft)return;previewResultFilters();if(this.disabled)return;resultFilters=copyResultFilters(resultDraft);if(resultFilters.brands.length)$("marca").value="";closeFilterPanel();draw();$("result-filter-open").focus();};
 Object.values(RESULT_FIELDS).forEach(function(id){$(id).addEventListener("input",previewResultFilters);});
 $("result-q").addEventListener("input",draw);
 $("ford").addEventListener("change",draw);
-$("result-clear").onclick=function(){resetResultFilters();draw();};
+$("result-clear").onclick=function(){resetResultFilters();$("tam").value="";$("tipo").value="";$("marca").value="";renderSizeChips();draw();};
 
 /* ---------- histórico ---------- */
 function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
@@ -1630,7 +1678,7 @@ function prodFavItem(x){var fields=[x.marca,x.produto,x.tamanho].map(function(v)
 function prodFavButton(x){var item=prodFavItem(x),b=el("button","outline","♡");b.type="button";function refresh(){try{var on=prodFavRead().some(function(f){return f.key===item.key;});b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Remover favorito":"Salvar favorito");}catch(e){b.disabled=true;}}b.onclick=function(){try{var d=prodFavRead(),i=d.findIndex(function(f){return f.key===item.key;});if(i>=0)d.splice(i,1);else{if(d.length>=100)throw Error();d.push(item);}prodFavWrite(d);refresh();}catch(e){b.textContent="Erro ao salvar";}};refresh();return b;}
 function prodFavRender(){var out=$("fav-list");out.replaceChildren();try{var d=prodFavRead();if(!d.length)out.appendChild(el("p","meta","Nenhum favorito salvo."));d.forEach(function(f){var row=el("div","card"),b=el("button","outline","Remover");b.type="button";b.onclick=function(){try{prodFavWrite(prodFavRead().filter(function(x){return x.key!==f.key;}));prodFavRender();}catch(e){$("fav-status").textContent="Não foi possível remover.";}};row.append(el("p","",f.label),b);out.appendChild(row);});}catch(e){$("fav-status").textContent="Favoritos locais indisponíveis.";}}
 $("n-fav").onclick=function(){showTab("fav");};
-function prodRecommend(items,out){if(!items.length)return;var groups=new Map();items.forEach(function(x){var k=prodFavItem(x).key;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});var best=null;groups.forEach(function(g){if(g.length<2)return;var sorted=g.slice().sort(function(a,b){return a.pu-b.pu;});var delta=sorted[sorted.length-1].pu-sorted[0].pu;if(delta>0&&(!best||delta>best.delta))best={x:sorted[0],delta:delta};});if(!best)return;var card=el("div","card");card.append(el("strong","","Oportunidade nesta busca"),el("p","",prodFavItem(best.x).label+" · "+best.x.loja+" · "+brl(best.x.pu)+"/un."),el("p","meta","Diferença de "+brl(best.delta*100)+" a cada 100 unidades frente à oferta mais cara do mesmo produto e tamanho nesta busca. Frete e estoque não confirmados."));out.appendChild(card);}
+function prodRecommend(items,out){if(!items.length)return;var groups=new Map();items.forEach(function(x){var k=prodFavItem(x).key+"|"+x.tipo;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});var best=null;groups.forEach(function(g){if(g.length<2)return;var sorted=g.slice().sort(function(a,b){return a.pu-b.pu;});var delta=sorted[sorted.length-1].pu-sorted[0].pu;if(delta>0&&(!best||delta>best.delta))best={x:sorted[0],delta:delta};});if(!best)return;var card=el("div","card");card.append(el("strong","","Oportunidade nas ofertas consultadas"),el("p","",prodFavItem(best.x).label+" · "+best.x.loja+" · "+brl(best.x.pu)+"/un."),el("p","meta","Diferença de "+brl(best.delta*100)+" a cada 100 unidades frente à oferta mais cara do mesmo produto e tamanho, entre as consultas recentes. Frete e estoque não confirmados."));out.appendChild(card);}
 function prodNoticeRender(){var out=$("notice-list");out.replaceChildren();try{var d=prodStockRead(),count=0;d.profiles.forEach(function(p){prodStockSizes.forEach(function(size){var e=p.entries[size];if(!e||!Number.isFinite(e.daily)||e.daily<=0||!Number.isFinite(e.qty)||!Number.isFinite(e.limit))return;var elapsed=Math.max(0,Math.floor((Date.parse(today()+"T00:00:00Z")-Date.parse(e.date+"T00:00:00Z"))/86400000)),remaining=Math.max(0,e.qty-e.daily*elapsed),days=remaining/e.daily;if(!Number.isFinite(days)||days>e.limit)return;count++;var row=el("div","card"),b=el("button","outline","Revisar estoque");b.type="button";b.onclick=function(){showTab("stock");$("stock-profile").value=p.id;prodStockRender();};row.append(el("strong","",p.label+" · "+size),el("p","",remaining+" fraldas estimadas · "+days.toFixed(1)+" dias restantes"),b);out.appendChild(row);});});if(!count)out.appendChild(el("p","meta","Nenhuma reposição urgente estimada. Mantenha suas contagens atualizadas."));}catch(e){out.appendChild(el("p","warn","Não foi possível consultar o estoque local."));}}
 $("n-notice").onclick=function(){showTab("notice");};
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&currentUserId&&$("v-notice").style.display==="block")prodNoticeRender();});
