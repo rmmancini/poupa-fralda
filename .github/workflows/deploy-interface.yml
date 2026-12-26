@@ -46,6 +46,7 @@ jobs:
           cp producao/admin.html public/
           cp producao/*.png public/
           cp producao/manifest.webmanifest public/
+          cp testes/manifest-teste.webmanifest testes/sw-teste.js public/
 
           python3 - <<'PY'
           from pathlib import Path
@@ -91,6 +92,16 @@ jobs:
           Path("public/admin-teste.html").write_text(crm)
 
           assert Path("public/admin.html").read_bytes() == Path("producao/admin.html").read_bytes()
+          assert Path("public/index.html").read_bytes() == Path("producao/index.html").read_bytes()
+          assert Path("public/manifest.webmanifest").read_bytes() == Path("producao/manifest.webmanifest").read_bytes()
+          for icon in Path("producao").glob("*.png"):
+              assert Path("public", icon.name).read_bytes() == icon.read_bytes()
+          assert "manifest-teste.webmanifest" in html
+          assert "sw-teste.js" in html
+          import json
+          m = json.loads(Path("public/manifest-teste.webmanifest").read_text())
+          assert m["scope"] == m["start_url"] == "./teste.html"
+          assert all(Path("public", i["src"]).is_file() for i in m["icons"])
           PY
 
       - name: Validar interfaces
@@ -115,6 +126,7 @@ jobs:
           node --check /tmp/teste.js
           node --check /tmp/admin.js
           node --check /tmp/admin-teste.js
+          node --check public/sw-teste.js
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5
