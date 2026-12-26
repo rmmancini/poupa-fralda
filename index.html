@@ -518,6 +518,19 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 #sync-panel .sync-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 #sync-panel .sync-actions button{min-height:44px;padding:8px;font-size:13px;white-space:normal;margin:0}
 @media(max-width:340px){#sync-panel .sync-actions{grid-template-columns:1fr}}
+</style><style>
+#n-alert{position:relative}
+#notice-badge{position:absolute;top:2px;right:2px;padding:2px 4px;min-width:17px;line-height:15px;border-radius:12px;background:#b62756;color:white;font-weight:700;font-size:10px;border:1px solid white;text-align:center;box-sizing:border-box}
+.notice-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.notice-overview button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;justify-content:center;background:white;border:1px solid #dfe5e2;border-radius:13px;color:var(--tx);padding:10px;font-size:12px;min-height:68px;text-align:left;margin:0}
+.notice-overview strong{font-size:22px;color:var(--ac)}
+.notice-overview button[disabled]{opacity:.75;cursor:default}
+#notice-stock-panel summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between}
+#notice-stock-panel summary::after{content:"+";color:var(--ac)}
+#notice-stock-panel[open] summary::after{content:"−"}
+#notice-stock-list .notice-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-top:1px solid #dfe5e2}
+#notice-stock-list .notice-row>div{min-width:0;overflow-wrap:anywhere}
+#notice-stock-list .notice-row button{width:auto;min-height:44px;flex:none;padding:8px;margin:0}
 </style></head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -644,11 +657,11 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div aria-live="polite" aria-atomic="true"><h2 id="tour-title" tabindex="-1"></h2><p id="tour-text"></p></div>
 <div class="tour-controls"><button id="tour-prev" type="button" class="outline">Anterior</button><button id="tour-next" type="button">Próximo</button></div>
 </section>
-<div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden aria-label="Filtros" title="Filtros"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--card)"/><circle cx="15" cy="17" r="2.5" fill="var(--card)"/></svg></button><button id="n-busca" class="tab on" aria-label="Busca IA" title="Busca IA"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-alert" class="tab" hidden aria-label="Alertas" title="Alertas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><button id="n-hist" class="tab" aria-label="Histórico" title="Histórico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2"/></svg></button><button id="guide-open" class="tab" type="button" aria-haspopup="dialog" hidden aria-label="Guia de tamanho" title="Guia de tamanho"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v5m5-5v3m5-3v5"/></svg></button><button id="n-econ" class="tab" type="button" hidden aria-label="Economia" title="Economia"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15v2m5-7v7m5-11v11"/></svg></button><button id="n-stock" class="tab" type="button" hidden aria-label="Estoque" title="Estoque"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v13H3zM3 7h18M12 3v4M8 12h8"/></svg></button></div>
+<div class="tabs" id="app-tabs"><button id="n-cat" class="tab" hidden aria-label="Filtros" title="Filtros"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--card)"/><circle cx="15" cy="17" r="2.5" fill="var(--card)"/></svg></button><button id="n-busca" class="tab on" aria-label="Busca IA" title="Busca IA"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-alert" class="tab" hidden aria-label="Alertas" title="Alertas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notice-badge" hidden aria-hidden="true"></span></button><button id="n-hist" class="tab" aria-label="Histórico" title="Histórico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2"/></svg></button><button id="guide-open" class="tab" type="button" aria-haspopup="dialog" hidden aria-label="Guia de tamanho" title="Guia de tamanho"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v5m5-5v3m5-3v5"/></svg></button><button id="n-econ" class="tab" type="button" hidden aria-label="Economia" title="Economia"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15v2m5-7v7m5-11v11"/></svg></button><button id="n-stock" class="tab" type="button" hidden aria-label="Estoque" title="Estoque"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v13H3zM3 7h18M12 3v4M8 12h8"/></svg></button></div>
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes V3.9 · prévia parcial</strong> · Catálogo fictício. Sincronização manual em teste. Avisos externos e monitoramento regional/automático ainda indisponíveis.</div>
+<div class="demo-note"><strong>Ambiente de testes V3.9 · prévia parcial</strong> · Catálogo fictício. Sincronização manual e central de avisos no app. Avisos externos e monitoramento regional/automático ainda indisponíveis.</div>
 
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
@@ -694,8 +707,13 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 </section>
 
 <section id="v-alert" style="display:none" aria-labelledby="alert-heading">
-<h1 id="alert-heading">Seus alertas de preço</h1>
-<p class="meta">Seus alertas de teste ficam salvos na sua conta. Eles são avaliados ao salvar o alvo e ao simular nova verificação. Não há monitoramento automático nem envio de notificações.</p>
+<h1 id="alert-heading">Central de avisos</h1>
+<p class="meta">Acompanhe as reposições estimadas neste aparelho e os preços-alvo do catálogo fictício. Não há envio externo, monitoramento automático de preços ou avisos com o app fechado.</p>
+<div id="notice-overview" class="notice-overview"></div>
+<p id="notice-status" class="meta" role="status"></p>
+<details class="card" id="notice-stock-panel"><summary>Reposição de estoque</summary><div id="notice-stock-list"></div></details>
+<h2 id="notice-price-title" class="h2" tabindex="-1">Seus alertas de preço</h2>
+<p class="meta">Alertas de teste salvos na conta, avaliados ao salvar o alvo ou simular nova verificação.</p>
 <p id="alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="alert-reload" class="lnk" type="button">Atualizar alertas</button>
 <div class="alert-stat" id="alert-stats" role="group" aria-label="Filtrar alertas por situação"></div>
 <p class="meta" id="alert-view-label"></p>
@@ -847,7 +865,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();resetSyncUI();
+  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();resetSyncUI();resetNotices();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -1945,6 +1963,7 @@ function alertForm(k,surface){
   var row=el("div","row");row.append(save,cancel);form.append(label,input,status,row);return form;
 }
 function drawAlerts(){
+  renderNotices();
   var out=$("alert-results"),stats=$("alert-stats");out.replaceChildren();stats.replaceChildren();
   $("alert-view-label").textContent="";$("alert-feedback").textContent=alertFeedback;$("cat-alert-feedback").textContent=alertFeedback;
   $("alert-reload").disabled=!alertAllowed()||alertBusy;
@@ -2069,6 +2088,7 @@ function showTab(t) {
   if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); syncStockPurchaseOption(true); renderHist(); }
   if (t === "econ") loadEconomy();
   if (t === "stock") { renderFamily();renderStock(); fillStockForm($("stock-size").value); refreshPlan(); syncRender(); }
+  renderNotices();
 }
 $("n-busca").onclick = function () { showTab("busca"); };
 $("n-hist").onclick = function () { showTab("hist"); };
@@ -2336,7 +2356,7 @@ function fillStockForm(size){
   $("stock-form-status").textContent="";$("stock-save").disabled=!state.ok;
 }
 function renderStock(){
-  syncRender();
+  syncRender();renderNotices();
   var out=$("stock-list"),status=$("stock-status");out.replaceChildren();status.textContent="";
   if(!stockAllowed())return;
   var state=stockRead();$("stock-save").disabled=!state.ok;
@@ -2390,6 +2410,7 @@ function stockAddConfirmedPurchase(size,units,purchaseDate){
   state.entries[size]={qty:qty,daily:old.daily,threshold:old.threshold,date:today()};
   var ok=stockWrite(state.entries);
   if(ok&&$("v-stock").style.display==="block"){renderStock();fillStockForm($("stock-size").value);refreshPlan();}
+  if(ok)renderNotices();
   return ok;
 }
 $("n-stock").onclick=function(){showTab("stock");};
@@ -2859,6 +2880,76 @@ async function syncDelete(){
 }
 $("sync-panel").addEventListener("toggle",syncRender);$("sync-check").onclick=syncCheck;$("sync-send").onclick=syncSend;$("sync-receive").onclick=syncReceive;$("sync-delete").onclick=syncDelete;
 window.addEventListener("storage",function(e){if(stockAllowed()&&$("sync-panel").open)syncRender();});
+
+
+/* V3.5 — central de avisos no app: nenhum envio externo, nenhum agendamento remoto. */
+var noticeDay="";
+function noticeStockRows(scopes,day){
+  var rows=[],unavailable=0;
+  scopes.forEach(function(scope){
+    if(!scope||!syncObj(scope.entries)||Object.keys(scope.entries).some(function(k){return !CAT_SIZES.includes(k)||!stockValidEntry(scope.entries[k]);})){unavailable++;return;}
+    CAT_SIZES.forEach(function(size){
+      var r=scope.entries[size];if(!r)return;
+      var f=stockForecast(r,day);if(!f||!f.low)return;
+      rows.push({scope:scope.id,label:scope.label,size:size,remaining:f.remaining,days:f.days,threshold:r.threshold});
+    });
+  });
+  rows.sort(function(a,b){return a.days-b.days||a.label.localeCompare(b.label,"pt-BR")||CAT_SIZES.indexOf(a.size)-CAT_SIZES.indexOf(b.size);});
+  return {rows:rows,unavailable:unavailable};
+}
+function noticeReadStock(){
+  if(!stockAllowed())return {rows:[],unavailable:1};
+  var uid=currentUserId,family=familyRead(),scopes=[{id:"",label:"Casa (estoque geral)"}];
+  if(family.ok)family.profiles.forEach(function(p){scopes.push({id:p.id,label:p.label});});
+  scopes.forEach(function(scope){try{scope.entries=syncLocalJSON(syncScoped(stockBaseKey(uid),scope.id),{version:1,entries:{}}).entries;}catch(e){scope.entries=null;}});
+  var result=noticeStockRows(scopes,today());if(!family.ok)result.unavailable++;
+  return result;
+}
+function noticePriceRows(list,ready){
+  return ready?list.filter(function(a){return a&&a.status==="disparado"&&Number.isInteger(a.alvo_centavos)&&a.alvo_centavos>0&&Number.isInteger(a.atingido_centavos)&&a.atingido_centavos>0&&a.atingido_centavos<=a.alvo_centavos; }):[];
+}
+function resetNotices(){
+  noticeDay="";$("notice-badge").hidden=true;$("notice-badge").textContent="";
+  $("n-alert").setAttribute("aria-label","Alertas");$("n-alert").title="Alertas";
+  ["notice-overview","notice-status","notice-stock-list"].forEach(function(id){$(id).replaceChildren();});$("notice-stock-panel").open=false;
+}
+function noticeTile(value,label,onClick,disabled){
+  var b=el("button");b.type="button";b.disabled=!!disabled;b.append(el("strong","",String(value)),el("span","",label));b.onclick=onClick;return b;
+}
+function noticeOpenStock(row,ep,uid){
+  if(!mesmaSessao(ep,uid)||!stockAllowed())return;
+  var current=noticeReadStock().rows.find(function(x){return x.scope===row.scope&&x.size===row.size;});
+  if(!current){renderNotices();$("notice-status").textContent="A estimativa mudou. Revise a central de avisos.";return;}
+  showTab("stock");switchFamily(row.scope);openPlan(row.size);
+}
+function renderNotices(){
+  if(!stockAllowed())return;
+  var ep=sessionEpoch,uid=currentUserId,result=noticeReadStock(),price=noticePriceRows(Array.from(demoAlerts.values()),alertReady),count=result.rows.length+price.length;
+  noticeDay=today();var badge=$("notice-badge"),button=$("n-alert");badge.hidden=!count;badge.textContent=count>99?"99+":String(count);
+  var label="Alertas"+(count?" · "+count+" pendência(s) verificadas":"");button.setAttribute("aria-label",label);button.title=label;
+  var overview=$("notice-overview"),list=$("notice-stock-list"),panel=$("notice-stock-panel"),status=$("notice-status");
+  overview.replaceChildren();list.replaceChildren();
+  var priceLabel=alertReady?price.length:"—";
+  overview.append(noticeTile(result.rows.length,"Reposição estimada",function(){panel.open=true;panel.scrollIntoView({block:"nearest",behavior:"smooth"});},false),
+    noticeTile(priceLabel,"Preços-alvo atingidos (teste)",function(){if(!mesmaSessao(ep,uid)||!alertReady)return;alertView="disparado";closeAlertEditor();drawAlerts();$("notice-price-title").focus();$("notice-price-title").scrollIntoView({block:"start",behavior:"smooth"});},!alertReady));
+  var notes=[];if(result.unavailable)notes.push("Parte do estoque local está indisponível. O número considera somente dados válidos.");else if(!result.rows.length)notes.push("Nenhuma reposição estimada no limite cadastrado.");
+  if(!alertReady)notes.push(alertBusy?"Consultando alertas da conta…":"Alertas de preço indisponíveis; use Atualizar alertas.");
+  if(notes.length)status.textContent=notes.join(" ");else status.textContent="As quantidades de estoque são estimativas, não contagens físicas.";
+  if(!result.rows.length){list.appendChild(el("p","meta",result.unavailable?"Não foi possível verificar todo o estoque local.":"Sem reposição urgente estimada. Configure estoques e consumo em Meu estoque."));return;}
+  result.rows.forEach(function(row){
+    var item=el("div","notice-row"),info=el("div"),title=el("strong","",row.label+" · "+row.size);
+    info.append(title,el("p","meta",stockQtyText(row.remaining)+" un. estimadas · "+(row.days===0?"sem saldo previsto":stockDaysText(row.days)+" de duração")+" · limite "+row.threshold+" d"));
+    var action=stockButton("Planejar","outline",function(){noticeOpenStock(row,ep,uid);});action.setAttribute("aria-label","Planejar reposição de "+row.label+", tamanho "+row.size);
+    item.append(info,action);list.appendChild(item);
+  });
+}
+function noticeStorageKey(k,uid){
+  var stock=stockBaseKey(uid);return k===null||k===familyKey(uid)||k===stock||(typeof k==="string"&&k.startsWith(stock+":profile:"));
+}
+window.addEventListener("storage",function(e){if(stockAllowed()&&noticeStorageKey(e.key,currentUserId))renderNotices();});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&stockAllowed())renderNotices();});
+window.addEventListener("focus",function(){if(stockAllowed())renderNotices();});
+window.setInterval(function(){if(document.visibilityState==="visible"&&stockAllowed()&&noticeDay!==today())renderNotices();},60000);
 
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
