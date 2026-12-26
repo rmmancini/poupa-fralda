@@ -1,0 +1,37 @@
+begin;
+do $$
+declare active_id uuid; other_id uuid:=gen_random_uuid(); result jsonb; denied boolean; affected int;
+begin
+ select user_id into strict active_id from public.poupa_premium_teste_v39_entitlements where status='active' and paid_from<=now() and paid_through>now();
+ if has_table_privilege('anon','public.poupa_alertas_premium_teste_v39','select') or has_table_privilege('anon','public.poupa_estoque_premium_teste_v39','select') or has_function_privilege('anon','public.poupa_premium_teste_v39_manage(text,text,integer,integer,integer,integer)','execute') then raise exception 'anon privileges'; end if;
+ perform set_config('request.jwt.claim.sub',active_id::text,true);
+ execute 'set local role authenticated';
+ result:=public.poupa_premium_teste_v39_manage('save_alert','m80',100);
+ if not exists(select 1 from jsonb_array_elements(result->'alerts') a where a->>'offer_id'='m80' and a->>'reached'='true' and a->>'target_cents'='100') then raise exception 'alert incorrect'; end if;
+ result:=public.poupa_premium_teste_v39_manage('save_alert','m80',80);
+ if not exists(select 1 from jsonb_array_elements(result->'alerts') a where a->>'offer_id'='m80' and a->>'reached'='false') then raise exception 'alert update incorrect'; end if;
+ result:=public.poupa_premium_teste_v39_manage('save_stock','M',null,30,6,7);
+ if not exists(select 1 from jsonb_array_elements(result->'stock') s where s->>'size'='M' and s->>'estimated_units'='30' and s->>'days_remaining'='5' and s->>'needs_reorder'='true') then raise exception 'stock calculation incorrect'; end if;
+ result:=public.poupa_premium_teste_v39_manage('read');
+ if jsonb_typeof(result->'alerts')<>'array' or jsonb_typeof(result->'stock')<>'array' then raise exception 'read missing'; end if;
+ denied:=false;begin perform public.poupa_premium_teste_v39_manage('save_stock','M',null,15,0,7);exception when invalid_parameter_value then denied:=true;end;if not denied then raise exception 'zero consumption accepted'; end if;
+ denied:=false;begin insert into public.poupa_alertas_premium_teste_v39(user_id,offer_id,target_cents) values(other_id,'g64',100);exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'cross account insert'; end if;
+ denied:=false;begin update public.poupa_estoque_premium_teste_v39 set user_id=other_id where user_id=active_id and size='M';exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'ownership change'; end if;
+ execute 'reset role';
+ perform set_config('request.jwt.claim.sub',other_id::text,true);
+ execute 'set local role authenticated';
+ if exists(select 1 from public.poupa_alertas_premium_teste_v39) or exists(select 1 from public.poupa_estoque_premium_teste_v39) then raise exception 'cross account or free data leaked'; end if;
+ update public.poupa_estoque_premium_teste_v39 set units=999;get diagnostics affected=row_count;if affected<>0 then raise exception 'free direct update'; end if;
+ denied:=false;begin perform public.poupa_premium_teste_v39_manage('read');exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'free RPC read'; end if;
+ denied:=false;begin perform public.poupa_premium_teste_v39_manage('save_alert','m80',100);exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'free RPC write'; end if;
+ execute 'reset role';
+ perform set_config('request.jwt.claim.sub',active_id::text,true);
+ execute 'set local role authenticated';
+ result:=public.poupa_premium_teste_v39_manage('delete_alert','m80');
+ if exists(select 1 from jsonb_array_elements(result->'alerts') a where a->>'offer_id'='m80') then raise exception 'alert not removed'; end if;
+ result:=public.poupa_premium_teste_v39_manage('delete_stock','M');
+ if exists(select 1 from jsonb_array_elements(result->'stock') s where s->>'size'='M') then raise exception 'stock not removed'; end if;
+ execute 'reset role';
+end $$;
+rollback;
+select 'PASS: alert CRUD, threshold, stock CRUD, projected consumption, validation, free read/write denial, anonymous denial, cross-account isolation, ownership immutable; rolled back' as result;
