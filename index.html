@@ -511,6 +511,13 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 #fav-preferences .fav-fields select{width:100%;min-height:44px}
 #fav-missing .fav-missing-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid #dfe5e2}
 #fav-missing button{min-height:44px;width:auto;flex:none}
+</style><style>
+#sync-panel summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between}
+#sync-panel summary::after{content:"+";color:var(--ac)}
+#sync-panel[open] summary::after{content:"−"}
+#sync-panel .sync-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#sync-panel .sync-actions button{min-height:44px;padding:8px;font-size:13px;white-space:normal;margin:0}
+@media(max-width:340px){#sync-panel .sync-actions{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -641,13 +648,13 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes V3.9 · prévia parcial</strong> · Catálogo fictício. Sincronização, avisos externos e monitoramento regional/automático ainda indisponíveis.</div>
+<div class="demo-note"><strong>Ambiente de testes V3.9 · prévia parcial</strong> · Catálogo fictício. Sincronização manual em teste. Avisos externos e monitoramento regional/automático ainda indisponíveis.</div>
 
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
 <div id="fav-switch" role="group" aria-label="Visualização do catálogo"><button id="fav-all" type="button" class="outline" aria-pressed="true">Todas as ofertas</button><button id="fav-only" type="button" class="outline" aria-pressed="false">Favoritos</button></div>
 <p id="fav-feedback" class="meta" role="status" aria-live="polite"></p>
-<details id="fav-preferences" class="card" hidden><summary>Minhas preferências</summary><p class="meta">Salvas nesta conta e navegador, sem sincronização. Aplique para filtrar os exemplos.</p><div class="fav-fields"><div><label for="fav-size">Tamanho</label><select id="fav-size"><option value="">Todos</option><option>RN</option><option>P</option><option>M</option><option>G</option><option>XG</option><option>XXG</option></select></div><div><label for="fav-brand">Marca</label><select id="fav-brand"><option value="">Todas</option></select></div></div><button id="fav-pref-save" type="button" class="outline">Salvar preferências</button><button id="fav-pref-apply" type="button">Aplicar na busca</button></details>
+<details id="fav-preferences" class="card" hidden><summary>Minhas preferências</summary><p class="meta">Salvas localmente por padrão; sincronização opcional em Meu estoque. Aplique para filtrar os exemplos.</p><div class="fav-fields"><div><label for="fav-size">Tamanho</label><select id="fav-size"><option value="">Todos</option><option>RN</option><option>P</option><option>M</option><option>G</option><option>XG</option><option>XXG</option></select></div><div><label for="fav-brand">Marca</label><select id="fav-brand"><option value="">Todas</option></select></div></div><button id="fav-pref-save" type="button" class="outline">Salvar preferências</button><button id="fav-pref-apply" type="button">Aplicar na busca</button></details>
 <div id="fav-missing" hidden></div>
 <div class="cat-searchline" id="cat-searchline"><label class="visually-hidden" for="cat-q">Buscar produto, marca ou loja</label><input id="cat-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="cat-open-filters" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
 <div class="cat-switch" id="cat-categorias" aria-label="Categoria"><button class="cat-chip" type="button" data-cat="fralda" aria-pressed="true">Fraldas</button><button class="cat-chip" type="button" data-cat="lenco" aria-pressed="false">Lenços</button></div>
@@ -761,9 +768,17 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-stock" style="display:none" aria-labelledby="stock-title">
 <div class="catalog-head"><h1 id="stock-title">Meu estoque</h1></div>
-<p class="stock-note">Dados neste navegador, separados por conta, sem sincronização. Alertas aqui no app; sem notificações externas.</p>
+<p class="stock-note">Dados locais por padrão, separados por conta. Sincronização manual opcional. Alertas aqui no app; sem notificações externas.</p>
 <div class="card" id="family-card"><label for="family-active">Estoque de</label><select id="family-active"><option value="">Casa (estoque geral)</option></select><p class="meta" id="family-note">O estoque geral existente permanece separado de cada perfil. Não some estoques duplicados.</p>
-<details id="family-manage"><summary>Gerenciar perfis</summary><p class="meta">Use um apelido ou identificação genérica, sem data de nascimento ou outros dados pessoais. Perfis locais neste navegador.</p><label for="family-label">Identificação</label><input id="family-label" maxlength="40" placeholder="Ex.: Criança 1"><div class="stock-actions"><button id="family-add" type="button">Adicionar perfil</button><button id="family-remove" type="button" class="outline" disabled>Remover perfil selecionado</button></div></details><p id="family-status" class="meta" role="status" aria-live="polite"></p></div>
+<details id="family-manage"><summary>Gerenciar perfis</summary><p class="meta">Use um apelido ou identificação genérica, sem data de nascimento ou outros dados pessoais. Perfis locais por padrão; podem ser incluídos na sincronização manual.</p><label for="family-label">Identificação</label><input id="family-label" maxlength="40" placeholder="Ex.: Criança 1"><div class="stock-actions"><button id="family-add" type="button">Adicionar perfil</button><button id="family-remove" type="button" class="outline" disabled>Remover perfil selecionado</button></div></details><p id="family-status" class="meta" role="status" aria-live="polite"></p></div>
+<details class="card" id="sync-panel">
+<summary>Sincronização em nuvem</summary>
+<p class="meta">Teste opcional: envie uma cópia de estoque, favoritos, perfis (apelidos) e listas para sua conta. Compras registradas e alertas já usam seus próprios dados de conta e não são alterados aqui.</p>
+<p class="meta">O envio ou restauração substitui a cópia de destino inteira, com sua confirmação. Não há sincronização automática, combinação de conflitos nem histórico de cópias.</p>
+<p id="sync-local" class="meta"></p><p id="sync-cloud" class="meta"></p>
+<div class="sync-actions"><button id="sync-check" class="outline" type="button">Consultar nuvem</button><button id="sync-send" type="button" disabled>Enviar cópia</button><button id="sync-receive" class="outline" type="button" disabled>Restaurar neste aparelho</button><button id="sync-delete" class="outline" type="button" disabled>Excluir cópia na nuvem</button></div>
+<p id="sync-status" class="meta" role="status" aria-live="polite"></p>
+</details>
 <p id="stock-status" class="meta" role="status" aria-live="polite"></p>
 <div id="stock-list"></div>
 <details class="card" id="plan-panel">
@@ -832,7 +847,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();
+  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();resetSyncUI();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -2053,7 +2068,7 @@ function showTab(t) {
   });
   if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); syncStockPurchaseOption(true); renderHist(); }
   if (t === "econ") loadEconomy();
-  if (t === "stock") { renderFamily();renderStock(); fillStockForm($("stock-size").value); refreshPlan(); }
+  if (t === "stock") { renderFamily();renderStock(); fillStockForm($("stock-size").value); refreshPlan(); syncRender(); }
 }
 $("n-busca").onclick = function () { showTab("busca"); };
 $("n-hist").onclick = function () { showTab("hist"); };
@@ -2321,6 +2336,7 @@ function fillStockForm(size){
   $("stock-form-status").textContent="";$("stock-save").disabled=!state.ok;
 }
 function renderStock(){
+  syncRender();
   var out=$("stock-list"),status=$("stock-status");out.replaceChildren();status.textContent="";
   if(!stockAllowed())return;
   var state=stockRead();$("stock-save").disabled=!state.ok;
@@ -2384,7 +2400,7 @@ $("h-data").addEventListener("change",function(){syncStockPurchaseOption(true);}
 window.addEventListener("storage",function(e){
   if(!stockAllowed()||(e.key!==stockKey(currentUserId)&&e.key!==planKey(currentUserId)&&e.key!==null))return;
   if($("v-stock").style.display==="block"){renderStock();refreshPlan();}
-  syncStockPurchaseOption(false);
+  syncStockPurchaseOption(false);syncRender();
 });
 
 
@@ -2524,7 +2540,7 @@ function savePlan(){
   if(!planWrite(state.items)){status.textContent="Não foi possível salvar a lista neste navegador.";return;}
   status.textContent="Quantidade planejada salva na lista (substitui o item anterior deste tamanho).";refreshPlan();
 }
-function refreshPlan(){if(!stockAllowed()||!$("plan-panel").open)return;renderPlan();renderPlanList();}
+function refreshPlan(){if(!stockAllowed()||!$("plan-panel").open)return;renderPlan();renderPlanList();syncRender();}
 function openPlan(size){
   if(!stockAllowed()||!CAT_SIZES.includes(size))return;
   if($("plan-size").value!==size){$("plan-size").value=size;invalidatePlanHistory();}
@@ -2704,6 +2720,145 @@ function renderSmart(){
   box.appendChild(stockButton("Abrir busca de preços","outline",function(){if(!stockAllowed())return;$("tam").value=cur.size;showTab("busca");}));
   out.appendChild(box);
 }
+
+
+/* V3.4 — cópia opcional por conta, escrita condicional com token único; sem mesclar ou transferir dados automaticamente. */
+var SYNC_TABLE="poupa_sync_teste_v34",syncRemote=undefined,syncBusy=false,syncGeneration=0;
+function syncObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
+function syncUuid(v){return typeof v==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);}
+function syncSizeMap(source,kind){
+  if(!syncObj(source))throw Error("format");
+  var out={};if(Object.keys(source).some(function(k){return !CAT_SIZES.includes(k);}))throw Error("size");
+  CAT_SIZES.forEach(function(k){if(!Object.prototype.hasOwnProperty.call(source,k))return;var v=source[k];
+    if(kind==="stock"){if(!stockValidEntry(v))throw Error("stock");out[k]={qty:v.qty,daily:v.daily,threshold:v.threshold,date:v.date};}
+    else{if(!v||typeof v.date!=="string"||!planEntryValid(v))throw Error("plan");out[k]={days:v.days,units:v.units,date:v.date,done:v.done};}
+  });return out;
+}
+function syncNormalize(x){
+  if(!syncObj(x)||x.version!==1||!Array.isArray(x.profiles)||x.profiles.length>8||!Array.isArray(x.scopes)||!favValid(x.favorites))throw Error("format");
+  var profiles=x.profiles.map(function(p){if(!validFamilyProfile(p)||!syncUuid(p.id))throw Error("profile");return {id:p.id,label:p.label};});
+  if(new Set(profiles.map(function(p){return p.id;})).size!==profiles.length)throw Error("profile");
+  var ids=[""].concat(profiles.map(function(p){return p.id;}));
+  if(x.scopes.length!==ids.length||x.scopes.some(function(p){return !syncObj(p)||!ids.includes(p.id);}))throw Error("scope");
+  var scopes=ids.map(function(id){
+    var matches=x.scopes.filter(function(p){return p.id===id;});if(matches.length!==1)throw Error("scope");
+    var r=matches[0];return {id:id,stock:syncSizeMap(r.stock,"stock"),plan:syncSizeMap(r.plan,"plan")};
+  });
+  var f=x.favorites,p={version:1,profiles:profiles,favorites:{items:f.items.slice(),pref:{size:f.pref.size,brand:f.pref.brand}},scopes:scopes};
+  if(new TextEncoder().encode(JSON.stringify(p)).length>200000)throw Error("size");
+  return p;
+}
+function syncLocalJSON(key,fallback){
+  var raw=localStorage.getItem(key);if(raw===null)return fallback;
+  var value=JSON.parse(raw);if(!syncObj(value)||value.version!==1)throw Error("local");return value;
+}
+function syncScoped(base,id){return base+(id?":profile:"+id:"");}
+function syncLocal(uid){
+  if(!stockAllowed()||uid!==currentUserId)throw Error("session");
+  var fam=syncLocalJSON(familyKey(uid),{version:1,profiles:[]}),fav=syncLocalJSON(favKey(uid),{version:1,items:[],pref:{size:"",brand:""}});
+  if(!Array.isArray(fam.profiles)||fam.profiles.length>8||!fam.profiles.every(function(p){return validFamilyProfile(p)&&syncUuid(p.id);}))throw Error("profile");
+  var ids=[""].concat(fam.profiles.map(function(p){return p.id;}));
+  var scopes=ids.map(function(id){return {id:id,stock:syncLocalJSON(syncScoped(stockBaseKey(uid),id),{version:1,entries:{}}).entries,plan:syncLocalJSON(syncScoped(planBaseKey(uid),id),{version:1,items:{}}).items};});
+  return syncNormalize({version:1,profiles:fam.profiles,favorites:fav,scopes:scopes});
+}
+function syncRow(r){
+  if(r===null)return null;
+  if(!r||!Number.isSafeInteger(r.revision)||r.revision<1||r.revision>2147483647||!syncUuid(r.version_token))throw Error("row");
+  return {revision:r.revision,token:r.version_token,payload:syncNormalize(r.payload)};
+}
+function syncText(p){var n=0,m=0;p.scopes.forEach(function(s){n+=Object.keys(s.stock).length;m+=Object.keys(s.plan).length;});return p.profiles.length+" perfil(is), "+n+" controle(s) de estoque, "+m+" item(ns) de lista e "+p.favorites.items.length+" favorito(s)";}
+function syncEqual(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function syncKeys(uid){
+  var stock=stockBaseKey(uid),plan=planBaseKey(uid),keys=[familyKey(uid),favKey(uid),stock,plan];
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&[stock+":profile:",plan+":profile:"].some(function(p){return k.startsWith(p);}))keys.push(k);}
+  return Array.from(new Set(keys));
+}
+function syncRestore(uid,payload){
+  if(!stockAllowed()||currentUserId!==uid)throw Error("session");
+  var p=syncNormalize(payload),next=new Map();
+  next.set(familyKey(uid),JSON.stringify({version:1,profiles:p.profiles}));next.set(favKey(uid),JSON.stringify({version:1,items:p.favorites.items,pref:p.favorites.pref}));
+  p.scopes.forEach(function(scope){next.set(syncScoped(stockBaseKey(uid),scope.id),JSON.stringify({version:1,entries:scope.stock}));next.set(syncScoped(planBaseKey(uid),scope.id),JSON.stringify({version:1,items:scope.plan}));});
+  var keys=Array.from(new Set(syncKeys(uid).concat(Array.from(next.keys())))),before=new Map(keys.map(function(k){return [k,localStorage.getItem(k)];}));
+  try{keys.forEach(function(k){if(next.has(k))localStorage.setItem(k,next.get(k));else localStorage.removeItem(k);});}
+  catch(e){
+    var rollback=true;before.forEach(function(v,k){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(err){rollback=false;}});
+    throw Error(rollback?"restore-rolled-back":"restore-partial");
+  }
+}
+function resetSyncUI(){
+  syncGeneration++;syncRemote=undefined;syncBusy=false;$("sync-panel").open=false;
+  ["sync-local","sync-cloud","sync-status"].forEach(function(k){$(k).textContent="";});
+  ["sync-send","sync-receive","sync-delete"].forEach(function(k){$(k).disabled=true;});$("sync-check").disabled=false;
+}
+function syncRender(){
+  if(!stockAllowed()||!$("sync-panel").open)return;
+  var local=null;try{local=syncLocal(currentUserId);}catch(e){}
+  $("sync-local").textContent=local?"Neste aparelho: "+syncText(local)+".":"Dados locais indisponíveis ou inválidos. Não serão substituídos automaticamente.";
+  var cloud=syncRemote===undefined?"Nuvem: consulte antes de enviar ou restaurar.":syncRemote===null?"Nuvem: nenhuma cópia salva.":"Nuvem: revisão "+syncRemote.revision+" · "+syncText(syncRemote.payload)+(local&&syncEqual(local,syncRemote.payload)?" · igual aos dados locais.":" · cópia distinta.");
+  $("sync-cloud").textContent=cloud;
+  $("sync-check").disabled=syncBusy;
+  $("sync-send").disabled=syncBusy||!local||syncRemote===undefined||!!(syncRemote&&syncEqual(local,syncRemote.payload));
+  $("sync-receive").disabled=syncBusy||!local||!syncRemote||!!(local&&syncEqual(local,syncRemote.payload));
+  $("sync-delete").disabled=syncBusy||!syncRemote;
+}
+async function syncFetch(uid){
+  var r=await sb.from(SYNC_TABLE).select("revision,version_token,payload").eq("user_id",uid).maybeSingle();
+  if(r.error)throw Error("read");return syncRow(r.data);
+}
+function syncContext(){return {ep:sessionEpoch,uid:currentUserId,g:++syncGeneration};}
+function syncCurrent(c){return mesmaSessao(c.ep,c.uid)&&c.g===syncGeneration&&stockAllowed();}
+function syncStart(){syncBusy=true;$("sync-status").textContent="Consultando ou sincronizando…";syncRender();}
+function syncFinish(c){if(syncCurrent(c)){syncBusy=false;syncRender();}}
+async function syncCheck(){
+  if(!stockAllowed()||syncBusy)return;var c=syncContext();syncStart();
+  try{var remote=await syncFetch(c.uid);if(!syncCurrent(c))return;syncRemote=remote;$("sync-status").textContent=remote?"Cópia encontrada. Escolha a ação desejada.":"Nenhuma cópia na nuvem. Envie se desejar.";}
+  catch(e){if(syncCurrent(c)){syncRemote=undefined;$("sync-status").textContent="Não foi possível consultar uma cópia válida. Nenhum dado foi alterado.";}}
+  finally{syncFinish(c);}
+}
+async function syncSend(){
+  if(!stockAllowed()||syncBusy||syncRemote===undefined)return;
+  var uid=currentUserId,p;try{p=syncLocal(uid);}catch(e){$("sync-status").textContent="Dados locais indisponíveis. Nada foi enviado.";return;}
+  var previous=syncRemote;if(previous&&syncEqual(p,previous.payload))return;
+  if(!window.confirm(previous?"Substituir a cópia na nuvem pelos dados deste aparelho? Outros aparelhos não serão alterados até restaurarem.":"Enviar estoque, favoritos, perfis e listas locais à nuvem desta conta?"))return;
+  try{if(!syncEqual(p,syncLocal(uid)))throw Error("local changed");}catch(e){$("sync-status").textContent="Dados locais mudaram; confira novamente antes de enviar.";syncRender();return;}
+  if(!window.crypto||typeof window.crypto.randomUUID!=="function"){ $("sync-status").textContent="Navegador sem suporte ao identificador seguro. Nada foi enviado.";return;}
+  var context=syncContext(),token=window.crypto.randomUUID(),revision=previous?previous.revision+1:1;
+  if(revision>2147483647){$("sync-status").textContent="Limite de revisões atingido.";return;}
+  syncStart();
+  try{
+    var fields={revision:revision,version_token:token,payload:p},q=previous?sb.from(SYNC_TABLE).update(fields).eq("user_id",uid).eq("version_token",previous.token):sb.from(SYNC_TABLE).insert(Object.assign({user_id:uid},fields));
+    var r=await q.select("revision,version_token,payload").maybeSingle();
+    if(!syncCurrent(context))return;
+    if(r.error||!r.data)throw Error("conflict");var confirmed=syncRow(r.data);if(confirmed.token!==token||confirmed.revision!==revision||!syncEqual(confirmed.payload,p))throw Error("unconfirmed");
+    syncRemote=confirmed;$("sync-status").textContent="Cópia enviada e confirmada. Para usar em outro aparelho, entre na mesma conta e restaure a cópia.";
+  }catch(e){if(syncCurrent(context)){syncRemote=undefined;$("sync-status").textContent="Envio não confirmado ou cópia modificada por outro aparelho. Consulte novamente antes de tentar. Nenhum dado local foi alterado.";}}
+  finally{syncFinish(context);}
+}
+async function syncReceive(){
+  if(!stockAllowed()||syncBusy||!syncRemote)return;
+  var uid=currentUserId,local;
+  try{local=syncLocal(uid);}catch(e){$("sync-status").textContent="Dados locais inválidos; restauração bloqueada para evitar perda. Nenhum dado foi alterado.";return;}
+  var previous=syncRemote;if(syncEqual(local,previous.payload))return;
+  if(!window.confirm("Substituir estoque, favoritos, perfis e listas DESTE APARELHO pela cópia na nuvem? Os dados locais atuais serão substituídos. Compras registradas e alertas não mudam."))return;
+  var c=syncContext();syncStart();
+  try{
+    var remote=await syncFetch(uid);if(!syncCurrent(c))return;
+    if(!remote||remote.token!==previous.token||!syncEqual(local,syncLocal(uid))){syncRemote=remote;throw Error("conflict");}
+    syncRestore(uid,remote.payload);syncRemote=remote;
+    try{familyScope="";resetStockUI();resetPlanUI();resetFavUI();renderFamily();renderStock();fillStockForm("M");syncStockPurchaseOption(true);drawCatalog();$("sync-status").textContent="Cópia restaurada neste aparelho. Revise o estoque projetado antes de usar.";}catch(uiError){$("sync-status").textContent="Cópia restaurada e salva. Reabra o aplicativo para atualizar a tela.";}
+  }catch(e){if(syncCurrent(c)){$("sync-status").textContent=e.message==="restore-partial"?"Falha no armazenamento e rollback incompleto. Revise os dados locais; a cópia da nuvem permanece intacta.":e.message==="restore-rolled-back"?"Falha no armazenamento. Dados locais anteriores preservados.":"Restauração não confirmada: cópia ou dados locais mudaram, ou conexão indisponível. Consulte novamente.";}}
+  finally{syncFinish(c);}
+}
+async function syncDelete(){
+  if(!stockAllowed()||syncBusy||!syncRemote||!window.confirm("Excluir apenas a cópia da nuvem? Os dados de cada aparelho, compras e alertas permanecem."))return;
+  var c=syncContext(),previous=syncRemote;syncStart();
+  try{var r=await sb.from(SYNC_TABLE).delete().eq("user_id",c.uid).eq("version_token",previous.token).select("revision,version_token").maybeSingle();if(!syncCurrent(c))return;
+    if(r.error||!r.data||r.data.version_token!==previous.token)throw Error("conflict");syncRemote=null;$("sync-status").textContent="Cópia da nuvem excluída. Dados deste aparelho preservados.";
+  }catch(e){if(syncCurrent(c)){syncRemote=undefined;$("sync-status").textContent="Exclusão não confirmada. Consulte a nuvem novamente.";}}
+  finally{syncFinish(c);}
+}
+$("sync-panel").addEventListener("toggle",syncRender);$("sync-check").onclick=syncCheck;$("sync-send").onclick=syncSend;$("sync-receive").onclick=syncReceive;$("sync-delete").onclick=syncDelete;
+window.addEventListener("storage",function(e){if(stockAllowed()&&$("sync-panel").open)syncRender();});
 
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
