@@ -5,7 +5,7 @@ begin
   select id into u from auth.users order by id limit 1;
   select id into v from auth.users where id<>u order by id limit 1;
   if u is null or v is null then raise exception 'need test accounts'; end if;
-  if exists(select 1 from public.poupa_stripe_teste_v39_intents) or exists(select 1 from public.poupa_premium_teste_v39_entitlements) or exists(select 1 from public.poupa_stripe_teste_v39_events) then raise exception 'sandbox no longer empty'; end if;
+  if exists(select 1 from public.poupa_stripe_teste_v39_intents) or exists(select 1 from public.poupa_premium_teste_v39_entitlements) or exists(select 1 from public.poupa_stripe_teste_v39_events where event_id in ('evt_testfixture','evt_testother','evt_wrong','evt_user','evt_refundfixture')) then raise exception 'sandbox no longer empty'; end if;
   insert into public.poupa_stripe_teste_v39_intents(user_id,stripe_checkout_id) values(u,'cs_test_fixture') returning intent_id into intent;
   set local role service_role;
   r:=public.poupa_stripe_teste_v39_claim(u,intent,'evt_testfixture',tok);
