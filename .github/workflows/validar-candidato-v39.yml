@@ -1,0 +1,43 @@
+name: Validar candidata V3.9
+on:
+  push:
+    branches: [migracao-v39-producao]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar scripts e referencias
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, subprocess
+          from html.parser import HTMLParser
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids=[]
+              def handle_starttag(self, tag, attrs):
+                  self.ids.extend(v for k,v in attrs if k=='id')
+          s=pathlib.Path('index.html').read_text()
+          p=Parser()
+          p.feed(s)
+          assert len(p.ids)==len(set(p.ids)), 'IDs duplicados'
+          scripts=re.findall(r'<script\\b[^>]*>(.*?)</script>',s,re.S|re.I)
+          assert scripts
+          for i,js in enumerate(scripts):
+              if not js.strip(): continue
+              f=pathlib.Path('/tmp')/('poupa-'+str(i)+'.js')
+              f.write_text(js)
+              subprocess.run(['node','--check',str(f)],check=True)
+          for name in ['busca','hist','econ','stock','fav','notice']:
+              assert 'v-'+name in p.ids and 'n-'+name in p.ids,name
+          for name in ['sync-save','sync-restore','sync-delete','push-enable','push-send','push-disable']:
+              assert name in p.ids,name
+          PY
+          node --check sw-prod.js
