@@ -39,6 +39,12 @@ jobs:
           ref: teste-v2
           path: testes
 
+      - name: Baixar candidata V3.9
+        uses: actions/checkout@v4
+        with:
+          ref: migracao-v39-producao
+          path: candidata
+
       - name: Preparar interfaces
         run: |
           mkdir -p public
@@ -47,10 +53,17 @@ jobs:
           cp producao/*.png public/
           cp producao/manifest.webmanifest public/
           cp testes/manifest-teste.webmanifest testes/sw-teste.js public/
+          mkdir -p public/candidata-v39
+          cp candidata/index.html candidata/sw-prod.js candidata/manifest.webmanifest candidata/*.png public/candidata-v39/
 
           python3 - <<'PY'
           from pathlib import Path
 
+          preview = Path("public/candidata-v39/index.html")
+          candidate = preview.read_text()
+          assert candidate.count("</body>") == 1
+          candidate = candidate.replace("</body>", '<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#80501B;color:white;text-align:center;padding:8px">V3.9 CANDIDATA — CONTA E DADOS REAIS</div><style>main{padding-bottom:80px}</style></body>')
+          preview.write_text(candidate)
           html = Path("testes/index.html").read_text()
 
           origem = 'sb.functions.invoke("buscar-precos",'
@@ -127,6 +140,14 @@ jobs:
           node --check /tmp/admin.js
           node --check /tmp/admin-teste.js
           node --check public/sw-teste.js
+          node --check public/candidata-v39/sw-prod.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("public/candidata-v39/index.html").read_text()
+          Path("/tmp/candidata.js").write_text("\n".join(re.findall(r"<script\b[^>]*>(.*?)</script>",s,re.S)))
+          PY
+          node --check /tmp/candidata.js
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5
