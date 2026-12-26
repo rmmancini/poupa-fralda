@@ -8,9 +8,10 @@ const CHECKOUT_READY=false;
 const TABLE="poupa_stripe_teste_v39_intents";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const env=(key)=>Deno.env.get(key)||"";
-const config=()=>({key:env("POUPA_STRIPE_TEST_SECRET_KEY"),price:env("POUPA_STRIPE_TEST_PRICE_ID")});
+const config=()=>({key:env("POUPA_STRIPE_TEST_SECRET_KEY"),price:(env("STRIPE_PRICE_ID").trim()||env("POUPA_STRIPE_TEST_PRICE_ID").trim())});
 const cors={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
 function respond(status,body){return new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}})}
+function checkoutReady(){return CHECKOUT_READY&&env("POUPA_STRIPE_TEST_ENABLE_CHECKOUT")==="true"&&/^whsec_[A-Za-z0-9]+$/.test(env("POUPA_STRIPE_TEST_WEBHOOK_SECRET"));}
 function validConfig(c){return /^(sk|rk)_test_[A-Za-z0-9]+$/.test(c.key)&&/^price_[A-Za-z0-9]+$/.test(c.price)}
 class Fault extends Error {constructor(code,status=502){super(code);this.code=code;this.status=status}}
 async function jsonFetch(url,opts){
@@ -98,9 +99,9 @@ async function handler(req){
     if(!q||!["check","checkout"].includes(q.action)||Object.keys(q).some(k=>k!=="action"))return respond(400,{error:"bad_request"});
     const c=config();
     if(!validConfig(c))return respond(503,{error:"sandbox_not_configured",mode:"test"});
-    if(q.action==="checkout"&&(!CHECKOUT_READY||env("POUPA_STRIPE_TEST_ENABLE_CHECKOUT")!=="true"||!/^whsec_[A-Za-z0-9]+$/.test(env("POUPA_STRIPE_TEST_WEBHOOK_SECRET"))))return respond(503,{error:"checkout_disabled",mode:"test"});
+    if(q.action==="checkout"&&!checkoutReady())return respond(503,{error:"checkout_disabled",mode:"test"});
     await validatePrice(c);
-    if(q.action==="check")return respond(200,{mode:"test",price_verified:true,amount_cents:990,currency:"BRL",interval:"month",checkout_enabled:false});
+    if(q.action==="check")return respond(200,{mode:"test",price_verified:true,amount_cents:990,currency:"BRL",interval:"month",checkout_enabled:checkoutReady()});
     return respond(200,await checkout(c,uid));
   }catch(e){return respond(e instanceof Fault?e.status:503,{error:e instanceof Fault?e.code:"not_available",mode:"test"})}
 }
