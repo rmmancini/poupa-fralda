@@ -91,6 +91,34 @@ async function checkout(c,uid){
   // Never update entitlement here; only the verified billing webhook may do so.
   return {url:u.href,mode:"test"};
 }
+// Subscription management only owns the authenticated sandbox user's stored binding.
+const stripeRef=(v,p)=>typeof v==="string"&&new RegExp("^"+p+"_[A-Za-z0-9_]+$").test(v)&&v.length<130;
+const stringId=v=>typeof v==="string"?v:v?.id;
+function managedSubscriptionValid(s,c,uid,i){
+  const p=s?.items?.data?.[0]?.price;
+  return s?.object==="subscription"&&s.livemode===false&&s.id===i.stripe_subscription_id&&stringId(s.customer)===i.stripe_customer_id&&s.metadata?.poupa_user_id===uid&&s.metadata?.poupa_intent_id===i.intent_id&&s.metadata?.poupa_price_id===c.price&&s.currency==="brl"&&s.collection_method==="charge_automatically"&&s.items?.has_more===false&&s.items?.data?.length===1&&s.items.data[0].quantity===1&&p?.id===c.price&&stringId(p.product)===PRODUCT&&p.currency==="brl"&&p.unit_amount===990&&p.type==="recurring"&&p.recurring?.interval==="month"&&p.recurring?.interval_count===1&&!s.pause_collection;
+}
+async function manageRenewal(c,uid,cancel){
+  if(!/^whsec_[A-Za-z0-9]+$/.test(env("POUPA_STRIPE_TEST_WEBHOOK_SECRET")))throw new Fault("sandbox_not_configured",503);
+  const rows=await database(TABLE+"?user_id=eq."+uid+"&select=user_id,intent_id,stripe_checkout_id,stripe_subscription_id,stripe_customer_id");
+  if(!Array.isArray(rows)||rows.length!==1)throw new Fault("subscription_not_found",404);
+  const i=rows[0];
+  if(i.user_id!==uid||!UUID.test(i.intent_id)||!stripeRef(i.stripe_checkout_id,"cs_test")||!stripeRef(i.stripe_subscription_id,"sub")||!stripeRef(i.stripe_customer_id,"cus"))throw new Fault("subscription_not_bound",409);
+  const session=await stripe(c,"checkout/sessions/"+encodeURIComponent(i.stripe_checkout_id));
+  if(!validSession(session,c,uid,i)||session.id!==i.stripe_checkout_id||session.status!=="complete"||stringId(session.subscription)!==i.stripe_subscription_id||stringId(session.customer)!==i.stripe_customer_id)throw new Fault("subscription_binding_mismatch",409);
+  const path="subscriptions/"+encodeURIComponent(i.stripe_subscription_id);
+  let sub=await stripe(c,path);
+  if(!managedSubscriptionValid(sub,c,uid,i))throw new Fault("subscription_binding_mismatch",409);
+  if(!["active","past_due"].includes(sub.status)||!Number.isInteger(sub.current_period_end)||sub.current_period_end<=Date.now()/1000)throw new Fault("subscription_not_manageable",409);
+  // Prevent overriding a custom cancellation date or changing a plan/price.
+  if(Number.isInteger(sub.cancel_at)&&sub.cancel_at_period_end!==true)throw new Fault("custom_cancellation",409);
+  if(sub.cancel_at_period_end!==cancel){
+    sub=await stripe(c,path,{cancel_at_period_end:String(cancel),proration_behavior:"none"});
+    if(!managedSubscriptionValid(sub,c,uid,i)||sub.cancel_at_period_end!==cancel)throw new Fault("subscription_update_unverified",502);
+  }
+  // No direct grant or revocation. Only signed webhook reconciles entitlement.
+  return {mode:"test",cancel_at_period_end:cancel,awaiting_webhook:true};
+}
 async function handler(req){
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(req.method!=="POST")return respond(405,{error:"method_not_allowed"});
@@ -100,9 +128,10 @@ async function handler(req){
     const body=await req.text();
     if(body.length>512)return respond(413,{error:"request_too_large"});
     let q;try{q=JSON.parse(body)}catch{return respond(400,{error:"bad_request"})}
-    if(!q||!["check","checkout"].includes(q.action)||Object.keys(q).some(k=>k!=="action"))return respond(400,{error:"bad_request"});
+    if(!q||!["check","checkout","cancel_renewal","resume_renewal"].includes(q.action)||Object.keys(q).some(k=>k!=="action"))return respond(400,{error:"bad_request"});
     const c=config();
     if(!validConfig(c))return respond(503,{error:"sandbox_not_configured",mode:"test"});
+    if(q.action==="cancel_renewal"||q.action==="resume_renewal")return respond(200,await manageRenewal(c,uid,q.action==="cancel_renewal"));
     if(q.action==="checkout"&&!(await publishedReturnReady()))return respond(503,{error:"checkout_disabled",mode:"test"});
     await validatePrice(c);
     if(q.action==="check")return respond(200,{mode:"test",price_verified:true,amount_cents:990,currency:"BRL",interval:"month",checkout_enabled:await publishedReturnReady()});
