@@ -1,0 +1,34 @@
+begin read only;
+do $$
+declare active_id uuid; dummy uuid:=gen_random_uuid(); result jsonb; blocked boolean;
+begin
+ select user_id into strict active_id from public.poupa_premium_teste_v39_entitlements where status='active' and paid_from<=now() and paid_through>now();
+ if has_function_privilege('anon','public.poupa_premium_teste_v39_insights(text,integer)','execute') then raise exception 'anon execute'; end if;
+ perform set_config('request.jwt.claim.sub',active_id::text,true);
+ execute 'set local role authenticated';
+ result:=public.poupa_premium_teste_v39_insights('m80',100);
+ if result->>'mode'<>'test' or result->>'current_cents'<>'95' or result->>'average_cents'<>'107' or result->>'estimated_savings_cents'<>'1200' or jsonb_array_length(result->'prices_cents')<>6 then raise exception 'premium calculation'; end if;
+ result:=public.poupa_premium_teste_v39_insights('g64',200);
+ if result->>'estimated_savings_cents'<>'0' then raise exception 'negative savings'; end if;
+ blocked:=false;
+ begin perform public.poupa_premium_teste_v39_insights('m80',1001); exception when invalid_parameter_value then blocked:=true; end;
+ if not blocked then raise exception 'invalid_units accepted'; end if;
+ blocked:=false;
+ begin perform public.poupa_premium_teste_v39_insights('unknown',100); exception when invalid_parameter_value then blocked:=true; end;
+ if not blocked then raise exception 'invalid_offer accepted'; end if;
+ execute 'reset role';
+ perform set_config('request.jwt.claim.sub',dummy::text,true);
+ execute 'set local role authenticated';
+ blocked:=false;
+ begin perform public.poupa_premium_teste_v39_insights('m80',100); exception when insufficient_privilege then blocked:=true; end;
+ if not blocked then raise exception 'free user bypass'; end if;
+ execute 'reset role';
+ perform set_config('request.jwt.claim.sub','',true);
+ execute 'set local role authenticated';
+ blocked:=false;
+ begin perform public.poupa_premium_teste_v39_insights('m80',100); exception when insufficient_privilege then blocked:=true; end;
+ if not blocked then raise exception 'no uid bypass'; end if;
+ execute 'reset role';
+end $$;
+rollback;
+select 'PASS: Premium output, free denied, UID required, anonymous execute denied, validation and calculations' as result;
