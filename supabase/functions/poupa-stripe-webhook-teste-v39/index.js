@@ -5,7 +5,7 @@ const TYPES=new Set(["checkout.session.completed","invoice.paid","invoice.paymen
 const E="poupa_stripe_teste_v39_events", PRE="poupa_stripe_teste_v39_";
 const enc=new TextEncoder(), dec=new TextDecoder();
 const env=k=>Deno.env.get(k)||"";
-const cfg=()=>({key:env("POUPA_STRIPE_TEST_SECRET_KEY"),price:env("POUPA_STRIPE_TEST_PRICE_ID"),secret:env("POUPA_STRIPE_TEST_WEBHOOK_SECRET")});
+const cfg=()=>({key:env("POUPA_STRIPE_TEST_SECRET_KEY"),price:(env("STRIPE_PRICE_ID").trim()||env("POUPA_STRIPE_TEST_PRICE_ID").trim()),secret:env("POUPA_STRIPE_TEST_WEBHOOK_SECRET")});
 const configOk=c=>/^(sk|rk)_test_[A-Za-z0-9]+$/.test(c.key)&&/^price_[A-Za-z0-9]+$/.test(c.price)&&/^whsec_[A-Za-z0-9]+$/.test(c.secret);
 const id=(v,p)=>typeof v==="string"&&v.startsWith(p+"_")&&/^[A-Za-z0-9_]+$/.test(v)&&v.length<130;
 const strid=v=>typeof v==="string"?v:v?.id;
