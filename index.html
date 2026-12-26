@@ -481,6 +481,25 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 #stock-form-status:not(:empty){margin:6px 0}
 .stock-note{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 10px}
 </style>
+<style>
+#v-stock #plan-panel{padding:12px 14px}
+#plan-panel summary{cursor:pointer;font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+#plan-panel summary::-webkit-details-marker{display:none}
+#plan-panel summary::after{content:"＋";margin-left:auto;color:var(--ac)}
+#plan-panel[open] summary::after{content:"−"}
+#plan-panel .plan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#plan-panel .plan-metrics>div{background:var(--bg);border-radius:10px;padding:8px;min-width:0;overflow-wrap:anywhere}
+#plan-panel .plan-metrics strong{font-size:20px;display:block;color:var(--ac)}
+#plan-panel .plan-offer{padding:10px;border-radius:10px;background:var(--bg);margin:8px 0}
+#plan-panel .plan-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#plan-panel .plan-actions button{flex:1 1 140px;min-height:44px}
+#plan-panel .plan-item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--bd,#dfe5e2);padding:8px 0}
+#plan-panel .plan-item label{display:flex;align-items:center;gap:8px;flex:1;min-height:44px;font-weight:600;overflow-wrap:anywhere}
+#plan-panel .plan-item input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ac)}
+#plan-panel .plan-item button{min-height:44px;width:auto;padding:6px 8px;flex:none}
+#plan-panel .plan-item.done label span{text-decoration:line-through;color:var(--muted,#536773)}
+#plan-panel .plan-actions .outline{margin:0}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -611,7 +630,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes V3.1</strong> · Preços fictícios, sem compra ou notificações externas.</div>
+<div class="demo-note"><strong>Ambiente de testes V3.2</strong> · Preços fictícios, sem compra ou notificações externas.</div>
 
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
@@ -724,11 +743,28 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 </div>
 </section>
 
+
 <section id="v-stock" style="display:none" aria-labelledby="stock-title">
 <div class="catalog-head"><h1 id="stock-title">Meu estoque</h1></div>
 <p class="stock-note">Dados neste navegador, separados por conta, sem sincronização. Alertas aqui no app; sem notificações externas.</p>
 <p id="stock-status" class="meta" role="status" aria-live="polite"></p>
 <div id="stock-list"></div>
+<details class="card" id="plan-panel">
+<summary>Compra inteligente</summary>
+<p class="meta">Planeje a quantidade para os próximos dias, descontando o estoque estimado. Compare exemplos de pacotes e consulte seu histórico de compras separadamente.</p>
+<div class="stock-form-grid">
+<div><label for="plan-size">Tamanho</label><select id="plan-size"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select></div>
+<div><label for="plan-days">Planejar para</label><select id="plan-days"><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option></select></div>
+</div>
+<div id="plan-result" aria-live="polite"></div>
+<div class="plan-actions"><button id="plan-save" type="button" disabled>Salvar na lista</button><button id="plan-compare" class="outline" type="button">Comparar ofertas</button></div>
+<div class="plan-actions"><button id="plan-history" class="outline" type="button">Consultar compras deste tamanho</button></div>
+<div id="plan-hist-result" class="meta" role="status"></div>
+<h2>Lista de compras</h2>
+<p class="meta">Salva neste navegador e conta. Marcar um item não registra compra nem altera estoque. Revise a quantidade antes de comprar.</p>
+<p id="plan-status" class="meta" role="status" aria-live="polite"></p>
+<div id="plan-list"></div>
+</details>
 <div class="card" id="stock-form-card">
 <h2>Contar ou ajustar estoque</h2>
 <p class="meta" id="stock-hint">Informe a quantidade realmente disponível hoje.</p>
@@ -779,7 +815,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();
+  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -1237,9 +1273,9 @@ $("h-del").onclick = async function () {
   if (!mesmaSessao(ep,uid)) return;
   armed = false; this.textContent = "Excluir minha conta e dados";
   if (r.error) { alert("Não foi possível excluir a conta."); return; }
-  var localCleared=clearStockForAccount(uid);
+  var localCleared=clearStockForAccount(uid);var planCleared=clearPlanForAccount(uid);localCleared=localCleared&&planCleared;
   resetSessao(null); await sb.auth.signOut(); show("login");
-  msg(localCleared?"Conta e dados excluídos.":"Conta excluída. Não foi possível limpar os dados locais de estoque deste navegador.", localCleared);
+  msg(localCleared?"Conta e dados excluídos.":"Conta excluída. Não foi possível limpar todos os dados locais de estoque e lista de compras deste navegador.", localCleared);
 };
 
 /* ---------- busca de preços ---------- */
@@ -1944,7 +1980,7 @@ function drawCatalog() {
     if(i===0&&rows.length>1&&ord!=="queda")c.appendChild(el("div","badge",ord==="total"?"Menor total (teste)":"Menor preço/un. (teste)"));
     var cardV27=offerLayoutV27(x,true);cardV27.layout.classList.add("offer-sample");c.appendChild(cardV27.layout);offerExtras(c,x);out.appendChild(c);
   });
-  }finally{if(tourActive&&!tourNavigating)tourHighlight(false);}
+  }finally{if(tourActive&&!tourNavigating)tourHighlight(false);if(stockAllowed()&&$("v-stock").style.display==="block"&&$("plan-panel").open)renderPlan();}
 }
 async function loadCatalog(){
   if(engAmbiente!=="teste"||!currentUserId||catBusy||alertBusy)return;
@@ -1998,7 +2034,7 @@ function showTab(t) {
   });
   if (t === "hist") { if (!$("h-data").value) $("h-data").value = today(); syncStockPurchaseOption(true); renderHist(); }
   if (t === "econ") loadEconomy();
-  if (t === "stock") { renderStock(); fillStockForm($("stock-size").value); }
+  if (t === "stock") { renderStock(); fillStockForm($("stock-size").value); refreshPlan(); }
 }
 $("n-busca").onclick = function () { showTab("busca"); };
 $("n-hist").onclick = function () { showTab("hist"); };
@@ -2053,7 +2089,7 @@ $("h-add").onclick = function () { run(this, async function () {
   var stockAdded=addStock?stockAddConfirmedPurchase(tam,un,data):false;
   ["h-loja", "h-prod", "h-un", "h-preco"].forEach(function (i) { $(i).value = ""; });
   m.textContent = addStock?(stockAdded?"Compra salva e somada ao estoque local.":"Compra salva; estoque local não atualizado. Ajuste manualmente."):"Compra salva.";
-  m.style.color = addStock&&!stockAdded?"#c0392b":"var(--ac)";syncStockPurchaseOption(true);renderHist();
+  m.style.color = addStock&&!stockAdded?"#c0392b":"var(--ac)";syncStockPurchaseOption(true);invalidatePlanHistory();renderHist();
 }); };
 
 
@@ -2288,10 +2324,10 @@ function renderStock(){
       if(!stockAllowed()||!window.confirm("Remover o controle local do tamanho "+size+"? Nenhuma compra será excluída."))return;
       var latest=stockRead();if(!latest.ok){renderStock();return;}
       delete latest.entries[size];if(!stockWrite(latest.entries)){$("stock-status").textContent="Não foi possível remover o controle local.";return;}
-      renderStock();fillStockForm($("stock-size").value);syncStockPurchaseOption(false);
+      renderStock();fillStockForm($("stock-size").value);syncStockPurchaseOption(false);refreshPlan();
     });remove.title="Remover estoque do tamanho "+size;remove.setAttribute("aria-label",remove.title);
     remove.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>';
-    actions.append(edit,search,remove);c.appendChild(actions);out.appendChild(c);
+    var plan=stockButton("Planejar compra","outline",function(){openPlan(size);});actions.append(edit,search,plan,remove);c.appendChild(actions);out.appendChild(c);
   });
 }
 function saveStockCount(){
@@ -2301,7 +2337,7 @@ function saveStockCount(){
   var state=stockRead();if(!state.ok){status.textContent="Não foi possível acessar o armazenamento local.";return;}
   state.entries[size]={qty:qty,daily:daily,threshold:threshold,date:today()};
   if(!stockWrite(state.entries)){status.textContent="Não foi possível salvar a contagem. Verifique o armazenamento do navegador.";return;}
-  renderStock();fillStockForm(size);status.textContent="Contagem salva neste aparelho.";syncStockPurchaseOption(false);
+  renderStock();fillStockForm(size);status.textContent="Contagem salva neste aparelho.";syncStockPurchaseOption(false);refreshPlan();
 }
 function syncStockPurchaseOption(resetChoice){
   var wrap=$("stock-purchase-wrap"),box=$("stock-purchase-add"),wasVisible=!wrap.hidden;
@@ -2317,7 +2353,7 @@ function stockAddConfirmedPurchase(size,units,purchaseDate){
   if(qty>100000)return false;
   state.entries[size]={qty:qty,daily:old.daily,threshold:old.threshold,date:today()};
   var ok=stockWrite(state.entries);
-  if(ok&&$("v-stock").style.display==="block"){renderStock();fillStockForm($("stock-size").value);}
+  if(ok&&$("v-stock").style.display==="block"){renderStock();fillStockForm($("stock-size").value);refreshPlan();}
   return ok;
 }
 $("n-stock").onclick=function(){showTab("stock");};
@@ -2326,10 +2362,158 @@ $("stock-save").onclick=saveStockCount;
 $("h-tam").addEventListener("change",function(){syncStockPurchaseOption(true);});
 $("h-data").addEventListener("change",function(){syncStockPurchaseOption(true);});
 window.addEventListener("storage",function(e){
-  if(!stockAllowed()||(e.key!==stockKey(currentUserId)&&e.key!==null))return;
-  if($("v-stock").style.display==="block")renderStock();
+  if(!stockAllowed()||(e.key!==stockKey(currentUserId)&&e.key!==planKey(currentUserId)&&e.key!==null))return;
+  if($("v-stock").style.display==="block"){renderStock();refreshPlan();}
   syncStockPurchaseOption(false);
 });
+
+
+/* V3.2 — planejamento a partir do estoque local; catálogo fictício e histórico real separados. */
+var PLAN_PREFIX="poupa-fralda-teste-plan-v32:",planGeneration=0,planHist=null,planHistBusy=false,planHistError="";
+function planKey(uid){return PLAN_PREFIX+encodeURIComponent(String(uid));}
+function planCalculate(entry,days,day){
+  if(![15,30,60].includes(days)||!stockValidEntry(entry)||entry.daily===0)return null;
+  var f=stockForecast(entry,day);if(!f)return null;
+  var target=entry.daily*days;
+  return {remaining:f.remaining,days:f.days,target:target,need:Math.max(0,target-f.remaining),buyBy:f.buyBy,low:f.low};
+}
+function planOffers(rows,size,need){
+  var candidates=rows.filter(function(x){return x.categoria==="fralda"&&x.tamanho===size&&Number.isSafeInteger(x.unidades)&&x.unidades>0&&x.unidades<=100000&&Number.isFinite(x.preco_total)&&x.preco_total>0;}).map(function(x){
+    var cents=Math.round(x.preco_total*100),packs=need>0?Math.ceil(need/x.unidades):0;
+    return {offer:x,unit:cents/x.unidades,cents:cents,packs:packs,units:packs*x.unidades,total:packs*cents};
+  }).filter(function(x){return Number.isSafeInteger(x.cents)&&x.cents>0&&Number.isSafeInteger(x.total);});
+  if(!candidates.length)return null;
+  var cheapest=candidates.slice().sort(function(a,b){return a.unit-b.unit||a.cents-b.cents;})[0];
+  var lowest=candidates.sort(function(a,b){return a.total-b.total||a.unit-b.unit||a.units-b.units;})[0];
+  return {lowest:lowest,cheapest:cheapest};
+}
+function planEntryValid(r){return !!r&&typeof r==="object"&&[15,30,60].includes(r.days)&&Number.isSafeInteger(r.units)&&r.units>0&&r.units<=6000&&stockDateNum(r.date)!==null&&typeof r.done==="boolean";}
+function planRead(){
+  if(!stockAllowed())return {ok:false,items:{}};
+  try{
+    var raw=localStorage.getItem(planKey(currentUserId));if(!raw)return {ok:true,items:{}};
+    var data=JSON.parse(raw);if(!data||data.version!==1||!data.items||typeof data.items!=="object"||Array.isArray(data.items))throw Error("format");
+    var items={};Object.keys(data.items).forEach(function(k){var r=data.items[k];if(!CAT_SIZES.includes(k)||!planEntryValid(r))throw Error("format");items[k]={days:r.days,units:r.units,date:r.date,done:r.done};});
+    return {ok:true,items:items};
+  }catch(e){return {ok:false,items:{}};}
+}
+function planWrite(items){
+  if(!stockAllowed()||!Object.keys(items).every(function(k){return CAT_SIZES.includes(k)&&planEntryValid(items[k]);}))return false;
+  try{localStorage.setItem(planKey(currentUserId),JSON.stringify({version:1,items:items}));return true;}catch(e){return false;}
+}
+function clearPlanForAccount(uid){if(!uid)return true;try{localStorage.removeItem(planKey(uid));return true;}catch(e){return false;}}
+function resetPlanUI(){
+  planGeneration++;planHist=null;planHistBusy=false;planHistError="";
+  $("plan-panel").open=false;$("plan-size").value="M";$("plan-days").value="30";
+  ["plan-result","plan-list","plan-status","plan-hist-result"].forEach(function(id){$(id).replaceChildren();});
+  $("plan-save").disabled=true;$("plan-history").disabled=false;
+}
+function invalidatePlanHistory(){planGeneration++;planHist=null;planHistBusy=false;planHistError="";$("plan-hist-result").replaceChildren();$("plan-history").disabled=false;}
+function planCurrent(){
+  var size=$("plan-size").value,days=Number($("plan-days").value),state=stockRead();
+  return {size:size,days:days,state:state,calculation:state.ok?planCalculate(state.entries[size],days,today()):null};
+}
+function planMetric(label,value){var m=el("div");m.append(el("span","meta",label),el("strong","",value));return m;}
+function planUnit(cents){return brl(cents/100)+"/un.";}
+function renderPlan(){
+  if(!stockAllowed()||!$("plan-panel").open)return;
+  var out=$("plan-result"),cur=planCurrent(),p=cur.calculation;out.replaceChildren();
+  var list=planRead();$("plan-save").disabled=!p||p.need===0||!list.ok;
+  $("plan-save").textContent=list.items[cur.size]?"Atualizar item da lista":"Salvar na lista";
+  if(!cur.state.ok){out.appendChild(el("p","meta","Estoque local indisponível. Verifique o armazenamento."));renderPlanHistory();return;}
+  if(!p){out.appendChild(el("p","meta",cur.state.entries[cur.size]?"Informe um consumo diário maior que zero no estoque deste tamanho.":"Registre o estoque e consumo diário deste tamanho para calcular."));renderPlanHistory();return;}
+  var grid=el("div","plan-metrics");grid.append(planMetric("Estoque estimado",stockQtyText(p.remaining)+" un."),planMetric("Duração estimada",stockDaysText(p.days)),planMetric("Consumo em "+cur.days+" dias",stockQtyText(p.target)+" un."),planMetric("Quantidade a repor",stockQtyText(p.need)+" un."));out.appendChild(grid);
+  if(!p.need){out.appendChild(el("p","meta","O estoque projetado cobre o período selecionado. Revise a contagem antes de comprar."));renderPlanHistory();return;}
+  out.appendChild(el("p","meta",p.low?"Planeje a reposição agora: estoque próximo do limite configurado.":"Planeje a compra até "+fdate(p.buyBy)+", pela margem de reposição cadastrada."));
+  if(catBusy){out.appendChild(el("p","meta","Carregando exemplos do catálogo…"));}
+  else if(catError||!catLoaded){var retry=stockButton("Carregar catálogo de teste","outline",function(){loadCatalog();});out.append(el("p","meta","Orçamento indisponível até carregar o catálogo de teste."),retry);}
+  else{
+    var offers=planOffers(catData,cur.size,p.need);
+    if(!offers)out.appendChild(el("p","meta","Nenhum exemplo de preço para este tamanho. Quantidade planejada disponível sem orçamento."));
+    else{
+      var best=offers.lowest,box=el("div","plan-offer");
+      box.append(el("p","meta","Menor custo em pacotes de um único exemplo · simulação"),el("strong","stock-number",econCash(best.total)),el("p","meta",best.packs+" pacote(s) de "+stockQtyText(best.offer.unidades)+" un. = "+stockQtyText(best.units)+" un."),el("p","",String(best.offer.produto||"Exemplo")+" · "+String(best.offer.loja||"Loja de teste")),el("p","meta","Preço por unidade: "+planUnit(best.unit)+" · pacote: "+econCash(best.cents)));
+      if(offers.cheapest.offer!==best.offer)box.appendChild(el("p","meta","Menor preço unitário entre exemplos: "+planUnit(offers.cheapest.unit)+". Pode exigir um gasto total maior devido ao tamanho do pacote."));
+      box.appendChild(el("p","meta","Preços fictícios, sem frete, estoque de loja ou compra disponível. Não combina pacotes de lojas diferentes."));out.appendChild(box);
+    }
+  }
+  renderPlanHistory();
+}
+function planHistorySummary(rows,day){
+  var valid=econNormalize(rows,day),a=econSummarize(valid,null);
+  return {count:a.count,units:a.units,cents:a.cents,unit:a.units?a.cents/a.units:null,ignored:rows.length-valid.length};
+}
+function renderPlanHistory(){
+  var out=$("plan-hist-result"),size=$("plan-size").value;out.replaceChildren();
+  $("plan-history").disabled=planHistBusy;
+  if(planHistBusy){out.textContent="Consultando compras registradas…";return;}
+  if(planHistError){out.textContent=planHistError;return;}
+  if(!planHist||planHist.size!==size)return;
+  var h=planHist.summary;if(!h.count){out.textContent="Nenhuma compra válida registrada deste tamanho.";return;}
+  out.append(el("strong","","Compras registradas · tamanho "+size),el("p","meta",h.count+" registro(s) entre as 20 compras mais recentes · média ponderada: "+planUnit(h.unit)+(h.ignored?" · "+h.ignored+" registro(s) inválido(s) ignorado(s).":".")));
+  var samples=catLoaded&&!catError&&!catBusy?planOffers(catData,size,1):null;
+  if(samples){
+    var u=samples.cheapest.unit,diff=u-h.unit;
+    out.appendChild(el("p","meta","Menor preço unitário fictício: "+planUnit(u)+" · "+(Math.abs(diff)<0.005?"aproximadamente igual à média registrada":Math.abs(diff/h.unit*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"% "+(diff<0?"abaixo":"acima")+" da média registrada")+". Comparação ilustrativa por tamanho; marcas e modelos podem variar. Não representa economia real."));
+  }else out.appendChild(el("p","meta","Sem preço fictício comparável disponível; não é uma média de mercado."));
+}
+async function loadPlanHistory(){
+  if(!stockAllowed()||planHistBusy)return;
+  var size=$("plan-size").value;if(!CAT_SIZES.includes(size))return;
+  var ep=sessionEpoch,uid=currentUserId,g=++planGeneration,day=today();planHist=null;planHistError="";planHistBusy=true;renderPlanHistory();
+  try{
+    var r=await sb.from("compras").select("id,data,un,preco").eq("tam",size).lte("data",day).order("data",{ascending:false}).order("id",{ascending:false}).limit(20);
+    if(!mesmaSessao(ep,uid)||g!==planGeneration)return;
+    if(r.error||!Array.isArray(r.data))throw Error("compras");
+    planHist={size:size,summary:planHistorySummary(r.data,day)};
+  }catch(e){if(mesmaSessao(ep,uid)&&g===planGeneration)planHistError="Não foi possível carregar as compras. Tente novamente.";}
+  finally{if(mesmaSessao(ep,uid)&&g===planGeneration){planHistBusy=false;renderPlanHistory();}}
+}
+function renderPlanList(){
+  if(!stockAllowed()||!$("plan-panel").open)return;
+  var out=$("plan-list"),state=planRead();out.replaceChildren();
+  if(!state.ok){out.appendChild(el("p","meta","Lista local indisponível. Nenhum dado foi substituído."));return;}
+  var sizes=CAT_SIZES.filter(function(k){return !!state.items[k];});
+  if(!sizes.length){out.appendChild(el("p","meta","Sua lista está vazia."));return;}
+  sizes.forEach(function(size){
+    var r=state.items[size],row=el("div","plan-item"+(r.done?" done":"")),label=el("label"),box=el("input");box.type="checkbox";box.checked=r.done;
+    label.append(box,el("span","",size+" · "+stockQtyText(r.units)+" un. · "+r.days+" dias"));
+    box.onchange=function(){
+      var current=planRead();if(!current.ok||!current.items[size]){renderPlanList();return;}
+      current.items[size].done=box.checked;
+      if(!planWrite(current.items))$("plan-status").textContent="Não foi possível salvar a marcação.";
+      else $("plan-status").textContent="Lista atualizada; estoque inalterado.";
+      renderPlanList();
+    };
+    var remove=stockButton("Remover","lnk",function(){
+      var current=planRead();if(!current.ok)return;
+      delete current.items[size];if(!planWrite(current.items))$("plan-status").textContent="Não foi possível remover o item.";
+      else $("plan-status").textContent="Item removido da lista.";
+      refreshPlan();
+    });remove.setAttribute("aria-label","Remover tamanho "+size+" da lista");
+    var wrap=el("div");wrap.append(label,el("p","meta","Planejado em "+fdate(r.date)+(r.done?" · marcado como comprado":"")));wrap.style.flex="1";row.append(wrap,remove);out.appendChild(row);
+  });
+}
+function savePlan(){
+  if(!stockAllowed())return;
+  var cur=planCurrent(),p=cur.calculation,status=$("plan-status");if(!p||!p.need)return;
+  var state=planRead();if(!state.ok){status.textContent="Não foi possível ler a lista local.";return;}
+  state.items[cur.size]={days:cur.days,units:p.need,date:today(),done:false};
+  if(!planWrite(state.items)){status.textContent="Não foi possível salvar a lista neste navegador.";return;}
+  status.textContent="Quantidade planejada salva na lista (substitui o item anterior deste tamanho).";refreshPlan();
+}
+function refreshPlan(){if(!stockAllowed()||!$("plan-panel").open)return;renderPlan();renderPlanList();}
+function openPlan(size){
+  if(!stockAllowed()||!CAT_SIZES.includes(size))return;
+  if($("plan-size").value!==size){$("plan-size").value=size;invalidatePlanHistory();}
+  $("plan-panel").open=true;refreshPlan();$("plan-panel").scrollIntoView({block:"start",behavior:"smooth"});
+}
+$("plan-panel").addEventListener("toggle",function(){if(stockAllowed()&&this.open){refreshPlan();if(!catLoaded&&!catBusy&&!catError)loadCatalog();}});
+$("plan-size").onchange=function(){invalidatePlanHistory();refreshPlan();};
+$("plan-days").onchange=refreshPlan;
+$("plan-save").onclick=savePlan;
+$("plan-compare").onclick=function(){stockSearch($("plan-size").value);};
+$("plan-history").onclick=loadPlanHistory;
 
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
