@@ -1,0 +1,22 @@
+const vm=require("node:vm"),assert=require("node:assert/strict"),fs=require("node:fs");
+const file="supabase/functions/poupa-push-premium-teste-v39/index.js";
+const src=fs.readFileSync(file,"utf8").replace(/^import .*;$/gm,"").replace("Deno.serve(handler);","this.test={handler,endpointOK,keyOK,premiumRow,day};");
+let auth=true,premium=true,device=null,budget=null,notifications=0,notices=[],queries=[];
+const owner="test-user",endpoint="https://fcm.googleapis.com/fcm/send/test-token";
+const p256dh=Buffer.concat([Buffer.from([4]),Buffer.alloc(64,1)]).toString("base64url"),authkey=Buffer.alloc(16,2).toString("base64url");
+const active=()=>({status:premium?"active":"expired",paid_from:new Date(Date.now()-3600000).toISOString(),paid_through:new Date(Date.now()+3600000).toISOString(),price_cents:990,currency:"BRL"});
+function query(table){let operation="select",payload,filters=[];const q={select(){return q},eq(k,v){filters.push([k,v]);return q},is(k,v){filters.push([k,v]);return q},insert(x){operation="insert";payload=x;return q},update(x){operation="update";payload=x;return q},delete(){operation="delete";return q},single(){return q},maybeSingle(){return q},then(resolve){queries.push({table,operation,filters});let data=null,count=0;
+ if(table.endsWith("_entitlements"))data=active();
+ if(table.endsWith("_keys"))data={public_key:p256dh,private_key:"fake"};
+ if(table.endsWith("_devices")){if(operation==="insert"){device={...payload,enabled_at:new Date().toISOString(),sent_keys:[],last_auto_at:null,last_test_at:null};data=device;}else if(operation==="delete"){device=null;}else if(operation==="update"){device={...device,...payload};data=device;}else {data=device;count=device?1:0;}}
+ if(table.endsWith("_rate")){if(operation==="insert"||operation==="update")budget=payload;data=budget;}
+ resolve({data,count,error:null});}};return q;}
+const ctx=vm.createContext({Deno:{env:{get:()=>"mock"}},URL,Response,Request,Intl,Date,atob,createClient:()=>({auth:{getUser:async()=>auth?{data:{user:{id:owner}}}:{error:true}},from:query,rpc:async()=>({data:{mode:"test",notices}})}),webpush:{sendNotification:async(sub,body)=>{assert.equal(sub.endpoint,endpoint);assert.ok(["premium-test","premium-notice-test"].includes(JSON.parse(body).kind));notifications++;}}});
+vm.runInContext(src,ctx);const t=ctx.test;
+const req=(action,body={},opts={})=>t.handler(new Request("https://example.test",{method:"POST",headers:{origin:"https://rmmancini.github.io",authorization:"Bearer fake",...opts},body:JSON.stringify({action,...body})}));
+(async()=>{assert.equal(t.endpointOK(endpoint),true);for(const x of ["https://localhost/fcm/send/x","https://evil.push.apple.com.example.com/a","http://fcm.googleapis.com/fcm/send/x","https://fcm.googleapis.com/fcm/send/x?x=1"])assert.equal(t.endpointOK(x),false);assert.equal(t.keyOK(p256dh,65),true);assert.equal(t.keyOK(authkey,16),true);
+assert.equal((await req("key",{}, {origin:"https://bad.test"})).status,403);auth=false;assert.equal((await req("key")).status,401);auth=true;premium=false;assert.equal((await req("key")).status,403);premium=true;
+assert.equal((await req("test",{endpoint})).status,409);assert.equal((await req("register",{endpoint,p256dh,auth:authkey})).status,200);
+assert.equal((await (await req("status",{endpoint})).json()).enabled,true);assert.equal((await (await req("test",{endpoint})).json()).sent,true);assert.equal(notifications,1);assert.equal((await (await req("test",{endpoint})).json()).sent,false);
+assert.equal((await (await req("dispatch",{endpoint})).json()).reason,"no_event");notices=[{key:"price:m80:100:95",read:false}];assert.equal((await (await req("dispatch",{endpoint})).json()).sent,true);assert.equal(notifications,2);assert.equal((await (await req("dispatch",{endpoint})).json()).sent,false);
+assert.equal((await (await req("disable",{endpoint})).json()).enabled,false);assert.equal(device,null);premium=false;assert.equal((await req("test",{endpoint})).status,403);assert.equal(notifications,2);assert.ok(queries.filter(q=>q.table.endsWith("_devices")).filter(q=>q.operation!=="insert").every(q=>q.filters.some(([k,v])=>k==="user_id"&&v===owner)||q.operation==="select"&&q.filters.some(([k,v])=>k==="user_id"&&v===owner)));console.log("PASS: origin, JWT validation, Premium gate, endpoint restrictions, consent, mocked sends, dedup, unsubscribe and ownership filters");})().catch(e=>{console.error(e);process.exitCode=1});
