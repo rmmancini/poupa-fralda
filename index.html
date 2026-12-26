@@ -630,7 +630,7 @@ var engPermit = false, engTrack = null;
 var CAT_SIZES=["RN","P","M","G","XG","XXG"];
 var resultFilters=emptyResultFilters(),resultDraft=null,searchPending=false;
 var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
-  /\/poupa-fralda\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
+  /\/poupa-fralda\/(?:candidata-v39\/)?(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
 
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 var econRows=null,econGeneration=0,econMonth=null,econLoading=false;
