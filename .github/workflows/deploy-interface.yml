@@ -51,6 +51,12 @@ jobs:
           ref: planos-v39-preview
           path: planos
 
+      - name: Baixar sandbox de assinaturas
+        uses: actions/checkout@v4
+        with:
+          ref: assinaturas-v39-teste
+          path: assinaturas
+
       - name: Preparar interfaces
         run: |
           mkdir -p public
@@ -64,8 +70,20 @@ jobs:
           mkdir -p public/planos-v39
           cp planos/index.html planos/manifest.webmanifest planos/*.png public/planos-v39/
 
+          mkdir -p public/assinaturas-v39
+          cp assinaturas/sandbox/assinaturas/index.html public/assinaturas-v39/
+          cp assinaturas/icon-192.png public/assinaturas-v39/
+
           python3 - <<'PY'
           from pathlib import Path
+          sandbox = Path("public/assinaturas-v39/index.html").read_text()
+          assert "POUPA FRALDA — ASSINATURAS SANDBOX" in sandbox
+          assert "poupa-stripe-checkout-teste-v39" in sandbox
+          assert "poupa_premium_teste_v39_status" in sandbox
+          assert "poupa-catalogo-prod" not in sandbox
+          assert "poupa_sync_producao" not in sandbox
+          assert "poupa-push-prod" not in sandbox
+
 
           preview = Path("public/candidata-v39/index.html")
           candidate = preview.read_text()
@@ -139,14 +157,14 @@ jobs:
           import re
           from pathlib import Path
 
-          for nome in ["index", "teste", "admin", "admin-teste"]:
+          for nome in ["index", "teste", "admin", "admin-teste", "assinaturas-v39/index"]:
               html = Path(f"public/{nome}.html").read_text()
               scripts = re.findall(
                   r"<script\b[^>]*>(.*?)</script>",
                   html, re.S
               )
               assert any(s.strip() for s in scripts)
-              Path(f"/tmp/{nome}.js").write_text(
+              Path(f"/tmp/{nome.replace(chr(47), chr(45))}.js").write_text(
                   "\n".join(scripts)
               )
           PY
@@ -155,6 +173,7 @@ jobs:
           node --check /tmp/teste.js
           node --check /tmp/admin.js
           node --check /tmp/admin-teste.js
+          node --check /tmp/assinaturas-v39-index.js
           node --check public/sw-teste.js
           node --check public/candidata-v39/sw-prod.js
           python3 - <<'PY'
