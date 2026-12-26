@@ -354,6 +354,40 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 .share-real-wrap{position:relative}
 .share-real-wrap .share-offer-button{display:grid;place-items:center;width:48px;min-height:44px;padding:8px;margin:6px 0 0 auto;border-radius:12px}
 </style>
+<style>
+#v-econ .card{padding:13px 14px;margin-bottom:12px}
+#v-econ h2{font-size:17px;margin:0 0 9px}
+#v-econ h3{font-size:14px;margin:9px 0 6px}
+#v-econ .meta{font-size:12px;line-height:1.4}
+#v-econ .econ-switch{display:grid;grid-template-columns:1fr auto;align-items:end;gap:7px;margin-bottom:10px}
+#v-econ .econ-switch button{width:auto;min-height:44px;font-size:13px}
+#v-econ .econ-switch label{margin-bottom:4px}
+.econ-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.econ-metric{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 5px;min-width:0}
+.econ-metric span{display:block;font-size:11px;color:var(--mut);line-height:1.3}
+.econ-metric strong{display:block;font-size:16px;line-height:1.3;color:var(--tx);overflow-wrap:anywhere;margin-top:3px}
+.econ-metric:first-child strong{color:var(--saving)}
+.econ-months{display:flex;flex-direction:column;gap:7px;margin:8px 0 2px}
+.econ-bar-row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(72px,auto);gap:8px;align-items:center;font-size:11px;color:var(--mut)}
+.econ-bar-track{background:var(--bg);height:14px;border-radius:4px;overflow:hidden;border:1px solid var(--bd)}
+.econ-bar-fill{height:100%;background:var(--teal,#168B82);border-radius:3px}
+.econ-bar-row b{text-align:right;font-size:12px;color:var(--tx);overflow-wrap:anywhere}
+.econ-bar-row.selected .econ-bar-fill{background:var(--saving)}
+.econ-bar-row.selected>span{font-weight:700;color:var(--tx)}
+.econ-calculator-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.econ-calculator-grid .consumption{grid-column:1/-1}
+.econ-calculator-grid input{min-height:44px}
+.econ-out{border-radius:12px;padding:10px;background:var(--mint);color:var(--tx);margin:8px 0 0}
+.econ-out.negative{background:var(--soft)}
+.econ-out .econ-big{font-size:23px;color:var(--saving);font-weight:800;line-height:1.2}
+.econ-out.negative .econ-big{color:var(--ac)}
+.econ-compare-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:5px 0}
+.econ-compare-row strong{text-align:right;overflow-wrap:anywhere}
+.econ-compare-row span{min-width:0;color:var(--mut)}
+#econ-history-compare:not(:empty){padding-top:9px;border-top:1px solid var(--bd);margin-top:9px}
+@media(max-width:350px){.econ-metric strong{font-size:14px}.econ-bar-row{gap:5px;grid-template-columns:43px minmax(0,1fr) minmax(72px,auto)}}
+#app #app-tabs.compact-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -479,7 +513,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div aria-live="polite" aria-atomic="true"><h2 id="tour-title" tabindex="-1"></h2><p id="tour-text"></p></div>
 <div class="tour-controls"><button id="tour-prev" type="button" class="outline">Anterior</button><button id="tour-next" type="button">Próximo</button></div>
 </section>
-<div class="tabs compact-nav" id="app-tabs"><button id="n-busca" class="tab on" type="button" aria-label="Buscar preços" title="Buscar preços" aria-pressed="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-hist" class="tab" type="button" aria-label="Histórico" title="Histórico" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button id="guide-open" class="tab" type="button" aria-label="Guia de tamanho por peso" title="Guia de tamanho por peso" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4m5-4v3m5-3v4"/></svg></button></div>
+<div class="tabs compact-nav" id="app-tabs"><button id="n-busca" class="tab on" type="button" aria-label="Buscar preços" title="Buscar preços" aria-pressed="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-hist" class="tab" type="button" aria-label="Histórico" title="Histórico" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button id="n-econ" class="tab" type="button" aria-label="Minha economia" title="Minha economia" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M5 17v-5m7 5V8m7 9V4"/></svg></button><button id="guide-open" class="tab" type="button" aria-label="Guia de tamanho por peso" title="Guia de tamanho por peso" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4m5-4v3m5-3v4"/></svg></button></div>
 <dialog id="size-guide" aria-labelledby="guide-title">
 <div class="filter-header"><h2 id="guide-title">Guia de tamanho</h2><button id="guide-close" type="button" aria-label="Fechar guia">×</button></div>
 <div class="guide-body">
@@ -543,6 +577,26 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <h2 class="h2">Melhores preços das buscas</h2><div id="h-pesq"></div>
 <button id="h-del" class="lnk" style="margin-top:20px">Excluir minha conta e dados</button>
 </section>
+<section id="v-econ" style="display:none" aria-labelledby="econ-title">
+<div class="catalog-head"><h1 id="econ-title">Minha economia</h1></div>
+<div class="card">
+<h2>Compras registradas</h2>
+<div class="econ-switch"><div><label for="econ-month">Mês de referência</label><select id="econ-month" disabled></select></div><button id="econ-refresh" type="button" class="outline">Atualizar</button></div>
+<p id="econ-status" class="meta" role="status" aria-live="polite"></p>
+<div id="econ-dashboard"></div>
+</div>
+<div class="card">
+<h2>Calculadora de economia</h2>
+<p class="meta">Informe seu consumo e dois preços por fralda. Use ofertas comparáveis.</p>
+<div class="econ-calculator-grid">
+<div class="consumption"><label for="econ-daily">Fraldas por dia</label><input id="econ-daily" type="text" inputmode="numeric" placeholder="Ex.: 7" maxlength="3"></div>
+<div><label for="econ-reference">Preço habitual (R$/un.)</label><input id="econ-reference" type="text" inputmode="decimal" placeholder="Ex.: 1,10" maxlength="9"></div>
+<div><label for="econ-target">Novo preço (R$/un.)</label><input id="econ-target" type="text" inputmode="decimal" placeholder="Ex.: 0,80" maxlength="9"></div>
+</div>
+<div id="econ-projection" aria-live="polite"></div>
+<div id="econ-history-compare" aria-live="polite"></div>
+</div>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -572,7 +626,9 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
   /\/poupa-fralda\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
 
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
+var econRows=null,econGeneration=0,econMonth=null,econLoading=false;
 function resetSessao(uid) {
+  resetEconomy();
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
   tourReset();resetResultFilters();closeSizeGuide();regionReset();shareClose(false);
   searchPending=false;$("go").disabled=false;$("go").textContent="Buscar melhor preço";$("tam").value="M";$("tipo").selectedIndex=0;$("marca").value="";renderSizeChips();
@@ -1352,8 +1408,9 @@ function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.g
 function showTab(t) {
   if(tourActive&&!tourNavigating)tourFinish(false,false);
   shareClose(false);closeFilterPanel();closeSizeGuide();
-  t=t==="hist"?"hist":"busca";
-  ["busca","hist"].forEach(function(v){$("v-"+v).style.display=v===t?"block":"none";$("n-"+v).className="tab"+(v===t?" on":"");$("n-"+v).setAttribute("aria-pressed",String(v===t));});
+  t=t==="hist"||t==="econ"?t:"busca";
+  ["busca","hist","econ"].forEach(function(v){$("v-"+v).style.display=v===t?"block":"none";$("n-"+v).className="tab"+(v===t?" on":"");$("n-"+v).setAttribute("aria-pressed",String(v===t));});
+  if(t==="econ")loadEconomy();
   if(t==="hist"){if(!$("h-data").value)$("h-data").value=today();renderHist();}
 }
 $("n-busca").onclick=function(){showTab("busca");};
@@ -1408,6 +1465,140 @@ $("h-add").onclick = function () { run(this, async function () {
   m.textContent = "Compra salva."; m.style.color = "var(--ac)"; renderHist();
 }); };
 
+/* V3.0 — resumo somente de compras registradas; projeções de referência explícita. */
+function econDateValid(value){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));
+  if(!m)return false;
+  var y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),dt=new Date(Date.UTC(y,mo-1,d));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d;
+}
+function econMoneyCents(raw){
+  var v=String(raw==null?"":raw).trim();
+  if(!/^\d{1,5}(?:[,.]\d{1,2})?$/.test(v))return null;
+  var n=Math.round(Number(v.replace(",","."))*100);
+  return Number.isSafeInteger(n)&&n>0?n:null;
+}
+function econDailyUnits(raw){
+  var v=String(raw==null?"":raw).trim();
+  if(!/^\d{1,3}$/.test(v))return null;
+  var n=Number(v);return n>0&&n<=100?n:null;
+}
+function econNormalize(rows,limitDate){
+  return rows.reduce(function(out,r){
+    if(!r||typeof r!=="object")return out;
+    var data=String(r.data||"").slice(0,10),un=Number(r.un),price=Number(r.preco);
+    var cents=Math.round(price*100);
+    if(econDateValid(data)&&data<=limitDate&&Number.isSafeInteger(un)&&un>0&&Number.isFinite(price)&&price>0&&Number.isSafeInteger(cents)&&cents>0)out.push({data:data,un:un,cents:cents});
+    return out;
+  },[]);
+}
+function econSummarize(rows,month){
+  var selected=month?rows.filter(function(r){return r.data.slice(0,7)===month;}):rows;
+  return selected.reduce(function(a,r){a.cents+=r.cents;a.units+=r.un;a.count++;return a;},{cents:0,units:0,count:0});
+}
+function econPreviousMonth(key,back){
+  var parts=key.split("-"),n=Number(parts[0])*12+Number(parts[1])-1-back;
+  return String(Math.floor(n/12)).padStart(4,"0")+"-"+String(n%12+1).padStart(2,"0");
+}
+function econMonthLabel(key,short){
+  var p=key.split("-"),names=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  return names[Number(p[1])-1]+"/"+(short?p[0].slice(2):p[0]);
+}
+function econProjection(daily,reference,target){
+  if(daily===null||reference===null||target===null)return null;
+  return {units30:daily*30,units365:daily*365,ref30:daily*30*reference,new30:daily*30*target,delta30:daily*30*(reference-target),ref365:daily*365*reference,new365:daily*365*target,delta365:daily*365*(reference-target)};
+}
+function econCompare(summary,ref){
+  if(ref===null||!summary.units)return null;
+  return {refCents:summary.units*ref,actualCents:summary.cents,delta:summary.units*ref-summary.cents};
+}
+function econCash(cents){return brl(cents/100);}
+function econQuantity(n){return n.toLocaleString("pt-BR");}
+function econRow(label,value){
+  var row=el("div","econ-compare-row");row.append(el("span","",label),el("strong","",value));return row;
+}
+function econMetric(label,value){
+  var m=el("div","econ-metric");m.append(el("span","",label),el("strong","",value));return m;
+}
+function resetEconomy(){
+  econGeneration++;econLoading=false;econRows=null;econMonth=null;
+  ["econ-daily","econ-reference","econ-target"].forEach(function(id){$(id).value="";});
+  ["econ-month","econ-dashboard","econ-status","econ-projection","econ-history-compare"].forEach(function(id){$(id).replaceChildren();});
+  $("econ-month").disabled=true;$("econ-refresh").disabled=false;
+}
+function renderEconomyCalculator(){
+  var daily=econDailyUnits($("econ-daily").value),reference=econMoneyCents($("econ-reference").value),target=econMoneyCents($("econ-target").value);
+  var out=$("econ-projection"),hist=$("econ-history-compare");out.replaceChildren();hist.replaceChildren();
+  var p=econProjection(daily,reference,target);
+  if(!p)out.appendChild(el("p","meta","Preencha consumo de 1 a 100 fraldas/dia e os dois preços positivos (até 2 casas decimais)."));
+  if(p){
+    var favorable=p.delta30>=0,box=el("div","econ-out"+(favorable?"":" negative"));
+    box.append(el("div","meta",p.delta30>0?"Economia mensal estimada":p.delta30<0?"Aumento mensal estimado":"Sem diferença estimada"),el("div","econ-big",econCash(Math.abs(p.delta30))),el("p","meta",econQuantity(p.units30)+" fraldas em 30 dias"),econRow("Gasto habitual/mês",econCash(p.ref30)),econRow("Gasto novo/mês",econCash(p.new30)),econRow(p.delta365<0?"Aumento anual estimado":"Economia anual estimada",econCash(Math.abs(p.delta365))),econRow("Gasto novo/ano",econCash(p.new365)),el("p","meta","Projeção de 30 e 365 dias, supondo consumo e preços constantes. Não inclui frete separado."));
+    out.appendChild(box);
+  }
+  if(econRows!==null&&reference!==null){
+    var all=econSummarize(econRows,null),comp=econCompare(all,reference);
+    if(comp){
+      hist.appendChild(el("h3","","Comparação de todas as compras"));
+      hist.append(econRow("Total registrado",econCash(comp.actualCents)),econRow("Ao preço habitual informado",econCash(comp.refCents)),econRow(comp.delta>=0?"Diferença hipotética a favor":"Diferença hipotética acima",econCash(Math.abs(comp.delta))),el("p","meta","Referência: "+econCash(reference)+"/un. × "+econQuantity(all.units)+" fraldas. Comparação hipotética, não economia efetivamente comprovada; considere marcas, tamanhos e condições diferentes."));
+    }
+  }
+}
+function renderEconomyDashboard(){
+  var out=$("econ-dashboard");out.replaceChildren();
+  if(econRows===null){renderEconomyCalculator();return;}
+  var m=econMonth||today().slice(0,7),summary=econSummarize(econRows,m);
+  var cards=el("div","econ-metrics");
+  cards.append(econMetric("Gasto no mês",econCash(summary.cents)),econMetric("Fraldas",econQuantity(summary.units)),econMetric("Média/unidade",summary.units?econCash(summary.cents/summary.units):"—"));out.appendChild(cards);
+  out.appendChild(el("p","meta",summary.count?summary.count+(summary.count===1?" compra registrada":" compras registradas")+" · média ponderada pelo número de fraldas.":"Nenhuma compra registrada neste mês."));
+  var months=Array.from({length:6},function(_,i){return econPreviousMonth(m,5-i);}),series=months.map(function(key){return {key:key,cents:econSummarize(econRows,key).cents};});
+  var max=Math.max.apply(null,series.map(function(p){return p.cents;})),chart=el("div","econ-months");
+  chart.setAttribute("role","list");chart.setAttribute("aria-label","Gastos registrados nos seis meses até "+econMonthLabel(m,false));
+  out.appendChild(el("h3","","Evolução dos gastos · 6 meses"));
+  series.forEach(function(p){
+    var row=el("div","econ-bar-row"+(p.key===m?" selected":"")),track=el("div","econ-bar-track"),bar=el("div","econ-bar-fill");
+    row.setAttribute("role","listitem");track.setAttribute("aria-hidden","true");bar.style.width=(max>0?p.cents/max*100:0)+"%";
+    track.appendChild(bar);row.append(el("span","",econMonthLabel(p.key,true)),track,el("b","",econCash(p.cents)));chart.appendChild(row);
+  });out.appendChild(chart);
+  out.appendChild(el("p","meta","Somente compras registradas no histórico; zero indica ausência de gasto registrado, não necessariamente ausência de consumo."));
+  renderEconomyCalculator();
+}
+async function loadEconomy(){
+  if(engAmbiente!=="producao"||!currentUserId)return;
+  var ep=sessionEpoch,uid=currentUserId,g=++econGeneration;econLoading=true;econRows=null;
+  $("econ-month").disabled=true;$("econ-refresh").disabled=true;
+  $("econ-status").textContent="Consultando compras registradas…";renderEconomyDashboard();
+  try{
+    // Mesma tabela e sessão autenticada usadas pelo Histórico; leitura apenas dos campos necessários.
+    var raw=[],size=500,complete=false,limitDate=today();
+    for(var page=0;page<20;page++){
+      var r=await sb.from("compras").select("id,data,un,preco").lte("data",limitDate).order("data",{ascending:true}).order("id",{ascending:true}).range(page*size,(page+1)*size-1);
+      if(!mesmaSessao(ep,uid)||g!==econGeneration)return;
+      if(r.error||!Array.isArray(r.data))throw Error("compras");
+      raw=raw.concat(r.data);
+      if(r.data.length<size){complete=true;break;}
+    }
+    if(!complete)throw Error("limit");
+    econRows=econNormalize(raw,limitDate);
+    var now=limitDate.slice(0,7),recent=Array.from({length:12},function(_,i){return econPreviousMonth(now,i);}),months=Array.from(new Set(recent.concat(econRows.map(function(p){return p.data.slice(0,7);}))))
+      .sort().reverse();
+    if(!econMonth||!months.includes(econMonth))econMonth=now;
+    var selector=$("econ-month");selector.replaceChildren();
+    months.forEach(function(m){var opt=el("option","",econMonthLabel(m,false));opt.value=m;selector.appendChild(opt);});selector.value=econMonth;selector.disabled=false;
+    var ignored=raw.length-econRows.length;
+    $("econ-status").textContent=ignored?ignored+" registro(s) inválido(s) não incluído(s).":"";
+    renderEconomyDashboard();
+  }catch(e){
+    if(!mesmaSessao(ep,uid)||g!==econGeneration)return;
+    econRows=null;
+    $("econ-status").textContent=e.message==="limit"?"Histórico muito extenso para calcular o total com segurança.":"Não foi possível carregar as compras. Tente atualizar.";
+    renderEconomyDashboard();
+  }finally{if(mesmaSessao(ep,uid)&&g===econGeneration){econLoading=false;$("econ-refresh").disabled=false;}}
+}
+$("n-econ").onclick=function(){showTab("econ");};
+$("econ-refresh").onclick=function(){loadEconomy();};
+$("econ-month").onchange=function(){econMonth=this.value;renderEconomyDashboard();};
+["econ-daily","econ-reference","econ-target"].forEach(function(id){$(id).addEventListener("input",renderEconomyCalculator);});
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
   if (currentUserId && (event === "SIGNED_OUT" || (session && session.user && session.user.id !== currentUserId))) {
