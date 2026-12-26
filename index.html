@@ -623,7 +623,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div class="filter-footer"><p id="filter-preview" role="status" aria-live="polite"></p><button id="filter-clear" class="outline" type="button">Limpar seleção</button><button id="filter-apply" type="button">Ver resultados</button></div>
 </dialog>
 
-<dialog id="plan-panel" aria-labelledby="plan-title"><div class="filter-header"><h2 id="plan-title">Poupa Fralda Premium</h2><button id="plan-close" type="button" aria-label="Fechar planos">×</button></div><div class="plan-body"><p id="plan-context" class="plan-context" role="status"></p><div class="plan-price"><strong>R$ 9,90</strong><span>/ mês</span></div><p class="meta">Acompanhe a evolução dos preços e planeje as próximas compras.</p><table class="plan-compare" aria-label="Comparação de planos"><thead><tr><th scope="col">Recursos</th><th scope="col">Gratuito</th><th scope="col">Premium</th></tr></thead><tbody id="plan-compare-body"></tbody></table><p class="plan-test-note">Alertas de preço funcionam neste aparelho ao carregar ou atualizar ofertas. Push automático ainda não está disponível. Limites de consultas externas serão definidos antes do lançamento.</p><div class="plan-test"><strong>Prévia de planos</strong><p class="plan-test-note">A assinatura e o pagamento ainda não estão ativos. Escolha a experiência para testar, sem cobrança e sem ativar uma assinatura real.</p><div class="row"><button id="plan-test-free" type="button" class="outline">Testar gratuito</button><button id="plan-test-premium" type="button">Testar Premium</button></div></div></div></dialog>
+<dialog id="plan-panel" aria-labelledby="plan-title"><div class="filter-header"><h2 id="plan-title">Poupa Fralda Premium</h2><button id="plan-close" type="button" aria-label="Fechar planos">×</button></div><div class="plan-body"><p id="plan-context" class="plan-context" role="status"></p><div class="plan-price"><strong>R$ 9,90</strong><span>/ mês</span></div><p class="meta">Acompanhe a evolução dos preços e planeje as próximas compras.</p><table class="plan-compare" aria-label="Comparação de planos"><thead><tr><th scope="col">Recursos</th><th scope="col">Gratuito</th><th scope="col">Premium</th></tr></thead><tbody id="plan-compare-body"></tbody></table><p class="plan-test-note">Alertas de preço funcionam neste aparelho ao carregar ou atualizar ofertas. Push automático ainda não está disponível. Limites de consultas externas serão definidos antes do lançamento.</p><div class="plan-test"><strong>Minha assinatura · ambiente de teste</strong><p id="plan-subscription-status" class="plan-test-note" role="status">Verificando o plano…</p><div class="row"><button id="plan-status-refresh" type="button" class="outline">Atualizar status</button><button id="plan-checkout" type="button" disabled>Pagamento em configuração</button></div><p class="plan-test-note">Nenhuma cobrança real está ativa neste ambiente.</p></div></div></dialog>
 <section id="premium-banner" aria-label="Conheça o plano Premium"><div><strong>Economize mais com o Premium</strong><p>Histórico de preços, alertas e controle de estoque · R$ 9,90/mês</p></div><button id="plan-ad" type="button">Conhecer</button></section>
 <section id="v-busca">
 <h1 class="production-heading">Ofertas de fraldas</h1>
@@ -716,11 +716,11 @@ var sessionEpoch = 0, currentUserId = null, consentEpoch = 0;
 var engPermit = false, engTrack = null;
 var CAT_SIZES=["RN","P","M","G","XG","XXG"];
 var resultFilters=emptyResultFilters(),resultDraft=null,searchPending=false;
-var planPreviewPremium=false,planOrigin=null;
+var planEntitlement=null,planOrigin=null,planCheckSeq=0,planLoadState="idle";
 var offerState={history:[],alerts:[]},offerHistoryOpen=new Set(),offerStorageOK=true;
 var catalogBusy=false,catalogEpoch=0,catalogLastRead=0,CATALOG_AGE=48*60*60*1000,CATALOG_TTL=6*60*60*1000;
 var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
-  /\/poupa-fralda\/planos-v39\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
+  /\/poupa-fralda\/assinaturas-v39\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
 
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 var econRows=null,econGeneration=0,econMonth=null,econLoading=false;
@@ -1112,7 +1112,7 @@ async function enter(u) {
   profile = p.data || null;
   $("cep-info").textContent = "Frete e prazo não consultados. Confirme na loja.";
   ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
-  show("app"); showTab("busca"); renderSizeChips(); carregarPreferencia(); loadCatalog();
+  show("app"); showTab("busca"); renderSizeChips(); carregarPreferencia(); loadCatalog(); planLoad();
   if(engAmbiente==="producao"){
     regionRegisteredCEP=regionCEP(profile&&profile.cep)||regionCEP(u.user_metadata&&u.user_metadata.cep);
     regionRender();tourInvite();
@@ -1885,7 +1885,7 @@ $("n-notice").onclick=function(){showTab("notice");};
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&currentUserId&&$("v-notice").style.display==="block")prodNoticeRender();});
 var prodSyncTable="poupa_sync_producao_v39",prodSyncBusy=false;
 function prodSyncValid(d){return d&&d.schema===1&&d.stock&&Array.isArray(d.stock.profiles)&&d.stock.profiles.length>=1&&d.stock.profiles.length<=9&&d.stock.profiles.every(function(p){return p&&typeof p.id==="string"&&typeof p.label==="string"&&p.label.length<=40&&p.entries&&typeof p.entries==="object"&&Object.keys(p.entries).every(function(k){var e=p.entries[k];return prodStockSizes.includes(k)&&e&&Number.isInteger(e.qty)&&e.qty>=0&&e.qty<=100000&&Number.isInteger(e.daily)&&e.daily>=0&&e.daily<=100&&Number.isInteger(e.limit)&&e.limit>=1&&e.limit<=30&&typeof e.date==="string"&&Number.isFinite(Date.parse(e.date));});})&&Array.isArray(d.favorites)&&d.favorites.length<=100&&d.favorites.every(function(f){return f&&typeof f.key==="string"&&typeof f.label==="string"&&f.key.length<=1500&&f.label.length<=650;});}
-async function prodSyncAction(mode){if(prodSyncBusy||!currentUserId||!planAllowed())return;var uid=currentUserId,st=$("sync-status"),ids=["sync-save","sync-restore","sync-delete"];prodSyncBusy=true;ids.forEach(function(id){$(id).disabled=true;});st.textContent="Consultando nuvem...";try{var r=await sb.from(prodSyncTable).select("version_token,payload,updated_at").eq("user_id",uid).maybeSingle();if(r.error)throw r.error;if(currentUserId!==uid)return;var old=r.data;if(mode==="save"){var payload={schema:1,stock:prodStockRead(),favorites:prodFavRead()};if(!prodSyncValid(payload))throw Error("dados inválidos");if(!confirm(old?"Substituir a cópia existente na nuvem?":"Enviar estoque, perfis e favoritos para sua conta na nuvem?")){st.textContent="Cancelado.";return;}var row={user_id:uid,version_token:crypto.randomUUID(),payload:payload,updated_at:new Date().toISOString()};var q=old?sb.from(prodSyncTable).update(row).eq("user_id",uid).eq("version_token",old.version_token):sb.from(prodSyncTable).insert(row);var w=await q.select("version_token").single();if(w.error||!w.data)throw Error("conflito");if(currentUserId===uid)st.textContent="Cópia salva na nuvem.";}else if(!old){st.textContent="Nenhuma cópia encontrada.";}else if(mode==="restore"){if(!prodSyncValid(old.payload))throw Error("cópia inválida");if(!confirm("Substituir estoque, perfis e favoritos deste aparelho pela cópia da nuvem?")){st.textContent="Cancelado.";return;}if(currentUserId!==uid)return;var sk=prodStockKey(),fk=prodFavKey(),a=localStorage.getItem(sk),b=localStorage.getItem(fk);try{prodStockWrite(old.payload.stock);prodFavWrite(old.payload.favorites);}catch(e){if(a===null)localStorage.removeItem(sk);else localStorage.setItem(sk,a);if(b===null)localStorage.removeItem(fk);else localStorage.setItem(fk,b);throw e;}prodNoticeRender();st.textContent="Cópia restaurada.";}else if(mode==="delete"){if(!confirm("Excluir a cópia na nuvem? Os dados deste aparelho serão mantidos.")){st.textContent="Cancelado.";return;}var z=await sb.from(prodSyncTable).delete().eq("user_id",uid).eq("version_token",old.version_token).select("version_token").single();if(z.error||!z.data)throw Error("conflito");if(currentUserId===uid)st.textContent="Cópia excluída.";}}catch(e){if(currentUserId===uid)st.textContent="Não foi possível concluir. Confira a conexão e tente novamente.";}finally{prodSyncBusy=false;ids.forEach(function(id){$(id).disabled=false;});}}
+async function prodSyncAction(mode){if(!currentUserId||!planAllowed())return;$("sync-status").textContent="Sincronização de produção desabilitada no ambiente de assinaturas.";}
 $("sync-save").onclick=function(){prodSyncAction("save");};$("sync-restore").onclick=function(){prodSyncAction("restore");};$("sync-delete").onclick=function(){prodSyncAction("delete");};
 var pushBusy=false;
 var pushOwnerKey="poupa-push-prod-owner-v39";
@@ -1909,7 +1909,7 @@ async function pushWorker(){
 function pushOwner(){try{return localStorage.getItem(pushOwnerKey);}catch(e){return null;}}
 function pushMark(uid){try{if(uid)localStorage.setItem(pushOwnerKey,uid);else localStorage.removeItem(pushOwnerKey);}catch(e){}}
 async function pushAction(action){
- if(location.pathname.includes("/planos-v39/"))return; // não associar outro service worker ao aparelho real na prévia de planos.
+ if(location.pathname.includes("/assinaturas-v39/"))return; // não associar outro service worker ao aparelho real na prévia de planos.
  if(pushBusy||engAmbiente!=="producao"||!currentUserId)return;
  var ep=sessionEpoch,uid=currentUserId,sub=null,created=false;
  if(action==="disable"&&!confirm("Desativar a notificação de teste do aparelho cadastrado nesta conta?"))return;
@@ -1949,11 +1949,11 @@ $("push-send").onclick=function(){pushAction("test");};
 $("push-disable").onclick=function(){pushAction("disable");};
 
 
-/* Experiência de planos exclusivamente de teste: nenhum estado é uma assinatura real. */
+/* Teste isolado — a autorização vem do servidor; sem cobrança real. */
 var PLAN_FEATURES=[
 ["Catálogo, comparação e filtros",true,true],["Guia de tamanho, links e WhatsApp",true,true],["Histórico de compras e favoritos",true,true],["Atualização de preços (limites em definição)",true,true],["Histórico de preços, gráfico e alta/baixa",false,true],["Alertas de preço-alvo locais",false,true],["Estoque, perfis e reposição",false,true],["Painel e calculadora de economia",false,true],["Recomendações de economia",false,true],["Central de avisos e sincronização",false,true],["Sem anúncios internos do Premium",false,true]
 ];
-function planAllowed(){return !!currentUserId&&planPreviewPremium===true&&/\/poupa-fralda\/planos-v39\/(?:index\.html)?$/.test(location.pathname);}
+function planAllowed(){return !!currentUserId&&!!planEntitlement&&planEntitlement.uid===currentUserId&&planEntitlement.plan==="premium"&&Date.parse(planEntitlement.paid_through)>Date.now()&&performance.now()-planEntitlement.checkedAt<90000&&/\/poupa-fralda\/assinaturas-v39\/(?:index\.html)?$/.test(location.pathname);}
 function planMarkLocked(button,locked,label){
   button.classList.toggle("plan-locked",locked);button.setAttribute("aria-label",label+(locked?" — Premium":""));button.title=label+(locked?" — Premium":"");
 }
@@ -1964,31 +1964,49 @@ function planRefresh(){
   planMarkLocked($("n-econ"),!enabled,"Minha economia");
   planMarkLocked($("n-stock"),!enabled,"Meu estoque");
   planMarkLocked($("n-notice"),!enabled,"Central de avisos");
-  $("plan-test-free").setAttribute("aria-pressed",String(!enabled));
-  $("plan-test-premium").setAttribute("aria-pressed",String(enabled));
+  $("plan-status-refresh").disabled=planLoadState==="loading";
+  var status=planEntitlement&&planEntitlement.subscription_status;
+  var labels={none:"Nenhuma assinatura de teste registrada.",pending:"Aguardando confirmação do pagamento.",active:"Assinatura não vigente.",cancel_at_period_end:"Renovação desativada.",past_due:"Pagamento pendente.",cancelled:"Assinatura cancelada.",expired:"Assinatura vencida.",refunded:"Pagamento reembolsado.",disputed:"Pagamento contestado."};
+  $("plan-subscription-status").textContent=planLoadState==="loading"?"Consultando autorização no servidor…":planLoadState==="error"?"Não foi possível verificar a assinatura. Acesso Premium temporariamente bloqueado.":enabled?"Premium de teste autorizado até "+new Date(planEntitlement.paid_through).toLocaleDateString("pt-BR")+".":labels[status]||"Plano gratuito.";
+  $("plan-checkout").disabled=true;
 }
-function planReset(){planPreviewPremium=false;planOrigin=null;if($("plan-panel").open)$("plan-panel").close();planRefresh();}
+function planUpdateUI(){
+  offerHistoryOpen.clear();
+  if(!planAllowed()&&["econ","stock","notice"].some(function(t){return $("v-"+t).style.display==="block";}))showTab("busca");
+  if(planAllowed())offerMatchAlerts(all);
+  planRefresh();draw();
+}
+function planReset(){planCheckSeq++;planEntitlement=null;planLoadState="idle";planOrigin=null;if($("plan-panel").open)$("plan-panel").close();planRefresh();}
+async function planLoad(){
+  if(!currentUserId||!sb||!/\/poupa-fralda\/assinaturas-v39\/(?:index\.html)?$/.test(location.pathname)||planLoadState==="loading")return;
+  var uid=currentUserId,ep=sessionEpoch,seq=++planCheckSeq;
+  planLoadState="loading";planRefresh();
+  try{
+    var timeoutId;var r;try{r=await Promise.race([sb.rpc("poupa_premium_teste_v39_status"),new Promise(function(_,reject){timeoutId=setTimeout(function(){reject(Error("timeout"));},10000);})]);}finally{clearTimeout(timeoutId);}
+    if(!mesmaSessao(ep,uid)||seq!==planCheckSeq)return;
+    var row=Array.isArray(r.data)&&r.data.length===1?r.data[0]:null;
+    if(r.error||!row||!["free","premium"].includes(row.plan)||row.price_cents!==990||row.currency!=="BRL"||(row.plan==="premium"&&!Number.isFinite(Date.parse(row.paid_through))))throw Error("invalid entitlement");
+    planEntitlement={uid:uid,plan:row.plan,subscription_status:row.subscription_status,paid_through:row.paid_through,checkedAt:performance.now()};
+    planLoadState="ready";
+  }catch(e){if(!mesmaSessao(ep,uid)||seq!==planCheckSeq)return;planEntitlement=null;planLoadState="error";}
+  planUpdateUI();
+}
 function planClose(){if($("plan-panel").open)$("plan-panel").close();if(planOrigin&&planOrigin.isConnected)planOrigin.focus();planOrigin=null;}
 function planOpen(feature,origin){
   if(!currentUserId)return;
   planOrigin=origin||null;
-  $("plan-context").textContent=feature?feature+" faz parte do Premium.":planAllowed()?"Você está visualizando o Premium, em modo de teste.":"Você está no plano gratuito.";
+  $("plan-context").textContent=feature?feature+" faz parte do Premium.":planAllowed()?"Premium de teste vinculado à sua conta.":"Você está no plano gratuito.";
   planRefresh();
   if(!$("plan-panel").open)$("plan-panel").showModal();
-}
-function planSwitch(value){
-  if(!currentUserId||!location.pathname.includes("/planos-v39/"))return;
-  planPreviewPremium=value===true;offerHistoryOpen.clear();planClose();
-  if(!planAllowed()&&["econ","stock","notice"].some(function(t){return $("v-"+t).style.display==="block";}))showTab("busca");
-  if(planAllowed())offerMatchAlerts(all);
-  planRefresh();draw();
+  planLoad();
 }
 $("plan-open").onclick=function(){planOpen(null,this);};
 $("plan-ad").onclick=function(){planOpen(null,this);};
 $("plan-close").onclick=planClose;
 $("plan-panel").addEventListener("cancel",function(e){e.preventDefault();planClose();});
-$("plan-test-free").onclick=function(){planSwitch(false);};
-$("plan-test-premium").onclick=function(){planSwitch(true);};
+$("plan-status-refresh").onclick=planLoad;
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&currentUserId)planLoad();});
+setInterval(function(){if(!document.hidden&&currentUserId){if(!planAllowed()&&planEntitlement&&planEntitlement.plan==="premium")planUpdateUI();planLoad();}},60000);
 PLAN_FEATURES.forEach(function(f){var tr=el("tr");tr.append(el("td","",f[0]),el("td",f[1]?"plan-yes":"plan-no",f[1]?"✓":"—"),el("td",f[2]?"plan-yes":"plan-no",f[2]?"✓":"—"));$("plan-compare-body").appendChild(tr);});
 
 /* ---------- início ---------- */
