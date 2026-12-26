@@ -1,0 +1,38 @@
+begin;
+do $$
+declare uid uuid; other_id uuid:=gen_random_uuid(); rid uuid:=gen_random_uuid(); rid2 uuid:=gen_random_uuid(); today date:=timezone('America/Sao_Paulo',now())::date; prior date:=(date_trunc('month',today::timestamp)-interval '1 day')::date; result jsonb; key text; denied boolean; base_records bigint; base_saved bigint;
+begin
+ select user_id into strict uid from public.poupa_premium_teste_v39_entitlements where status='active' and paid_from<=now() and paid_through>now();
+ if has_table_privilege('anon','public.poupa_economia_premium_teste_v39','select') or has_table_privilege('anon','public.poupa_avisos_lidos_premium_teste_v39','select') or has_function_privilege('anon','public.poupa_premium_teste_v39_dashboard(text,uuid,text,integer,date,text)','execute') then raise exception 'anon privileges'; end if;
+ perform set_config('request.jwt.claim.sub',uid::text,true);execute 'set local role authenticated';
+ result:=public.poupa_premium_teste_v39_dashboard('read');base_records:=(result->'total'->>'records')::bigint;base_saved:=(result->'total'->>'saved_cents')::bigint;
+ result:=public.poupa_premium_teste_v39_dashboard('record',rid,'m80',1,today);
+ if (result->'total'->>'records')::bigint<>base_records+1 or (result->'total'->>'saved_cents')::bigint<>base_saved+960 or not exists(select 1 from jsonb_array_elements(result->'records') r where r->>'purchase_id'=rid::text and r->>'spent_cents'='7600' and r->>'saved_cents'='960') then raise exception 'savings calculation';end if;
+ result:=public.poupa_premium_teste_v39_dashboard('record',rid,'m80',1,today);
+ if (result->'total'->>'records')::bigint<>base_records+1 then raise exception 'duplicate';end if;
+ denied:=false;begin perform public.poupa_premium_teste_v39_dashboard('record',rid,'m80',2,today);exception when invalid_parameter_value then denied:=true;end;if not denied then raise exception 'idempotency conflict';end if;
+ result:=public.poupa_premium_teste_v39_dashboard('record',rid2,'g64',1,prior);
+ if jsonb_array_length(result->'history')<>6 or (result->'total'->>'records')::bigint<>base_records+2 or (result->'total'->>'saved_cents')::bigint<>base_saved+960 or not exists(select 1 from jsonb_array_elements(result->'records') r where r->>'purchase_id'=rid2::text and r->>'saved_cents'='0') then raise exception 'history and no-negative-savings';end if;
+ denied:=false;begin perform public.poupa_premium_teste_v39_dashboard('record',gen_random_uuid(),'m80',1,today+1);exception when invalid_parameter_value then denied:=true;end;if not denied then raise exception 'future date';end if;
+ perform public.poupa_premium_teste_v39_manage('save_alert','m80',100);
+ perform public.poupa_premium_teste_v39_manage('save_stock','M',null,30,6,7);
+ result:=public.poupa_premium_teste_v39_dashboard('read');
+ if not exists(select 1 from jsonb_array_elements(result->'notices') n where n->>'kind'='stock' and n->>'size'='M' and n->>'days_remaining'='5') then raise exception 'stock notice';end if;
+ select n->>'key' into strict key from jsonb_array_elements(result->'notices') n where n->>'kind'='price' and n->>'offer_id'='m80';
+ result:=public.poupa_premium_teste_v39_dashboard('mark_read',p_notice=>key);
+ if not exists(select 1 from jsonb_array_elements(result->'notices') n where n->>'key'=key and n->>'read'='true') then raise exception 'read status';end if;
+ result:=public.poupa_premium_teste_v39_dashboard('read');
+ if not exists(select 1 from jsonb_array_elements(result->'notices') n where n->>'key'=key and n->>'read'='true') then raise exception 'read receipt not persisted';end if;
+ denied:=false;begin insert into public.poupa_economia_premium_teste_v39(user_id,purchase_id,offer_id,packs,purchased_on) values(other_id,gen_random_uuid(),'m80',1,today);exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'cross-account insert';end if;
+ execute 'reset role';perform set_config('request.jwt.claim.sub',other_id::text,true);execute 'set local role authenticated';
+ if exists(select 1 from public.poupa_economia_premium_teste_v39) or exists(select 1 from public.poupa_avisos_lidos_premium_teste_v39) then raise exception 'free or other rows visible';end if;
+ denied:=false;begin perform public.poupa_premium_teste_v39_dashboard('read');exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'free read';end if;
+ denied:=false;begin perform public.poupa_premium_teste_v39_dashboard('record',gen_random_uuid(),'m80',1,today);exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'free write';end if;
+ execute 'reset role';perform set_config('request.jwt.claim.sub',uid::text,true);execute 'set local role authenticated';
+ perform public.poupa_premium_teste_v39_dashboard('delete_record',rid);
+ result:=public.poupa_premium_teste_v39_dashboard('delete_record',rid2);
+ if (result->'total'->>'records')::bigint<>base_records then raise exception 'delete';end if;
+ execute 'reset role';
+end $$;
+rollback;
+select 'PASS: simulated ledger, monthly history, idempotency, valid data, active notices, persisted read receipt, free and anonymous denied, cross-account isolation, roll back' as result;
