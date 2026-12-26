@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Poupa Fralda Premium — TESTE",
+  "short_name": "Poupa Teste",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#56269b",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
