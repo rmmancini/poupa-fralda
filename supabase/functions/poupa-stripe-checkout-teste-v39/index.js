@@ -1,10 +1,10 @@
 // Poupa Fralda V3.9 -- Stripe SANDBOX ONLY. No live keys or live Prices accepted.
-// Checkout remains hard-disabled until the webhook and authorization tests are complete.
+// Sandbox webhook delivery verified. Checkout also requires explicit sandbox enablement and a published return page.
 const ORIGIN="https://rmmancini.github.io";
 const RETURN=ORIGIN+"/poupa-fralda/assinaturas-v39/";
 const PRODUCT="prod_VsfQvOaxjAu5Yq";
 const STRIPE_VERSION="2024-06-20";
-const CHECKOUT_READY=false;
+const CHECKOUT_READY=true;
 const TABLE="poupa_stripe_teste_v39_intents";
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const env=(key)=>Deno.env.get(key)||"";
@@ -12,6 +12,10 @@ const config=()=>({key:env("POUPA_STRIPE_TEST_SECRET_KEY"),price:(env("STRIPE_PR
 const cors={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
 function respond(status,body){return new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}})}
 function checkoutReady(){return CHECKOUT_READY&&env("POUPA_STRIPE_TEST_ENABLE_CHECKOUT")==="true"&&/^whsec_[A-Za-z0-9]+$/.test(env("POUPA_STRIPE_TEST_WEBHOOK_SECRET"));}
+async function publishedReturnReady(){
+  if(!checkoutReady())return false;
+  try{const r=await fetch(RETURN,{redirect:"error",headers:{"Cache-Control":"no-cache"},signal:AbortSignal.timeout(5000)});if(!r.ok)return false;const html=await r.text();return html.includes('id="plan-checkout"')&&html.includes('poupa-stripe-checkout-teste-v39')&&html.includes('POUPA FRALDA — ASSINATURAS SANDBOX');}catch{return false;}
+}
 function validConfig(c){return /^(sk|rk)_test_[A-Za-z0-9]+$/.test(c.key)&&/^price_[A-Za-z0-9]+$/.test(c.price)}
 class Fault extends Error {constructor(code,status=502){super(code);this.code=code;this.status=status}}
 async function jsonFetch(url,opts){
@@ -99,9 +103,9 @@ async function handler(req){
     if(!q||!["check","checkout"].includes(q.action)||Object.keys(q).some(k=>k!=="action"))return respond(400,{error:"bad_request"});
     const c=config();
     if(!validConfig(c))return respond(503,{error:"sandbox_not_configured",mode:"test"});
-    if(q.action==="checkout"&&!checkoutReady())return respond(503,{error:"checkout_disabled",mode:"test"});
+    if(q.action==="checkout"&&!(await publishedReturnReady()))return respond(503,{error:"checkout_disabled",mode:"test"});
     await validatePrice(c);
-    if(q.action==="check")return respond(200,{mode:"test",price_verified:true,amount_cents:990,currency:"BRL",interval:"month",checkout_enabled:checkoutReady()});
+    if(q.action==="check")return respond(200,{mode:"test",price_verified:true,amount_cents:990,currency:"BRL",interval:"month",checkout_enabled:await publishedReturnReady()});
     return respond(200,await checkout(c,uid));
   }catch(e){return respond(e instanceof Fault?e.status:503,{error:e instanceof Fault?e.code:"not_available",mode:"test"})}
 }
