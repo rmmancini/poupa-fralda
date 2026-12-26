@@ -386,7 +386,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 .econ-compare-row span{min-width:0;color:var(--mut)}
 #econ-history-compare:not(:empty){padding-top:9px;border-top:1px solid var(--bd);margin-top:9px}
 @media(max-width:350px){.econ-metric strong{font-size:14px}.econ-bar-row{gap:5px;grid-template-columns:43px minmax(0,1fr) minmax(72px,auto)}}
-#app #app-tabs.compact-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app #app-tabs.compact-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -513,7 +513,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div aria-live="polite" aria-atomic="true"><h2 id="tour-title" tabindex="-1"></h2><p id="tour-text"></p></div>
 <div class="tour-controls"><button id="tour-prev" type="button" class="outline">Anterior</button><button id="tour-next" type="button">Próximo</button></div>
 </section>
-<div class="tabs compact-nav" id="app-tabs"><button id="n-busca" class="tab on" type="button" aria-label="Buscar preços" title="Buscar preços" aria-pressed="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-hist" class="tab" type="button" aria-label="Histórico" title="Histórico" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button id="n-econ" class="tab" type="button" aria-label="Minha economia" title="Minha economia" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M5 17v-5m7 5V8m7 9V4"/></svg></button><button id="guide-open" class="tab" type="button" aria-label="Guia de tamanho por peso" title="Guia de tamanho por peso" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4m5-4v3m5-3v4"/></svg></button></div>
+<div class="tabs compact-nav" id="app-tabs"><button id="n-busca" class="tab on" type="button" aria-label="Buscar preços" title="Buscar preços" aria-pressed="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-hist" class="tab" type="button" aria-label="Histórico" title="Histórico" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button id="n-econ" class="tab" type="button" aria-label="Minha economia" title="Minha economia" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M5 17v-5m7 5V8m7 9V4"/></svg></button><button id="n-stock" class="tab" type="button" aria-label="Meu estoque" title="Meu estoque" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M9 12h6"/></svg></button><button id="guide-open" class="tab" type="button" aria-label="Guia de tamanho por peso" title="Guia de tamanho por peso" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4m5-4v3m5-3v4"/></svg></button></div>
 <dialog id="size-guide" aria-labelledby="guide-title">
 <div class="filter-header"><h2 id="guide-title">Guia de tamanho</h2><button id="guide-close" type="button" aria-label="Fechar guia">×</button></div>
 <div class="guide-body">
@@ -597,6 +597,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div id="econ-history-compare" aria-live="polite"></div>
 </div>
 </section>
+<section id="v-stock" style="display:none"><div class="card"><h2>Meu estoque</h2><p class="meta">Dados locais por conta e aparelho. Previsões estimadas.</p><label for="stock-profile">Perfil</label><select id="stock-profile"></select><label for="stock-name">Novo perfil (apelido)</label><input id="stock-name" maxlength="40"><button id="stock-add" type="button" class="outline">Adicionar perfil</button><label for="stock-size">Tamanho</label><select id="stock-size"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select><label for="stock-qty">Quantidade hoje</label><input id="stock-qty" type="number" min="0" max="100000"><label for="stock-daily">Consumo diário</label><input id="stock-daily" type="number" min="0" max="100"><label for="stock-limit">Avisar com antecedência (dias)</label><input id="stock-limit" type="number" min="1" max="30" value="3"><button id="stock-save" type="button">Salvar contagem</button><p id="stock-status" role="status"></p></div><div class="card"><h2>Previsão de reposição</h2><label for="stock-days">Planejar para (dias)</label><select id="stock-days"><option>15</option><option selected>30</option><option>60</option></select><div id="stock-list"></div></div></section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -629,6 +630,7 @@ function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === c
 var econRows=null,econGeneration=0,econMonth=null,econLoading=false;
 function resetSessao(uid) {
   resetEconomy();
+  prodStockReset();
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
   tourReset();resetResultFilters();closeSizeGuide();regionReset();shareClose(false);
   searchPending=false;$("go").disabled=false;$("go").textContent="Buscar melhor preço";$("tam").value="M";$("tipo").selectedIndex=0;$("marca").value="";renderSizeChips();
@@ -1408,9 +1410,10 @@ function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.g
 function showTab(t) {
   if(tourActive&&!tourNavigating)tourFinish(false,false);
   shareClose(false);closeFilterPanel();closeSizeGuide();
-  t=t==="hist"||t==="econ"?t:"busca";
-  ["busca","hist","econ"].forEach(function(v){$("v-"+v).style.display=v===t?"block":"none";$("n-"+v).className="tab"+(v===t?" on":"");$("n-"+v).setAttribute("aria-pressed",String(v===t));});
+  t=["hist","econ","stock"].includes(t)?t:"busca";
+  ["busca","hist","econ","stock"].forEach(function(v){$("v-"+v).style.display=v===t?"block":"none";$("n-"+v).className="tab"+(v===t?" on":"");$("n-"+v).setAttribute("aria-pressed",String(v===t));});
   if(t==="econ")loadEconomy();
+  if(t==="stock")prodStockRender();
   if(t==="hist"){if(!$("h-data").value)$("h-data").value=today();renderHist();}
 }
 $("n-busca").onclick=function(){showTab("busca");};
@@ -1599,6 +1602,15 @@ $("n-econ").onclick=function(){showTab("econ");};
 $("econ-refresh").onclick=function(){loadEconomy();};
 $("econ-month").onchange=function(){econMonth=this.value;renderEconomyDashboard();};
 ["econ-daily","econ-reference","econ-target"].forEach(function(id){$(id).addEventListener("input",renderEconomyCalculator);});
+var prodStockSizes=["RN","P","M","G","XG","XXG"];
+function prodStockKey(){if(!currentUserId)throw Error("sessao");return "poupa-fralda-producao-stock-v39:"+encodeURIComponent(currentUserId);}
+function prodStockRead(){var raw=localStorage.getItem(prodStockKey());if(!raw)return {profiles:[{id:"casa",label:"Casa",entries:{}}]};var d=JSON.parse(raw);if(!d||!Array.isArray(d.profiles)||!d.profiles.length||d.profiles.some(function(p){return !p||typeof p.id!=="string"||typeof p.label!=="string"||!p.entries||typeof p.entries!=="object";}))throw Error("estoque");return d;}
+function prodStockWrite(d){localStorage.setItem(prodStockKey(),JSON.stringify(d));}
+function prodStockRender(){var out=$("stock-list");out.replaceChildren();try{var d=prodStockRead(),sel=$("stock-profile"),prev=sel.value;sel.replaceChildren();d.profiles.forEach(function(p){var o=el("option","",p.label);o.value=p.id;sel.appendChild(o);});if(d.profiles.some(function(p){return p.id===prev;}))sel.value=prev;var p=d.profiles.find(function(p){return p.id===sel.value;}),h=Number($("stock-days").value);prodStockSizes.forEach(function(size){var e=p.entries[size];if(!e)return;var elapsed=Math.max(0,Math.floor((Date.parse(today()+"T00:00:00Z")-Date.parse(e.date+"T00:00:00Z"))/86400000)),remaining=Math.max(0,e.qty-e.daily*elapsed),days=e.daily?remaining/e.daily:null,need=Math.max(0,e.daily*h-remaining);out.appendChild(el("p","",size+" · "+remaining+" un. estimadas · "+(days===null?"sem consumo previsto":days.toFixed(1)+" dias"+(days<=e.limit?" · Repor em breve":""))+" · Comprar "+need+" un. para "+h+" dias"));});if(!out.children.length)out.appendChild(el("p","meta","Nenhuma contagem registrada."));}catch(e){$("stock-status").textContent="Não foi possível acessar o estoque local.";}}
+$("stock-add").onclick=function(){try{var d=prodStockRead(),label=$("stock-name").value.trim();if(!label||label.length>40||d.profiles.length>=9)throw Error();var id=crypto.randomUUID();d.profiles.push({id:id,label:label,entries:{}});prodStockWrite(d);$("stock-name").value="";prodStockRender();$("stock-profile").value=id;prodStockRender();}catch(e){$("stock-status").textContent="Não foi possível adicionar o perfil.";}}; 
+$("stock-save").onclick=function(){try{var d=prodStockRead(),p=d.profiles.find(function(p){return p.id===$("stock-profile").value;}),size=$("stock-size").value,v=["stock-qty","stock-daily","stock-limit"].map(function(id){return $(id).value.trim();});if(!p||!prodStockSizes.includes(size)||v.some(function(x){return !/^\d+$/.test(x);}))throw Error();var q=Number(v[0]),c=Number(v[1]),t=Number(v[2]);if(q>100000||c>100||t<1||t>30)throw Error();p.entries[size]={qty:q,daily:c,limit:t,date:today()};prodStockWrite(d);$("stock-status").textContent="Contagem salva.";prodStockRender();}catch(e){$("stock-status").textContent="Confira os valores ou o armazenamento local.";}}; 
+$("stock-profile").onchange=prodStockRender;$("stock-days").onchange=prodStockRender;$("n-stock").onclick=function(){showTab("stock");};
+function prodStockReset(){["stock-profile","stock-list","stock-status"].forEach(function(id){$(id).replaceChildren();});["stock-name","stock-qty","stock-daily"].forEach(function(id){$(id).value="";});$("stock-limit").value="3";}
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
   if (currentUserId && (event === "SIGNED_OUT" || (session && session.user && session.user.id !== currentUserId))) {
