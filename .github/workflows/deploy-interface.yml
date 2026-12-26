@@ -169,3 +169,5 @@ jobs:
       - name: Publicar interfaces
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Republicar candidata: correcao de reconhecimento do caminho V3.9.
