@@ -641,7 +641,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes V3.8 · prévia parcial</strong> · Preços fictícios, sem compra ou notificações externas.</div>
+<div class="demo-note"><strong>Ambiente de testes V3.9 · prévia parcial</strong> · Catálogo fictício. Sincronização, avisos externos e monitoramento regional/automático ainda indisponíveis.</div>
 
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
@@ -773,7 +773,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div><label for="plan-size">Tamanho</label><select id="plan-size"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select></div>
 <div><label for="plan-days">Planejar para</label><select id="plan-days"><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option></select></div>
 </div>
-<div id="plan-result" aria-live="polite"></div>
+<div id="plan-result" aria-live="polite"></div><div id="plan-smart" aria-live="polite"></div>
 <div class="plan-actions"><button id="plan-save" type="button" disabled>Salvar na lista</button><button id="plan-compare" class="outline" type="button">Comparar ofertas</button></div>
 <div class="plan-actions"><button id="plan-history" class="outline" type="button">Consultar compras deste tamanho</button></div>
 <div id="plan-hist-result" class="meta" role="status"></div>
@@ -832,7 +832,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();
+  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -1413,6 +1413,7 @@ function ofertaDestino(x) {
 $("go").onclick = function () { run(this, async function () {
   var ep = sessionEpoch, uid = currentUserId, ce = consentEpoch, permitido = engPermit;
   var pedido = {tam:$("tam").value,tipo:$("tipo").value,marca:$("marca").value};
+  if(stockAllowed())smartSearch=null;
   engTrack = null;
   $("aviso").innerHTML = ""; $("filtros").style.display = "none";
   $("res").innerHTML = '<div class="msg">Comparando preços nas lojas. Pode levar até 90 segundos…</div>';
@@ -1446,6 +1447,7 @@ function render(data,pedido,ep,uid,ce,permitido) {
     x.fv = x.gratis ? 0 : (typeof x.frete_valor === "number" && x.frete_valor >= 0 ? x.frete_valor : null);
     x.pt = x.fv === null ? null : (x.preco_total + x.fv) / x.unidades;
   });
+  if(stockAllowed())captureSmartSearch(last,all);
   fill("fmarca", "marca"); fill("floja", "loja");
   $("fmin").value = ""; $("fmax").value = ""; $("ffrete").checked = false;
   $("filtros").style.display = all.length ? "block" : "none";
@@ -2424,7 +2426,7 @@ function clearPlanForAccount(uid){if(!uid)return true;return clearScopedFamilyKe
 function resetPlanUI(){
   planGeneration++;planHist=null;planHistBusy=false;planHistError="";
   $("plan-panel").open=false;$("plan-size").value="M";$("plan-days").value="30";
-  ["plan-result","plan-list","plan-status","plan-hist-result"].forEach(function(id){$(id).replaceChildren();});
+  ["plan-result","plan-list","plan-status","plan-hist-result","plan-smart"].forEach(function(id){$(id).replaceChildren();});
   $("plan-save").disabled=true;$("plan-history").disabled=false;
 }
 function invalidatePlanHistory(){planGeneration++;planHist=null;planHistBusy=false;planHistError="";$("plan-hist-result").replaceChildren();$("plan-history").disabled=false;}
@@ -2436,6 +2438,7 @@ function planMetric(label,value){var m=el("div");m.append(el("span","meta",label
 function planUnit(cents){return brl(cents/100)+"/un.";}
 function renderPlan(){
   if(!stockAllowed()||!$("plan-panel").open)return;
+  renderSmart();
   var out=$("plan-result"),cur=planCurrent(),p=cur.calculation;out.replaceChildren();
   var list=planRead();$("plan-save").disabled=!p||p.need===0||!list.ok;
   $("plan-save").textContent=list.items[cur.size]?"Atualizar item da lista":"Salvar na lista";
@@ -2486,7 +2489,7 @@ async function loadPlanHistory(){
     if(r.error||!Array.isArray(r.data))throw Error("compras");
     planHist={size:size,summary:planHistorySummary(r.data,day)};
   }catch(e){if(mesmaSessao(ep,uid)&&g===planGeneration)planHistError="Não foi possível carregar as compras. Tente novamente.";}
-  finally{if(mesmaSessao(ep,uid)&&g===planGeneration){planHistBusy=false;renderPlanHistory();}}
+  finally{if(mesmaSessao(ep,uid)&&g===planGeneration){planHistBusy=false;renderPlanHistory();renderSmart();}}
 }
 function renderPlanList(){
   if(!stockAllowed()||!$("plan-panel").open)return;
@@ -2650,6 +2653,57 @@ $("family-add").onclick=familyAdd;$("family-remove").onclick=familyRemove;
 window.addEventListener("storage",function(e){if(!stockAllowed()||(e.key!==familyKey(currentUserId)&&e.key!==null))return;
   var old=familyScope;renderFamily();if(old!==familyScope){resetStockUI();resetPlanUI();}if($("v-stock").style.display==="block"){renderStock();fillStockForm($("stock-size").value);refreshPlan();}syncStockPurchaseOption(true);
 });
+
+
+/* V3.9 — recomendação explicável, usando somente sessão de busca e dados registrados. */
+var smartSearch=null;
+function resetSmartUI(){smartSearch=null;$("plan-smart").replaceChildren();}
+function smartNormalize(rows){return rows.reduce(function(out,x){
+  var size=String(x.tamanho||x.tam||"").trim().toUpperCase(),units=Number(x.unidades),price=Number(x.preco_total);
+  if(!CAT_SIZES.includes(size)||!Number.isSafeInteger(units)||units<=0||units>100000||!Number.isFinite(price)||price<=0)return out;
+  out.push({categoria:"fralda",tamanho:size,unidades:units,preco_total:price,produto:String(x.produto||"Produto não informado").slice(0,250),loja:String(x.loja||"Loja não informada").slice(0,250),marca:String(x.marca||"").slice(0,250)});
+  return out;
+},[]);}
+function captureSmartSearch(meta,rows){
+  if(!stockAllowed())return;
+  smartSearch={date:new Date().toISOString(),source:meta.cache===true?"cache":meta.ao_vivo===true?"live":"unconfirmed",rows:smartNormalize(rows)};
+}
+function smartAdvice(p,period){
+  if(!p||p.need===0)return null;
+  return {priority:p.low?"Reposição prioritária":"Planeje sua reposição",when:p.low?"Agora":fdate(p.buyBy),need:p.need,period:period};
+}
+function smartFavorite(rows,size,need,state){
+  if(!state.ok||!state.items.length)return null;
+  var offers=planOffers(favRows(rows,state),size,need),total=planOffers(rows,size,need);
+  if(!offers||!total)return null;
+  return {fav:offers.lowest,all:total.lowest,difference:offers.lowest.total-total.lowest.total};
+}
+function renderSmart(){
+  var out=$("plan-smart");out.replaceChildren();if(!stockAllowed()||!$("plan-panel").open)return;
+  var cur=planCurrent(),p=cur.calculation,ad=smartAdvice(p,cur.days);if(!ad)return;
+  var box=el("div","plan-offer");box.append(el("strong","","Recomendação de compra"),el("p","meta",ad.priority+" · "+ad.when+" · necessidade estimada: "+stockQtyText(ad.need)+" un. para "+ad.period+" dias."));
+  box.appendChild(el("p","meta","Esta indicação considera o consumo registrado e o estoque projetado, não prevê queda futura de preço."));
+  if(catLoaded&&!catError&&!catBusy){
+    var fav=smartFavorite(catData,cur.size,p.need,favRead());
+    if(fav){box.appendChild(el("p","meta","Favoritos do catálogo fictício: "+econCash(fav.fav.total)+" em "+fav.fav.packs+" pacote(s) · "+(fav.difference===0?"mesmo menor custo entre os exemplos":econCash(fav.difference)+" acima do menor custo entre os exemplos")+". Não é uma economia real."));}
+  }
+  if(!smartSearch){
+    box.appendChild(el("p","meta","Última busca: ainda não consultada nesta sessão. Abra Buscar preços para pesquisar ofertas; nenhum preço de mercado foi inventado."));
+  }else{
+    var found=planOffers(smartSearch.rows,cur.size,p.need);
+    var provenance=smartSearch.source==="live"?"O servidor informou busca ao vivo; confirme os preços com a loja.":smartSearch.source==="cache"?"Resultado em cache do servidor; pode estar desatualizado.":"Resultado sem confirmação de preço em tempo real.";
+    box.appendChild(el("p","meta","Última busca separada do catálogo fictício · "+new Date(smartSearch.date).toLocaleString("pt-BR")+". "+provenance));
+    if(found){
+      var b=found.lowest;box.append(el("strong","stock-number",econCash(b.total)),el("p","meta",b.packs+" pacote(s) de "+stockQtyText(b.offer.unidades)+" un. · "+b.offer.produto+" · "+b.offer.loja+" · "+planUnit(b.unit)),el("p","meta","Estimativa sem frete e disponibilidade confirmada; exige confirmação de pacotes no carrinho."));
+      if(planHist&&planHist.size===cur.size&&planHist.summary.count&&smartSearch.source==="live"){
+        var avg=planHist.summary.unit,diff=b.unit-avg;
+        box.appendChild(el("p","meta","Preço unitário da última busca "+(Math.abs(diff)<.005?"aproximadamente igual à média registrada":Math.abs(diff/avg*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"% "+(diff<0?"abaixo":"acima")+" da média registrada")+" do mesmo tamanho na conta. Marcas/modelos podem variar; não é economia garantida."));
+      }
+    }else box.appendChild(el("p","meta","Nenhuma oferta da última busca com tamanho explicitamente correspondente. Faça uma nova busca nesse tamanho."));
+  }
+  box.appendChild(stockButton("Abrir busca de preços","outline",function(){if(!stockAllowed())return;$("tam").value=cur.size;showTab("busca");}));
+  out.appendChild(box);
+}
 
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
