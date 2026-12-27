@@ -67,6 +67,11 @@ async function offerKey(x){
  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([x.url,x.tamanho,x.tipo,x.unidades])));
  return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
+function validPurchase(p,now){
+ if(!p||!validKey(p.key)||typeof p.id!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(p.id))return false;
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(now));const f=Object.fromEntries(today.map(x=>[x.type,x.value]));
+ return typeof p.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Number.isFinite(Date.parse(p.date))&&new Date(p.date).toISOString().slice(0,10)===p.date&&p.date>="2000-01-01"&&p.date<=f.year+"-"+f.month+"-"+f.day&&Number.isSafeInteger(p.units)&&p.units>=1&&p.units<=10000&&Number.isSafeInteger(p.cents)&&p.cents>=1&&p.cents<=10000000;
+}
 function activePremium(row,now){return row?.plan==="premium"&&row.price_cents===990&&row.currency==="BRL"&&Date.parse(row.paid_through)>now;}
 function summarize(rows,target,now){
  const latest=rows[0]??null, prior=rows.slice(1);
@@ -92,12 +97,26 @@ async function handler(req){
   if(se||!Array.isArray(status)||status.length!==1||!activePremium(status[0],Date.now()))return json({erro:"Premium de teste necessário."},403);
   const payload=await req.text();if(payload.length>4096)return json({erro:"Pedido inválido."},400);
   let p;try{p=JSON.parse(payload)}catch{return json({erro:"Pedido inválido."},400)}
-  if(!p||!["read","save","delete"].includes(p.action)||p.key!=null&&!validKey(p.key)||p.action!=="read"&&!validKey(p.key)||p.action==="save"&&(!Number.isSafeInteger(p.target)||p.target<1||p.target>100000))return json({erro:"Pedido inválido."},400);
+  if(!p||!["read","save","delete","economy","record_purchase"].includes(p.action)||p.key!=null&&!validKey(p.key)||["save","delete"].includes(p.action)&&!validKey(p.key)||p.action==="save"&&(!Number.isSafeInteger(p.target)||p.target<1||p.target>100000)||p.action==="record_purchase"&&!validPurchase(p,Date.now()))return json({erro:"Pedido inválido."},400);
   const uid=session.user.id,admin=createClient(url,role,{auth:{persistSession:false,autoRefreshToken:false}}),now=Date.now();
   const {data:cache,error:ce}=await admin.from("cache_pesquisas").select("chave,tamanho,tipo,criado_em,expira_em,resultado").like("chave",'["producao","v1",%').gte("criado_em",new Date(now-MAX_AGE_MS).toISOString()).order("criado_em",{ascending:false}).limit(100).abortSignal(AbortSignal.timeout(5000));
   if(ce)throw Error("cache");
-  const snapshots=await Promise.all(catalogRows(cache??[],now).map(async x=>({offer_key:await offerKey(x),collected_at:x.atualizado_em,expires_at:x.expira_em,produto:x.produto,loja:x.loja,unidades:x.unidades,total_cents:Math.round(x.preco_total*100)})));
+  const validated=catalogRows(cache??[],now);
+  const snapshots=await Promise.all(validated.map(async x=>({offer_key:await offerKey(x),collected_at:x.atualizado_em,expires_at:x.expira_em,produto:x.produto,loja:x.loja,unidades:x.unidades,total_cents:Math.round(x.preco_total*100)})));
   if(snapshots.length){const dedup=[...new Map(snapshots.filter(x=>x.total_cents>0).map(x=>[x.offer_key+"|"+x.collected_at,x])).values()];if(dedup.length){const {error}=await admin.from(OBS).upsert(dedup,{onConflict:"offer_key,collected_at",ignoreDuplicates:true});if(error)throw Error("snapshot");}}
+  if(p.action==="record_purchase"){
+   let item=null;
+   for(const x of validated){if(await offerKey(x)===p.key){item=x;break;}}
+   if(!item||p.units%item.unidades!==0||p.product!==item.produto||p.store!==item.loja||p.size!==item.tamanho)return json({erro:"Oferta não corresponde à compra. Registre manualmente caso necessário."},400);
+   const {error}=await admin.rpc("poupa_economia_real_teste_v39_record",{p_uid:uid,p_id:p.id,p_key:p.key,p_pack:item.unidades,p_data:p.date,p_produto:item.produto,p_loja:item.loja,p_tamanho:item.tamanho,p_units:p.units,p_cents:p.cents});
+   if(error)throw Error("record");
+   return json({modo:"compra-real-teste",saved:true});
+  }
+  if(p.action==="economy"){
+   const {data,error}=await admin.rpc("poupa_economia_real_teste_v39_report",{p_uid:uid});
+   if(error||!data)throw Error("report");
+   return json({modo:"economia-real-teste",report:data});
+  }
   const {data:initial,error:ie}=await admin.from(ALERT).select("offer_key,target_cents").eq("user_id",uid).limit(51);if(ie)throw Error("alerts");
   const targets=new Map((initial??[]).map(x=>[x.offer_key,x.target_cents]));
   async function history(key){const {data,error}=await admin.from(OBS).select("offer_key,collected_at,expires_at,produto,loja,unidades,total_cents").eq("offer_key",key).gte("collected_at",new Date(now-MAX_AGE_MS).toISOString()).order("collected_at",{ascending:false}).limit(31);if(error)throw Error("history");return data??[];}
