@@ -33,3 +33,10 @@ Nenhuma cobrança live, nenhum novo serviço pago, sem alterar os arquivos ofici
 4. Testar conta gratuita, Premium ativo, cancelamento, expiração, renovação vinculada, reembolso/disputa, isolamento e regressão do app oficial; observar ao menos uma execução cron real. Conferir consentimento e revogação por aparelho.
 5. Preparar plano de rollback, revisar privacidade, termos de assinatura/cancelamento, procedimentos de suporte e exclusão de conta. Validar limites dos planos gratuitos; sem contratação automática.
 6. Somente após aprovação explícita de Rafael: decisão sobre ambiente real, preço/produto/webhook live e publicação oficial. **Não habilitar cobranças reais nesta etapa.**
+
+
+## Integração fase 1 — 27/12/2026
+- Rota /assinaturas-v39/ mantém login e autorização Premium do servidor; agora mostra catálogo de dados reais já coletados, com filtros de tamanho/tipo/marca/loja e ordenação por unidade/pacote/data. Os cards de laboratório ficaram em seção explicitamente simulada, sem ligar os preços reais a alertas, compras ou economia fictícios.
+- Edge Function separada poupa-catalogo-teste-v39, JWT e getUser obrigatórios, somente SELECT no cache de pesquisas previamente validado, sem requisição a lojas, sem novas coletas, sem ler dados de contas ou alterar tabelas oficiais. Retorna até 500 itens de coletas de até 48 horas, valida tamanho, tipo, números, links HTTPS, deduplicação e timestamps. Client valida novamente, marca validade, não inventa dados e não guarda cache entre contas.
+- No momento da revisão, banco tinha 1 coleta elegível em cache, 7 itens M descartável, todos vencidos; nenhum preço atual garantido. A role do servidor confirmou leitura. Teste HTTP anônimo retornou 401; dois novos testes mock de catálogo, filtros, ordenação básica, expiração e isolamento passaram, junto com as regressões da interface Premium. Login autenticado e renderização no celular aguardam validação do assinante.
+- Pendente: guia de tamanho e favoritos/histórico isolados, conectar histórico/alertas/economia aos dados reais, definir estratégia de atualização gratuita e observar agendamento real. Sem cobrança live nem mudança na versão oficial.
