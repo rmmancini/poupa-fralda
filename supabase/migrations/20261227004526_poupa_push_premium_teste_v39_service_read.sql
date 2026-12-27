@@ -1,0 +1,1 @@
+grant select on public.poupa_alertas_premium_teste_v39, public.poupa_estoque_premium_teste_v39, public.poupa_avisos_lidos_premium_teste_v39 to service_role;
