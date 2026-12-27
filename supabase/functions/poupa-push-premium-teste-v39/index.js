@@ -28,15 +28,17 @@ async function handler(req){
   if(Number(req.headers.get("content-length")||0)>4096)return fail(413,"Pedido muito grande.");
   const raw=await req.text();if(raw.length>4096)return fail(413,"Pedido muito grande.");
   let b;try{b=JSON.parse(raw)}catch{return fail(400,"Pedido inválido.");}
-  if(!b||!["key","status","register","disable","test","dispatch"].includes(b.action))return fail(400,"Ação inválida.");
+  if(!b||!["key","status","register","disable","test","dispatch","background_on","background_off"].includes(b.action))return fail(400,"Ação inválida.");
   if(b.action!=="key"&&!endpointOK(b.endpoint))return fail(400,"Aparelho inválido.");
   if(b.action==="disable"){const r=await db.from(TABLE).delete().eq("user_id",uid).eq("endpoint",b.endpoint);if(r.error)throw Error("disable");return ok({enabled:false});}
+  if(b.action==="background_off"){const r=await db.from(TABLE).update({background_enabled_at:null}).eq("user_id",uid).eq("endpoint",b.endpoint);if(r.error)throw Error("background");return ok({backgroundEnabled:false});}
   const access=await db.from("poupa_premium_teste_v39_entitlements").select("status,paid_from,paid_through,price_cents,currency").eq("user_id",uid).maybeSingle();
   if(access.error)throw Error("access");if(!premiumRow(access.data))return fail(403,"Premium de teste necessário.");
   if(b.action==="key"){const r=await db.from(KEYS).select("public_key").eq("id",1).single();if(r.error||!keyOK(r.data.public_key,65))throw Error("key");return ok({publicKey:r.data.public_key});}
   const current=await db.from(TABLE).select("*").eq("user_id",uid).eq("endpoint",b.endpoint).maybeSingle();if(current.error)throw Error("device");
   const device=current.data;
-  if(b.action==="status")return ok({enabled:!!device});
+  if(b.action==="status")return ok({enabled:!!device,backgroundEnabled:!!device?.background_enabled_at});
+  if(b.action==="background_on"){if(!device)return fail(409,"Ative os avisos neste aparelho.");const r=await db.from(TABLE).update({background_enabled_at:device.background_enabled_at||new Date().toISOString()}).eq("user_id",uid).eq("endpoint",b.endpoint).eq("enabled_at",device.enabled_at).select("background_enabled_at").maybeSingle();if(r.error||!r.data)return fail(409,"Inscrição não confirmada.");return ok({backgroundEnabled:true});}
   if(b.action==="register"){
    if(!keyOK(b.p256dh,65)||!keyOK(b.auth,16))return fail(400,"Inscrição inválida.");
    if(device){if(device.p256dh!==b.p256dh||device.auth!==b.auth)return fail(409,"Desative e ative novamente neste aparelho.");return ok({enabled:true});}
