@@ -88,6 +88,7 @@ jobs:
           assert "poupa-insights-reais-teste-v39" in sandbox
           assert "real-economy" in sandbox and "record_purchase" in sandbox
           assert "catalog-filter-details" in sandbox and "dashboard-lab" in sandbox
+          assert "catalog-product-grid" in sandbox and "icon-only" in sandbox and "#B52E59" in sandbox
           assert "poupa_favoritos_gratis_teste_v39" in sandbox
           assert "poupa_compras_gratis_teste_v39" in sandbox
           assert "poupa-push-premium-teste-v39" in sandbox
@@ -191,7 +192,7 @@ jobs:
           node --check /tmp/admin.js
           node --check /tmp/admin-teste.js
           node --check /tmp/assinaturas-v39-index.js
-          (cd assinaturas && node supabase/tests/poupa-premium-insights-ui-teste-v39.cjs && node supabase/tests/poupa-premium-manage-ui-teste-v39.cjs && node supabase/tests/poupa-premium-dashboard-ui-teste-v39.cjs && node supabase/tests/poupa-premium-push-teste-v39.cjs && node supabase/tests/poupa-premium-push-ui-teste-v39.cjs && node supabase/tests/poupa-premium-background-teste-v39.cjs && node supabase/tests/poupa-catalogo-teste-v39.cjs && node supabase/tests/poupa-catalogo-ui-teste-v39.cjs && node supabase/tests/poupa-gratis-ui-teste-v39.cjs && node supabase/tests/poupa-insights-reais-teste-v39.cjs && node supabase/tests/poupa-economia-real-teste-v39.cjs && node supabase/tests/poupa-revisao-ui-teste-v39.cjs)
+          (cd assinaturas && node supabase/tests/poupa-premium-insights-ui-teste-v39.cjs && node supabase/tests/poupa-premium-manage-ui-teste-v39.cjs && node supabase/tests/poupa-premium-dashboard-ui-teste-v39.cjs && node supabase/tests/poupa-premium-push-teste-v39.cjs && node supabase/tests/poupa-premium-push-ui-teste-v39.cjs && node supabase/tests/poupa-premium-background-teste-v39.cjs && node supabase/tests/poupa-catalogo-teste-v39.cjs && node supabase/tests/poupa-catalogo-ui-teste-v39.cjs && node supabase/tests/poupa-gratis-ui-teste-v39.cjs && node supabase/tests/poupa-insights-reais-teste-v39.cjs && node supabase/tests/poupa-economia-real-teste-v39.cjs && node supabase/tests/poupa-revisao-ui-teste-v39.cjs && node supabase/tests/poupa-layout-teste-v39.cjs)
           node --check public/assinaturas-v39/sw-premium-teste.js
           node --check public/sw-teste.js
           node --check public/candidata-v39/sw-prod.js
