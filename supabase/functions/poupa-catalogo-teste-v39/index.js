@@ -103,7 +103,7 @@ async function handler(req) {
     if (!url || !anon || !role) return json({ erro: "Catálogo temporariamente indisponível." }, 503);
     const auth = createClient(url, anon, { global: { headers: { Authorization: token } }, auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error: authError } = await auth.auth.getUser();
-    if (authError || !data?.user) return json({ erro: "Entre novamente na sua conta." }, 401);
+    if (authError || !data?.user || data.user.is_anonymous === true) return json({ erro: "Entre novamente na sua conta." }, 401);
     const admin = createClient(url, role, { auth: { persistSession: false, autoRefreshToken: false } });
     const now = Date.now();
     const { data: rows, error } = await admin.from("cache_pesquisas")
@@ -112,7 +112,19 @@ async function handler(req) {
       .gte("criado_em", new Date(now - MAX_AGE_MS).toISOString())
       .order("criado_em", { ascending: false }).limit(100).abortSignal(AbortSignal.timeout(5000));
     if (error) { console.warn("CATALOGO_LEITURA", error.code); return json({ erro: "Não foi possível carregar o catálogo." }, 503); }
-    const items=catalogRows(rows??[],now);if(items.length)await enrichHistory(auth,admin,items,now);return json({ modo: 'catalogo-cache-teste', itens: items, consultado_em: new Date(now).toISOString() });
+    const items=catalogRows(rows??[],now);if(items.length)await enrichHistory(auth,admin,items,now);
+    // Re-evaluate expiry after history lookup; this endpoint never triggers a paid search.
+    const checkedAt=Date.now();
+    const visible=items.filter(x=>Date.parse(x.atualizado_em)>=checkedAt-MAX_AGE_MS);
+    for(const x of visible){
+      x.vencido=Date.parse(x.expira_em)<=checkedAt;
+      if(x.vencido&&x.history_30d){x.history_30d.delta_pct=null;x.history_30d.last_delta_pct=null;x.history_30d.lowest_30d=false;}
+    }
+    const fresh=visible.filter(x=>!x.vencido).length;
+    return json({modo:'catalogo-cache-teste',itens:visible,consultado_em:new Date(checkedAt).toISOString(),
+      frescura:{origem:'cache_previamente_coletado',validas:fresh,vencidas:visible.length-fresh,
+        ultima_coleta:visible.length?new Date(Math.max(...visible.map(x=>Date.parse(x.atualizado_em)))).toISOString():null,
+        consultas_externas:0}});
   } catch { return json({ erro: "Catálogo temporariamente indisponível." }, 503); }
 }
 Deno.serve(handler);
