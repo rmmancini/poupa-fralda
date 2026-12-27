@@ -31,6 +31,7 @@ jobs:
           assert 'POUPA FRALDA — ASSINATURAS SANDBOX' in h
           assert 'poupa-assinaturas-sandbox-auth' in h
           assert 'poupa_premium_teste_v39_status' in h
+          assert 'poupa-catalogo-teste-v39' in h
           assert 'planPreviewPremium' not in h
           assert not any(x in h for x in ['poupa-catalogo-prod','poupa_sync_producao','poupa-push-prod'])
           m=json.loads((p/'manifest-premium-teste.webmanifest').read_text())
@@ -41,11 +42,11 @@ jobs:
           PY
           node --check /tmp/poupa-sandbox.js
           node --check sandbox/assinaturas/sw-premium-teste.js
-      - name: Executar todas as nove suites sem rede ou credenciais
+      - name: Executar todas as onze suites sem rede ou credenciais
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
           tests=(supabase/tests/poupa-*-teste-v39.cjs)
-          test "${#tests[@]}" -ge 9
+          test "${#tests[@]}" -ge 11
           for f in "${tests[@]}"; do node "$f"; done
