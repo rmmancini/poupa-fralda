@@ -1,0 +1,11 @@
+const vm=require("node:vm"),assert=require("node:assert/strict"),fs=require("node:fs");
+const source=fs.readFileSync("supabase/functions/poupa-push-background-teste-v39/index.js","utf8").replace(/^import .*;$/gm,"").replace("Deno.serve(handler);","this.test={handler,claimsOK,authorize,dispatchOne};");
+const claims={repository:"rmmancini/poupa-fralda",repository_id:"1503657702",repository_owner_id:"356796843",repository_visibility:"public",ref:"refs/heads/main",workflow_ref:"rmmancini/poupa-fralda/.github/workflows/premium-push-sandbox.yml@refs/heads/main",runner_environment:"github-hosted",event_name:"push"};
+let payload={...claims},valid=true,calls=0;
+const context=vm.createContext({URL,Response,Request,Date,Intl,atob,createRemoteJWKSet:()=>()=>{},jwtVerify:async(t,k,o)=>{assert.equal(o.issuer,"https://token.actions.githubusercontent.com");assert.equal(o.audience,"poupa-fralda-premium-sandbox-background-v39");assert.equal(o.algorithms[0],"RS256");if(!valid)throw Error("bad signature");return {payload};},Deno:{env:{get:()=>"fake"}},createClient:()=>({rpc:async()=>{calls++;return {data:[]};}}),webpush:{sendNotification:async()=>{throw Error("dry run cannot send")}}});
+vm.runInContext(source,context);
+const t=context.test, req=token=>t.handler(new Request("https://test",{method:"POST",headers:token?{"x-poupa-job-token":token}:{}}));
+(async()=>{assert.equal(t.claimsOK(claims),true);for(const [k,v] of Object.entries(claims)){assert.equal(t.claimsOK({...claims,[k]:"wrong"}),false,k);}
+assert.equal((await req(null)).status,401);valid=false;assert.equal((await req("a.b.c")).status,401);valid=true;payload={...claims,ref:"refs/heads/other"};assert.equal((await req("a.b.c")).status,401);assert.equal(calls,0);
+payload={...claims};const dry=await (await req("a.b.c")).json();assert.equal(dry.mode,"dry-run");assert.equal(dry.sent,0);payload={...claims,event_name:"schedule"};const scheduled=await (await req("a.b.c")).json();assert.equal(scheduled.mode,"scheduled");assert.equal(scheduled.sent,0);assert.equal(calls,2);
+assert.equal(await t.dispatchOne({}, {endpoint:"https://localhost/a",pending_keys:["a"],background_enabled_at:"now"}),"skipped");console.log("PASS: OIDC claims, mock signature rejection, dry run, schedule empty, endpoint restriction");})().catch(e=>{console.error(e);process.exitCode=1});
