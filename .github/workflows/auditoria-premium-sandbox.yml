@@ -1,0 +1,51 @@
+name: Auditoria Premium Sandbox
+on:
+  push:
+    branches: [assinaturas-v39-teste]
+    paths:
+      - 'sandbox/assinaturas/**'
+      - 'supabase/functions/poupa-*-teste-v39/**'
+      - 'supabase/tests/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/auditoria-premium-sandbox.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: auditoria-premium-sandbox
+  cancel-in-progress: true
+jobs:
+  regressao:
+    if: github.repository == 'rmmancini/poupa-fralda' && github.ref == 'refs/heads/assinaturas-v39-teste' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar isolamento e scripts
+        run: |
+          python3 - <<'PY'
+          import re,json
+          from pathlib import Path
+          p=Path('sandbox/assinaturas')
+          h=(p/'index.html').read_text()
+          assert 'POUPA FRALDA — ASSINATURAS SANDBOX' in h
+          assert 'poupa-assinaturas-sandbox-auth' in h
+          assert 'poupa_premium_teste_v39_status' in h
+          assert 'planPreviewPremium' not in h
+          assert not any(x in h for x in ['poupa-catalogo-prod','poupa_sync_producao','poupa-push-prod'])
+          m=json.loads((p/'manifest-premium-teste.webmanifest').read_text())
+          assert m['start_url']==m['scope']=='./'
+          sources=[h]+[x.read_text() for x in Path('supabase/functions').glob('poupa-*-teste-v39/index.js')]
+          assert not any(re.search(r'\b(?:sk_live|rk_live|sk_test|rk_test|whsec|sb_secret)_[A-Za-z0-9]{16,}',x) for x in sources), 'Possible credential literal'
+          Path('/tmp/poupa-sandbox.js').write_text('\n'.join(re.findall(r'<script\b[^>]*>(.*?)</script>',h,re.S)))
+          PY
+          node --check /tmp/poupa-sandbox.js
+          node --check sandbox/assinaturas/sw-premium-teste.js
+      - name: Executar todas as nove suites sem rede ou credenciais
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tests=(supabase/tests/poupa-*-teste-v39.cjs)
+          test "${#tests[@]}" -ge 9
+          for f in "${tests[@]}"; do node "$f"; done
