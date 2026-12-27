@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),{webcrypto}=require("node:crypto");
+const src=fs.readFileSync("supabase/functions/poupa-insights-reais-teste-v39/index.js","utf8").replace(/^import .*;$/gm,"").replace("Deno.serve(handler);","this.test={handler,catalogRows,offerKey,summarize,activePremium};");
+let allowed=false,authenticated=true,reads=0;
+const now=Date.now(),ctx=vm.createContext({URL,Request,Response,Date,AbortSignal,TextEncoder,Uint8Array,crypto:webcrypto,Deno:{env:{get:()=>"mock"}},createClient:()=>({auth:{getUser:async()=>authenticated?{data:{user:{id:"test-a"}}}:{error:true}},rpc:async()=>({data:[{plan:allowed?"premium":"free",price_cents:990,currency:"BRL",paid_through:new Date(now+500000).toISOString()}]}),from:()=>{reads++;throw Error("unexpected")}})});
+vm.runInContext(src,ctx);const t=ctx.test;
+(async()=>{const item={produto:"Fralda M",marca:"Marca A",loja:"Loja A",unidades:80,preco_total:80,url:"https://example.com/f?utm_source=x"};
+const row=(hours,price)=>({chave:JSON.stringify(["producao","v1","M","descartável",""]),tamanho:"M",tipo:"Descartável",criado_em:new Date(now-hours*3600000).toISOString(),expira_em:new Date(now+(1-hours)*3600000).toISOString(),resultado:{ao_vivo:true,itens:[{...item,preco_total:price}]}});
+const data=t.catalogRows([row(0.2,72),row(8,80),row(10,88),row(10,88),{...row(5,1),resultado:{ao_vivo:false,itens:[item]}}],now);assert.equal(data.length,3);
+assert.equal(await t.offerKey(data[0]),await t.offerKey(data[1]));assert.notEqual(await t.offerKey({...data[0],unidades:40}),await t.offerKey(data[0]));
+const rows=data.map(x=>({collected_at:x.atualizado_em,expires_at:x.expira_em,unidades:x.unidades,total_cents:x.preco_total*100}));
+assert.equal(t.summarize(rows,90,now).alert_state,"reached");assert.equal(t.summarize(rows,89,now).alert_state,"above");assert.equal(t.summarize(rows.slice(1),200,now).alert_state,"waiting");assert.equal(t.summarize(rows.slice(1),200,now).variation_pct,null);assert.equal(t.summarize(rows.slice(0,1),90,now).prior_mean_cents,null);assert.equal(t.summarize(rows,90,now).prior_mean_cents,105);
+const req=(origin="https://rmmancini.github.io")=>new Request("https://example.com",{method:"POST",headers:{origin,Authorization:"Bearer test"},body:JSON.stringify({action:"read"})});
+assert.equal((await t.handler(req("https://evil.test"))).status,403);authenticated=false;assert.equal((await t.handler(req())).status,401);authenticated=true;assert.equal((await t.handler(req())).status,403);assert.equal(reads,0);
+allowed=true;assert.equal((await t.handler(new Request("https://example.com",{method:"POST",headers:{origin:"https://rmmancini.github.io",Authorization:"Bearer test"},body:JSON.stringify({action:"save",key:"invalid",target:90})}))).status,400);assert.equal(reads,0);
+console.log("PASS: real captures, matching pack identity, duplicate removal, stale protection, target boundaries, insufficient history, auth and Premium server gate");})().catch(e=>{console.error(e);process.exitCode=1});
