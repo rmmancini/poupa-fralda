@@ -33,6 +33,7 @@ jobs:
           assert 'poupa_premium_teste_v39_status' in h
           assert 'poupa-catalogo-teste-v39' in h
           assert 'poupa-insights-reais-teste-v39' in h
+          assert 'record_purchase' in h and 'real-economy' in h
           assert 'poupa_favoritos_gratis_teste_v39' in h
           assert 'poupa_compras_gratis_teste_v39' in h
           assert 'planPreviewPremium' not in h
@@ -45,11 +46,11 @@ jobs:
           PY
           node --check /tmp/poupa-sandbox.js
           node --check sandbox/assinaturas/sw-premium-teste.js
-      - name: Executar todas as treze suites sem rede ou credenciais
+      - name: Executar todas as quatorze suites sem rede ou credenciais
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
           tests=(supabase/tests/poupa-*-teste-v39.cjs)
-          test "${#tests[@]}" -ge 13
+          test "${#tests[@]}" -ge 14
           for f in "${tests[@]}"; do node "$f"; done
