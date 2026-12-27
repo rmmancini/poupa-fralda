@@ -13,6 +13,10 @@ const SIZES = ["RN", "P", "M", "G", "XG", "XXG"];
 const TYPES = ["Descartável", "Ecológica/premium", "Calça (pants)"];
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
 const text = (value, limit = 160) => typeof value === "string" ? value.trim().slice(0, limit) : "";
+const IMAGE_HOSTS=new Set(["m.media-amazon.com","images-na.ssl-images-amazon.com","images-amazon.com","a-static.mlcdn.com.br","http2.mlstatic.com","images.tcdn.com.br"]);
+function safeImage(value){
+ try{if(typeof value!=="string"||value.length>2000)return null;const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port||!IMAGE_HOSTS.has(u.hostname)||u.hash)return null;return u.href;}catch{return null;}
+}
 function safeLink(value) {
   try {
     if (typeof value !== "string" || value.length > 2000) return null;
@@ -52,7 +56,7 @@ function catalogRows(rows, now) {
       const unique = JSON.stringify([row.tamanho, row.tipo, link.key, unidades]);
       if (seen.has(unique)) continue;
       seen.add(unique);
-      items.push({ produto, marca, loja, unidades, preco_total, url: link.url, observacao: text(item.observacao),
+      items.push({ produto, marca, loja, unidades, preco_total, url: link.url, observacao: text(item.observacao), imagem_url: safeImage(item.imagem_url??item.imagem),
         tamanho: row.tamanho, tipo: row.tipo, atualizado_em: new Date(created).toISOString(),
         expira_em: new Date(expires).toISOString(), cache: true, vencido: expires <= now });
     }
@@ -60,6 +64,34 @@ function catalogRows(rows, now) {
   return items;
 }
 
+async function catalogKey(x){
+ const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([x.url,x.tamanho,x.tipo,x.unidades])));
+ return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,"0")).join("");
+}
+function historicalMetrics(item, observations, now){
+ const current=Date.parse(item.atualizado_em), cutoff=now-30*86400000;
+ const prior=observations.filter(o=>o.produto===item.produto&&o.loja===item.loja&&o.unidades===item.unidades&&Number.isSafeInteger(o.total_cents)&&o.total_cents>0&&Date.parse(o.collected_at)>=cutoff&&Date.parse(o.collected_at)<current).sort((a,b)=>Date.parse(b.collected_at)-Date.parse(a.collected_at));
+ const unique=[...new Map(prior.map(o=>[o.collected_at,o])).values()];
+ const fresh=Date.parse(item.expira_em)>now&&current<=now;
+ const unit=item.preco_total/item.unidades, prev=unique[0]?unique[0].total_cents/100/item.unidades:null;
+ const avg=unique.length>=2?unique.reduce((n,o)=>n+o.total_cents/100/item.unidades,0)/unique.length:null;
+ return {captures:unique.length,mean_30d:avg,delta_pct:fresh&&avg>0?(unit/avg-1)*100:null,last_delta_pct:fresh&&prev>0?(unit/prev-1)*100:null,lowest_30d:fresh&&unique.length>=2&&unique.every(o=>unit<=o.total_cents/100/item.unidades)};
+}
+async function enrichHistory(auth,admin,items,now){
+ // Historical information is exclusively Premium, with the same server-side entitlement.
+ try{
+  const r=await auth.rpc("poupa_premium_teste_v39_status");const p=r.data?.[0];
+  if(r.error||!p||p.plan!=="premium"||p.price_cents!==990||p.currency!=="BRL"||Date.parse(p.paid_through)<=now||!Number.isFinite(Date.parse(p.paid_through)))return;
+  const pairs=await Promise.all(items.map(async x=>[await catalogKey(x),x]));
+  for(let i=0;i<pairs.length;i+=30){
+   const batch=pairs.slice(i,i+30),keys=batch.map(x=>x[0]);
+   const {data,error}=await admin.from("poupa_precos_reais_teste_v39").select("offer_key,collected_at,produto,loja,unidades,total_cents").in("offer_key",keys).gte("collected_at",new Date(now-30*86400000).toISOString()).order("collected_at",{ascending:false}).limit(1000).abortSignal(AbortSignal.timeout(5000));
+   if(error||!Array.isArray(data)||data.length>=1000)continue;
+   const grouped=new Map();for(const o of data){if(!grouped.has(o.offer_key))grouped.set(o.offer_key,[]);grouped.get(o.offer_key).push(o);}
+   for(const [k,x] of batch)x.history_30d=historicalMetrics(x,grouped.get(k)??[],now);
+  }
+ }catch{/* The catalog remains available when historical metadata is unavailable. */}
+}
 async function handler(req) {
   if (req.headers.get('origin') !== 'https://rmmancini.github.io') return json({ erro: 'Origem não autorizada.' }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -80,7 +112,7 @@ async function handler(req) {
       .gte("criado_em", new Date(now - MAX_AGE_MS).toISOString())
       .order("criado_em", { ascending: false }).limit(100).abortSignal(AbortSignal.timeout(5000));
     if (error) { console.warn("CATALOGO_LEITURA", error.code); return json({ erro: "Não foi possível carregar o catálogo." }, 503); }
-    return json({ modo: 'catalogo-cache-teste', itens: catalogRows(rows ?? [], now), consultado_em: new Date(now).toISOString() });
+    const items=catalogRows(rows??[],now);if(items.length)await enrichHistory(auth,admin,items,now);return json({ modo: 'catalogo-cache-teste', itens: items, consultado_em: new Date(now).toISOString() });
   } catch { return json({ erro: "Catálogo temporariamente indisponível." }, 503); }
 }
 Deno.serve(handler);
