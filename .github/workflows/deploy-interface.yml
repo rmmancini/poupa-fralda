@@ -90,6 +90,7 @@ jobs:
           assert "real-economy" in sandbox and "record_purchase" in sandbox
           assert "catalog-filter-details" in sandbox and "dashboard-lab" in sandbox
           assert "catalog-product-grid" in sandbox and "icon-only" in sandbox and "#B52E59" in sandbox
+          assert "catalog-expired-toggle" in sandbox and "catalogTick" in sandbox and "consultas_externas!==0" in sandbox
           assert "poupa_favoritos_gratis_teste_v39" in sandbox
           assert "poupa_compras_gratis_teste_v39" in sandbox
           assert "poupa-push-premium-teste-v39" in sandbox
