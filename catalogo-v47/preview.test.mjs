@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {previewCatalog} from './preview.mjs';
+// Fixtures sintéticas exclusivamente para testes unitários; nunca dados de oferta.
+const now='2026-12-28T18:00:00Z';
+const row={provider:'shopee-direta',sellerId:'fixture-seller',productId:'fixture-product',variantId:'fixture-variant',category:'infant-diapers',title:'Fralda infantil teste tamanho M 50 un.',size:'M',units:50,priceCents:4990,currency:'BRL',available:true,singleVariant:true,condition:'unconditional',observedAt:'2026-12-28T17:00:00Z'};
+const permission={provider:row.provider,sellerId:row.sellerId,catalogRead:true,comparatorAllowed:true,evidenceRef:'fixture-only',verifiedAt:'2026-12-28T12:00:00Z',expiresAt:'2026-12-29T12:00:00Z'};
+const run=(rows=[row],permissions=[permission])=>previewCatalog({rows,permissions,now});
+test('empty',()=>assert.deepEqual(run([]).candidates,[]));
+test('no permission',()=>assert.equal(run([row],[]).rejected.permission,1));
+test('wrong provider and seller',()=>assert.equal(run([{...row,sellerId:'other'}]).rejected.permission,1));
+test('expired and future permission',()=>{for(const p of [{...permission,expiresAt:now},{...permission,verifiedAt:'2026-12-29T00:00:00Z'},{...permission,comparatorAllowed:false}])assert.equal(run([row],[p]).rejected.permission,1)});
+test('valid preview and exact unit price, no public data or link',()=>{const r=run([{...row,affiliateUrl:'https://example.invalid'}]);assert.equal(r.candidates[0].centsPerUnit,99.8);assert.equal(r.publicationAllowed,false);assert.equal(r.candidates[0].eligibleForPublication,false);assert.equal('affiliateUrl' in r.candidates[0],false)});
+test('stale, future, invalid dates and expired offer',()=>{for(const x of [{observedAt:'2026-12-27T12:00:00Z'},{observedAt:'2026-12-28T19:00:00Z'},{observedAt:'2026-02-30T12:00:00Z'},{expiresAt:now}])assert.equal(run([{...row,...x}]).rejected.stale,1)});
+test('invalid price, stock, currency and conditional discount',()=>{for(const x of [{priceCents:0},{priceCents:12.1},{available:false},{currency:'USD'},{condition:'coupon'}])assert.equal(run([{...row,...x}]).rejected.price_or_stock,1)});
+test('non diapers and kits',()=>{for(const title of ['Livro Tchauzinho Fralda','Fralda adulto tamanho M 50 un.','Kit Fralda infantil tamanho M 50 un.'])assert.equal(run([{...row,title}]).rejected.category,1)});
+test('ambiguous quantities and sizes',()=>{for(const title of ['Fralda infantil tamanho M 50 un. 70 un.','Fralda infantil tamanho G 50 un.','Fralda infantil tamanho M/G 50 un.','Fralda infantil tamanho M 2x 50 un.','Fralda infantil tamanho M ou G 50 un.'])assert.equal(run([{...row,title}]).rejected.ambiguous,1)});
+test('structured variant must agree',()=>assert.equal(run([{...row,singleVariant:false}]).rejected.variant,1));
+test('duplicate and conflicting records',()=>{assert.equal(run([row,row]).rejected.duplicate,1);const r=run([row,{...row,priceCents:6000},row]);assert.equal(r.candidates.length,0);assert.equal(r.rejected.conflict,3)});
+test('sort by unit cost',()=>assert.equal(run([row,{...row,variantId:'other',priceCents:4000}]).candidates[0].priceCents,4000));
+test('invalid batch configuration',()=>assert.throws(()=>previewCatalog({rows:[],now:'invalid'})));
