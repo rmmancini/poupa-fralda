@@ -18,3 +18,13 @@
 ## Teste
 `node --check lomadee/preview.mjs && node --test lomadee/preview.test.mjs`
 Sete testes locais passaram, com fixtures sintéticas em memória. Sem chamadas reais; sem ofertas fabricadas no ambiente de testes ou produção.
+
+## Validação real — 28/12/2026
+Resultados enviados pelo titular a partir do teste HTTP 200 no painel do Supabase, sem credenciais:
+- Canal `PriceComparator` ativo, UUID `2437ebf8-fb92-4fd0-b682-fa228f970d47`.
+- Consultas por Drogasil, Droga Raia, Drogaria São Paulo, Drogaria Pacheco não localizaram correspondências exatas; busca ampla não retornou farmácias relevantes, exceto farmácia de manipulação.
+- Consulta de amostra por fralda: 25 produtos retornados, incluindo itens irrelevantes. Dois grupos com exemplos de fraldas Pampers/Babysec identificados (15 e 3 candidatos, não validados individualmente).
+- `Drogasmil` (`d855f505-7e26-4961-a182-c2139aeadd2c`): `active:false`, `isPublic:false`, `hasRestriction:true`, `hasShortUrls:false`.
+- `Drogaria Rosário` (`1fcee90e-562e-455c-97a5-6bdd6d60b589`): mesmos sinais de bloqueio. Campo site da API aponta para Drogasmil; confirmar identidade/destino com a rede antes de usar links.
+- **Nenhum dos dois fornecedores está liberado para publicação.** Verificação de aprovação pendente; não inferir recusa nem criar links/armazenar ofertas. Orientar titular a verificar os programas no painel Marcas e solicitar esclarecimento ao suporte Lomadee sobre comparadores e ativação de parceiros. Nenhum dado de ofertas gravado, nenhum pedido de afiliação efetuado.
+- Diagnóstico no Supabase `lomadee-teste-conexao` v6, JWT habilitado e segredo dedicado; modos channels, brands, discover, catalog-check, partner-check. Testes locais: 10 função + 8 preview, aprovados; conexão e resultados acima confirmados pelo titular. Nenhuma alteração em main ou no banco.
