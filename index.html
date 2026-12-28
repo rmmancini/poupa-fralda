@@ -531,6 +531,19 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 #notice-stock-list .notice-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-top:1px solid #dfe5e2}
 #notice-stock-list .notice-row>div{min-width:0;overflow-wrap:anywhere}
 #notice-stock-list .notice-row button{width:auto;min-height:44px;flex:none;padding:8px;margin:0}
+</style><style>
+/* V4.8 Amazon: conteúdo editorial público independente de sessão e catálogo. */
+#economia-publica{max-width:640px;margin:0 auto;padding:0 16px 100px;color:var(--tx)}
+#economia-publica h2{font-family:Fredoka,system-ui,sans-serif;font-size:23px;margin:0 0 8px}
+#economia-publica h3{font-size:17px;margin:0 0 8px}
+#economia-publica p{margin:0 0 12px}
+#economia-publica details{border-top:1px solid var(--bd);padding:0}
+#economia-publica summary{padding:12px 0;min-height:44px;cursor:pointer;font-weight:700;line-height:1.4}
+#economia-publica details p{font-size:14px;line-height:1.55;margin:0 0 14px}
+.pf-editorial-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ac);font-weight:700;font-size:14px;text-decoration:underline}
+#pf-amazon-list a{display:inline-flex;align-items:center;min-height:44px;color:var(--ac);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+#pf-amazon-list article{border-top:1px solid var(--bd);padding:12px 0}
+#pf-amazon-notice{color:var(--mut);font-size:14px}
 </style></head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -538,6 +551,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <main id="gate">
 <h1>Bem-vindo</h1>
 <p class="sub">Entre com seu e-mail e senha ou crie seu cadastro para comparar preços de fraldas.</p>
+<a class="pf-editorial-link" href="#economia-publica">Guia de economia gratuito</a>
 <div id="g-tabs" class="tabs"><button id="t-in" class="tab on">Entrar</button><button id="t-cad" class="tab">Criar cadastro</button></div>
 <div id="gmsg" class="msg" style="text-align:left"></div>
 
@@ -843,7 +857,71 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <p class="meta">Use 0 de consumo se este tamanho não estiver em uso. A previsão desconta o consumo estimado dos dias decorridos; reconte periodicamente.</p>
 </div>
 </section>
+<a class="pf-editorial-link" href="#economia-publica">Guia de economia gratuito</a>
 </main>
+
+<section id="economia-publica" aria-labelledby="pf-editorial-heading">
+<div class="card"><h2 id="pf-editorial-heading">Guia de economia</h2>
+<p class="sub">Dicas gratuitas do Poupa Fralda para escolher e comprar melhor. Não é preciso entrar na conta.</p>
+<details><summary>Compare pelo preço de cada fralda</summary><p>Divida o valor da embalagem pelo número de fraldas. Uma embalagem de 40 unidades a R$ 40 custa R$ 1 por troca; uma de 60 unidades a R$ 54 custa R$ 0,90. São exemplos matemáticos, não ofertas. Faça a comparação entre tamanhos e modelos adequados ao seu bebê.</p></details>
+<details><summary>Inclua o frete na conta</summary><p>Uma embalagem mais barata pode deixar de compensar quando a entrega é cobrada. Some produto e frete antes de dividir pela quantidade. Se a compra inclui vários itens, calcule a economia do carrinho completo e confira se a retirada é uma alternativa conveniente.</p></details>
+<details><summary>Planeje o estoque sem exagerar</summary><p>Conte os pacotes fechados e as unidades abertas. Divida o total pelo consumo diário observado em casa para estimar a duração. Evite formar estoques grandes de um tamanho que pode deixar de servir antes de terminar.</p></details>
+<details><summary>Escolha o tamanho pela embalagem e pelo ajuste</summary><p>As faixas de peso variam entre fabricantes e linhas. Consulte a indicação do fabricante de cada produto e observe o ajuste na cintura e nas pernas. O tamanho indicado por uma marca nem sempre equivale ao de outra.</p></details>
+<details><summary>Separe fraldas de fita e tipo calça</summary><p>Compare versões semelhantes para entender o custo. A fita facilita reajustar a cintura durante a troca; o modelo calça pode facilitar vestir crianças que se movimentam muito. Escolha de acordo com a rotina, e não apenas pelo valor do pacote.</p></details>
+<details><summary>Evite confundir quantidade e tamanho</summary><p>Anúncios de kits às vezes informam tanto a quantidade por pacote quanto a quantidade de pacotes. Confirme quantas unidades correspondem à variante escolhida, antes de comparar. Não use a foto como única referência: leia a descrição da variante.</p></details>
+<details><summary>Compare também os lenços por unidade</summary><p>Use o total de lenços, e não só o número de embalagens. Uma caixa com vários pacotes pode permitir um custo por lenço diferente de uma embalagem avulsa. Compare características e quantidades equivalentes e considere se o volume cabe na sua rotina.</p></details>
+<details><summary>Confira descontos condicionais</summary><p>Cupom, assinatura, quantidade mínima e forma de pagamento podem alterar o preço final. Antes de decidir, confira se você atende à condição, se haverá cobrança recorrente e qual valor aparece no carrinho.</p></details>
+<details><summary>Faça uma lista antes de comprar</summary><p>Anote tamanho atual, marca ou linha que já funciona para a família e quantidade que precisa repor. Defina um limite de gasto e compare somente opções compatíveis. Assim uma promoção não vira uma compra desnecessária.</p></details>
+<details><summary>Confira vendedor, entrega e devolução</summary><p>Em marketplaces, o vendedor pode variar mesmo para um produto parecido. Confira a identificação do vendedor, o prazo de entrega, a embalagem e as condições de devolução diretamente na loja. Se algum dado estiver confuso, não finalize até esclarecê-lo.</p></details>
+</div>
+<div class="card" id="pf-amazon-recomendacoes"><h2>Recomendações Amazon</h2>
+<p id="pf-amazon-empty">Em preparação. Os produtos serão exibidos após a confirmação das permissões de divulgação. Ainda não há ofertas Amazon neste ambiente.</p>
+<div id="pf-amazon-notice" hidden><p>Como associado da Amazon, eu ganho com compras qualificadas.</p><p>Consulte preço e disponibilidade diretamente na loja.</p></div>
+<div id="pf-amazon-list"></div>
+</div>
+</section>
+<script>
+(function(){
+"use strict";
+// Ativação somente após confirmação escrita da Amazon para o comparador
+// com rastreamento e alertas de preços. Não habilitar sem essa evidência.
+// Conteúdo manual: nome e comentário próprios, ASIN e link longo original SiteStripe.
+// Não incluir preço, estoque, avaliação, imagens ou dados copiados da Amazon.
+const amazonApprovedForSite = false;
+const amazonRecommendations = [];
+const list = document.getElementById("pf-amazon-list");
+const empty = document.getElementById("pf-amazon-empty");
+const notice = document.getElementById("pf-amazon-notice");
+function valid(entry){
+ if(!entry || typeof entry.title!=="string" || !entry.title.trim() || entry.title.length>140 ||
+    typeof entry.note!=="string" || !entry.note.trim() || entry.note.length>350 ||
+    typeof entry.asin!=="string" || !/^[A-Z0-9]{10}$/.test(entry.asin) ||
+    typeof entry.url!=="string" || entry.url!==entry.url.trim() ||
+    Object.keys(entry).some(k=>!["title","note","asin","url"].includes(k))) return false;
+ try {
+   const url=new URL(entry.url);
+   const asin=url.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:\/|$)/);
+   return url.protocol==="https:" && ["www.amazon.com.br","amazon.com.br"].includes(url.hostname) &&
+     !url.username && !url.password && !url.port && !url.hash &&
+     !!asin && asin[1]===entry.asin && url.searchParams.getAll("tag").length===1 &&
+     url.searchParams.get("tag")==="poupafralda-20";
+ } catch { return false; }
+}
+if(!amazonApprovedForSite) return;
+const seen=new Set();
+for(const entry of amazonRecommendations){
+ if(!valid(entry)||seen.has(entry.asin)) continue;
+ seen.add(entry.asin);
+ const card=document.createElement("article");
+ const title=document.createElement("h3");title.textContent=entry.title;
+ const note=document.createElement("p");note.textContent=entry.note;
+ const link=document.createElement("a");link.textContent="Ver na Amazon (link comissionado)";
+ link.href=entry.url;link.target="_blank";link.rel="sponsored noopener noreferrer";
+ card.append(title,note,link);list.append(card);
+}
+if(seen.size){empty.hidden=true;notice.hidden=false;}
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
