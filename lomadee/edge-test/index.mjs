@@ -12,8 +12,9 @@ async function same(a,b) {
 export function makeHandler({env, fetcher=fetch}) {
   return async req => {
     if (req.method!=="POST") return json({ok:false,error:"method_not_allowed"},405);
-    const role=env("SUPABASE_SERVICE_ROLE_KEY");
-    if (!role || !await same(req.headers.get("authorization"),"Bearer "+role)) return json({ok:false,error:"admin_required"},403);
+    const testSecret=env("LOMADEE_TEST_SECRET");
+    if (!testSecret || testSecret.length<32) return json({ok:false,error:"test_secret_not_configured"},503);
+    if (!await same(req.headers.get("x-lomadee-test-secret"),testSecret)) return json({ok:false,error:"test_secret_required"},403);
     const key=env("LOMADEE_API_KEY");
     if (!key || !key.trim()) return json({ok:false,error:"lomadee_secret_missing"},503);
     let input;
