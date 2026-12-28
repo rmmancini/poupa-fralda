@@ -20,13 +20,14 @@ export function makeHandler({env, fetcher=fetch}) {
     if (!key || !key.trim()) return json({ok:false,error:"lomadee_secret_missing"},503);
     let input;
     try {input=await req.json();} catch {return json({ok:false,error:"invalid_json"},400);}
-    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands","discover","catalog-check"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
-    async function read(path,params={}) {
+    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands","discover","catalog-check","partner-check"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
+    async function read(path,params={},single=false) {
       const url=new URL(path,BASE); for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
       let r;
       try { r=await fetcher(url.href,{method:"GET",headers:{"x-api-key":key,accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(6000)}); } catch {throw {kind:"network_error"};}
       if(!r.ok) throw {kind:"upstream_http",status:r.status};
       let b; try {b=await r.json();} catch {throw {kind:"invalid_response"};}
+      if(single){if(!b?.data||typeof b.data!=="object"||Array.isArray(b.data)||b.success===false)throw {kind:"invalid_response"};return b.data;}
       if(!Array.isArray(b?.data)||b.success===false)throw {kind:"invalid_response"};
       return b.data;
     }
@@ -34,6 +35,15 @@ export function makeHandler({env, fetcher=fetch}) {
       const channels=await read("channels");
       const summary=channels.slice(0,20).map(c=>({id:typeof c.id==="string"?c.id:null,name:typeof c.name==="string"?c.name:null,active:c.active===true}));
       if(input.mode==="channels")return json({ok:true,mode:"channels",channels:summary});
+      if(input.mode==="partner-check"){
+        const results=[];
+        for(const id of ["d855f505-7e26-4961-a182-c2139aeadd2c","1fcee90e-562e-455c-97a5-6bdd6d60b589"]){
+          const b=await read("brands/"+id,{},true);
+          if(b.id!==id)throw {kind:"invalid_response"};
+          results.push({id,name:typeof b.name==="string"?b.name:null,site:typeof b.site==="string"?b.site:null,active:b.network?.active===true,isPublic:typeof b.network?.isPublic==="boolean"?b.network.isPublic:null,channels:Array.isArray(b.channels)?b.channels.filter(c=>summary.some(s=>s.id===c.id||s.id===c.availableChannel?.id)).map(c=>({id:c.id,availableChannelId:c.availableChannel?.id??null,hasRestriction:typeof c.message==="string"&&c.message.length>0,hasShortUrls:Array.isArray(c.shortUrls)&&c.shortUrls.length>0})):[]});
+        }
+        return json({ok:true,mode:"partner-check",channels:summary,results,approvalNotVerified:true,publicationAllowed:false});
+      }
       if(input.mode==="catalog-check"){
         if(!summary.some(c=>c.active))return json({ok:false,error:"no_active_channel"},409);
         // Descoberta limitada ao catálogo permitido pela API. Sem salvar ou publicar produtos.
@@ -42,7 +52,7 @@ export function makeHandler({env, fetcher=fetch}) {
         for(const p of products.slice(0,25)){
           if(p?.available!==true||typeof p.name!=="string"||typeof p.organizationId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.organizationId))continue;
           const n=p.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-          if(!/\bfraldas?\b/.test(n)||/\b(adulto|adulta|geriatr\w*|pet|cachorro|cao|lencos?|reutilizavel|piscina|kit|combo)\b/.test(n))continue;
+          if(!/\bfraldas?\b/.test(n)||/\b(adulto|adulta|geriatr\w*|pet|cachorro|cao|lencos?|reutilizavel|piscina|kit|combo|boneca|bonecas|baby alive|hasbro|refil|livro|livros|tchauzinho|adeus)\b/.test(n)||!/\b\d{1,3}\s*(?:unidades?|fraldas?|un\.?)(?=\s|$|[),.])/.test(n))continue;
           if(!groups.has(p.organizationId))groups.set(p.organizationId,{organizationId:p.organizationId,count:0,samples:[]});
           const g=groups.get(p.organizationId);g.count++;if(g.samples.length<2)g.samples.push(p.name.slice(0,180));
         }
