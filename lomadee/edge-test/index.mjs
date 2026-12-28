@@ -20,7 +20,7 @@ export function makeHandler({env, fetcher=fetch}) {
     if (!key || !key.trim()) return json({ok:false,error:"lomadee_secret_missing"},503);
     let input;
     try {input=await req.json();} catch {return json({ok:false,error:"invalid_json"},400);}
-    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands","discover"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
+    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands","discover","catalog-check"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
     async function read(path,params={}) {
       const url=new URL(path,BASE); for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
       let r;
@@ -34,6 +34,20 @@ export function makeHandler({env, fetcher=fetch}) {
       const channels=await read("channels");
       const summary=channels.slice(0,20).map(c=>({id:typeof c.id==="string"?c.id:null,name:typeof c.name==="string"?c.name:null,active:c.active===true}));
       if(input.mode==="channels")return json({ok:true,mode:"channels",channels:summary});
+      if(input.mode==="catalog-check"){
+        if(!summary.some(c=>c.active))return json({ok:false,error:"no_active_channel"},409);
+        // Descoberta limitada ao catálogo permitido pela API. Sem salvar ou publicar produtos.
+        const products=await read("products",{search:"fralda",isAvailable:true,page:1,limit:25});
+        const groups=new Map();
+        for(const p of products.slice(0,25)){
+          if(p?.available!==true||typeof p.name!=="string"||typeof p.organizationId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.organizationId))continue;
+          const n=p.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+          if(!/\bfraldas?\b/.test(n)||/\b(adulto|adulta|geriatr\w*|pet|cachorro|cao|lencos?|reutilizavel|piscina|kit|combo)\b/.test(n))continue;
+          if(!groups.has(p.organizationId))groups.set(p.organizationId,{organizationId:p.organizationId,count:0,samples:[]});
+          const g=groups.get(p.organizationId);g.count++;if(g.samples.length<2)g.samples.push(p.name.slice(0,180));
+        }
+        return json({ok:true,mode:"catalog-check",channels:summary,rawCount:products.length,candidates:[...groups.values()],sampleOnly:true,approvalNotVerified:true,publicationAllowed:false});
+      }
       const results=[];
       for(const name of input.mode==="discover"?DISCOVERY:BRANDS){
         const rows=await read("brands",{search:name,page:1,limit:10});
