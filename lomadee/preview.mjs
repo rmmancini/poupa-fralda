@@ -45,9 +45,10 @@ export async function preview({ apiKey, channelId, approvedOrganizations, fetche
           httpsHost(p.url) !== host || !Array.isArray(p.options) || p.options.length !== 1) continue;
       const o = p.options[0];
       const title = text(o.name);
-      if (!/\bfraldas?\b/.test(title) || /\b(adulto|adulta|geriatr\w*|pet|cao|cachorro|kit|combo|lencos?|reutilizavel|ecologica|piscina)\b/.test(title)) continue;
+      if (!/\bfraldas?\b/.test(title) || /\b(adulto|adulta|geriatr\w*|pet|cao|cachorro|kit|combo|lencos?|reutilizavel|ecologica|piscina|boneca|bonecas|baby alive|hasbro|refil|livro|livros|tchauzinho|adeus)\b/.test(title)) continue;
       const units = [...title.matchAll(/\b(\d{1,3})\s*(?:unidades?|fraldas?|un\.?)(?=\s|$|[),.])/g)].map(m => Number(m[1]));
       const sizes = [...title.matchAll(/\b(?:tamanho|tam\.?)\s*[:\-]?\s*(rn|xxg|xg|eg|g|m|p)\b/g)].map(m => m[1].toUpperCase());
+      if (sizes.length === 0) { const last = title.match(/\b\d{1,3}\s*(?:unidades?|fraldas?|un\.?)\s+(rn|xxg|xg|eg|g|m|p)\s*$/); if(last) sizes.push(last[1].toUpperCase()); }
       if (units.length !== 1 || units[0] < 1 || sizes.length !== 1 || o.available !== true || typeof o.id !== "string") continue;
       if (!Array.isArray(o.pricing) || o.pricing.length !== 1 || !Array.isArray(o.pricing[0].metadata) || o.pricing[0].metadata.length !== 0) continue;
       const cents = o.pricing[0].price;
