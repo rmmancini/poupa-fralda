@@ -20,7 +20,7 @@ export function makeHandler({env, fetcher=fetch}) {
     if (!key || !key.trim()) return json({ok:false,error:"lomadee_secret_missing"},503);
     let input;
     try {input=await req.json();} catch {return json({ok:false,error:"invalid_json"},400);}
-    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands","discover","catalog-check","partner-check"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
+    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands","discover","catalog-check","partner-check","shopee-check"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
     async function read(path,params={},single=false) {
       const url=new URL(path,BASE); for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
       let r;
@@ -35,6 +35,22 @@ export function makeHandler({env, fetcher=fetch}) {
       const channels=await read("channels");
       const summary=channels.slice(0,20).map(c=>({id:typeof c.id==="string"?c.id:null,name:typeof c.name==="string"?c.name:null,active:c.active===true}));
       if(input.mode==="channels")return json({ok:true,mode:"channels",channels:summary});
+      if(input.mode==="shopee-check"){
+        const channelId="2437ebf8-fb92-4fd0-b682-fa228f970d47";
+        if(!summary.some(c=>c.id===channelId&&c.active))return json({ok:false,error:"no_active_channel"},409);
+        const brands=await read("brands",{search:"Shopee",page:1,limit:10});
+        const candidates=brands.filter(b=>typeof b.id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(b.id)&&typeof b.name==="string"&&/^shopee(?: brasil| br)?$/i.test(b.name.trim()));
+        const result={ok:true,mode:"shopee-check",matches:candidates.map(b=>({id:b.id,name:b.name,active:b.network?.active===true})),catalogQueried:false,publicationAllowed:false};
+        if(candidates.length!==1)return json({...result,reason:"exact_brand_not_unique"});
+        const b=await read("brands/"+candidates[0].id,{},true);
+        let host=null;try{const u=new URL(/^https:\/\//i.test(b.site)?b.site:"https://"+b.site);if(u.protocol==="https:"&&!u.username&&!u.password&&!u.port)host=u.hostname.replace(/^www\./,"");}catch{}
+        const channel=Array.isArray(b.channels)?b.channels.find(c=>c.id===channelId):null;
+        const hasLink=Array.isArray(channel?.shortUrls)&&channel.shortUrls.some(x=>{try{const u=new URL(x);return u.protocol==="https:"&&["lmdee.link","compre.vc","oferta.vc"].includes(u.hostname)&&!u.username&&!u.password&&!u.port;}catch{return false;}});
+        if(b.id!==candidates[0].id||host!=="shopee.com.br"||b.network?.active!==true||!channel||channel.message!==null||!hasLink)return json({...result,reason:"brand_access_not_confirmed"});
+        const rows=await read("products",{organizationIds:b.id,search:"fralda",isAvailable:true,page:1,limit:25});
+        const products=rows.filter(p=>p.organizationId===b.id&&p.available===true&&typeof p.name==="string");
+        return json({...result,catalogQueried:true,rawCount:rows.length,matchingOrganizationCount:products.length,samples:products.slice(0,5).map(p=>p.name.slice(0,180)),sampleOnly:true});
+      }
       if(input.mode==="partner-check"){
         const results=[];
         for(const id of ["d855f505-7e26-4961-a182-c2139aeadd2c","1fcee90e-562e-455c-97a5-6bdd6d60b589"]){
