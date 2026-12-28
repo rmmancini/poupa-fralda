@@ -9,3 +9,5 @@ test("unknown mode blocked",async()=>{const m=make();assert.equal((await m.handl
 test("upstream error redacted",async()=>{const m=make(403);const r=await m.handler(req("channels"));assert.deepEqual(await r.json(),{ok:false,error:"upstream_http",upstreamStatus:403});});
 
 test("missing test secret fails closed",async()=>{let called=false;const handler=makeHandler({env:()=>undefined,fetcher:async()=>{called=true;throw Error("unexpected")}});assert.equal((await handler(req("channels"))).status,503);assert.equal(called,false);});
+
+test("discover broad queries, no offers or approvals",async()=>{const m=make();const r=await m.handler(req("discover"));const body=await r.json();assert.equal(r.status,200);assert.equal(body.mode,"discover");assert.equal(body.approvalNotVerified,true);assert.deepEqual(m.calls.slice(1).map(x=>new URL(x).searchParams.get("search")),["Drogaria","Farmácia","Bebê","Infantil"]);});
