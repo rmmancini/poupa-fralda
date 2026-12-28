@@ -1,5 +1,6 @@
 const BASE = "https://api.lomadee.com.br/affiliate/";
 const BRANDS = ["Drogasil", "Droga Raia", "Drogaria São Paulo", "Drogaria Pacheco"];
+const DISCOVERY = ["Drogaria", "Farmácia", "Bebê", "Infantil"];
 const json = (body,status=200) => new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 async function same(a,b) {
   if (!a || !b) return false;
@@ -19,7 +20,7 @@ export function makeHandler({env, fetcher=fetch}) {
     if (!key || !key.trim()) return json({ok:false,error:"lomadee_secret_missing"},503);
     let input;
     try {input=await req.json();} catch {return json({ok:false,error:"invalid_json"},400);}
-    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
+    if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).some(k=>k!=="mode") || !["channels","brands","discover"].includes(input.mode)) return json({ok:false,error:"invalid_mode"},400);
     async function read(path,params={}) {
       const url=new URL(path,BASE); for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
       let r;
@@ -34,11 +35,11 @@ export function makeHandler({env, fetcher=fetch}) {
       const summary=channels.slice(0,20).map(c=>({id:typeof c.id==="string"?c.id:null,name:typeof c.name==="string"?c.name:null,active:c.active===true}));
       if(input.mode==="channels")return json({ok:true,mode:"channels",channels:summary});
       const results=[];
-      for(const name of BRANDS){
+      for(const name of input.mode==="discover"?DISCOVERY:BRANDS){
         const rows=await read("brands",{search:name,page:1,limit:10});
         results.push({query:name,matches:rows.slice(0,10).map(b=>({id:typeof b.id==="string"?b.id:null,name:typeof b.name==="string"?b.name:null,active:b.network?.active===true,isPublic:typeof b.network?.isPublic==="boolean"?b.network.isPublic:null,channels:Array.isArray(b.channels)?b.channels.filter(c=>summary.some(s=>s.id===c.id||s.id===c.availableChannel?.id)).map(c=>({id:c.id,availableChannelId:c.availableChannel?.id??null,hasRestriction:typeof c.message==="string"&&c.message.length>0,hasShortUrls:Array.isArray(c.shortUrls)&&c.shortUrls.length>0})):[]}))});
       }
-      return json({ok:true,mode:"brands",channels:summary,results,approvalNotVerified:true});
+      return json({ok:true,mode:input.mode,channels:summary,results,approvalNotVerified:true});
     } catch(e) {return json({ok:false,error:["network_error","upstream_http","invalid_response"].includes(e?.kind)?e.kind:"unexpected_error",upstreamStatus:Number.isInteger(e?.status)?e.status:null},502);}
   };
 }
