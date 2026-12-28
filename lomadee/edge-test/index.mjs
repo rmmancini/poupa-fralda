@@ -46,10 +46,14 @@ export function makeHandler({env, fetcher=fetch}) {
         let host=null;try{const u=new URL(/^https:\/\//i.test(b.site)?b.site:"https://"+b.site);if(u.protocol==="https:"&&!u.username&&!u.password&&!u.port)host=u.hostname.replace(/^www\./,"");}catch{}
         const channel=Array.isArray(b.channels)?b.channels.find(c=>c.id===channelId):null;
         const hasLink=Array.isArray(channel?.shortUrls)&&channel.shortUrls.some(x=>{try{const u=new URL(x);return u.protocol==="https:"&&["lmdee.link","compre.vc","oferta.vc"].includes(u.hostname)&&!u.username&&!u.password&&!u.port;}catch{return false;}});
-        if(b.id!==candidates[0].id||host!=="shopee.com.br"||b.network?.active!==true||!channel||channel.message!==null||!hasLink)return json({...result,reason:"brand_access_not_confirmed"});
+        // Titular demonstrou no painel que este canal foi aprovado e gerou link Shopee.
+        // Essa evidência permite apenas uma amostra do catálogo oficial; nunca autoriza publicação.
+        const restricted=!!channel && channel.message!=null && (typeof channel.message!=="string"||channel.message.trim().length>0);
+        const access={brandIdMatches:b.id===candidates[0].id,brandActive:b.network?.active===true,siteHost:host,channelMatched:!!channel,restriction:restricted,restrictionFieldPresent:!!channel&&Object.hasOwn(channel,"message"),recognizedShortLink:hasLink};
+        if(b.id!==candidates[0].id||b.id!=="124df9f6-2449-4bf5-ae80-dfc1fac6d46a"||b.network?.active!==true||!channel||restricted)return json({...result,access,reason:"brand_access_not_confirmed"});
         const rows=await read("products",{organizationIds:b.id,search:"fralda",isAvailable:true,page:1,limit:25});
         const products=rows.filter(p=>p.organizationId===b.id&&p.available===true&&typeof p.name==="string");
-        return json({...result,catalogQueried:true,rawCount:rows.length,matchingOrganizationCount:products.length,samples:products.slice(0,5).map(p=>p.name.slice(0,180)),sampleOnly:true});
+        return json({...result,access,catalogQueried:true,rawCount:rows.length,matchingOrganizationCount:products.length,samples:products.slice(0,5).map(p=>p.name.slice(0,180)),sampleOnly:true});
       }
       if(input.mode==="partner-check"){
         const results=[];
