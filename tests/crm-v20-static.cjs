@@ -1,0 +1,11 @@
+const fs=require('fs'), vm=require('vm'), assert=require('assert');
+const html=fs.readFileSync(process.argv[2]||'admin-v2-teste.html','utf8');
+const script=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const m of html.matchAll(/href="#([^"]+)"/g))assert(ids.includes(m[1]));
+class El {constructor(){this.children=[];this.style={};this.dataset={};this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.open=false;} append(...e){this.children.push(...e)} replaceChildren(...e){this.children=e;this.textContent=''} setAttribute(k,v){this[k]=v} removeAttribute(k){delete this[k]} scrollIntoView(){}}
+const els=Object.fromEntries(ids.map(x=>[x,new El()]));els.app.hidden=true;els.budEdit.hidden=true;els.perfPeriod.value='30';els.engPeriod.value='30';let deny=true;const calls=[];let signOut=0;
+let ctx=vm.createContext({console,Node:El,document:{getElementById:id=>els[id],createElement:()=>new El()},window:{supabase:{createClient:()=>({auth:{onAuthStateChange(){},signInWithPassword:async()=>({data:{user:{email:'mock@example.invalid'}},error:null}),signOut:async()=>{signOut++}},rpc:async name=>{calls.push(name);if(name==='crm_is_admin')return {data:!deny};if(name==='crm_clientes')return {data:[]};return new Promise(()=>{});}})}},location:{pathname:'/admin-v2-teste.html'},Intl,Date,URL,Blob,setTimeout,confirm:()=>false});
+vm.runInContext(script,ctx);
+(async()=>{let event={preventDefault(){}};await els.form.onsubmit(event);assert(els.app.hidden);assert(els.msg.textContent.includes('Acesso não autorizado'));assert.deepStrictEqual(calls,['crm_is_admin']);deny=false;await els.form.onsubmit(event);assert(!els.app.hidden);assert(els.login.hidden);assert.equal(els.metrics.children.length,8);assert.equal(els.budEnv.value,'teste');await assert.rejects(vm.runInContext("rpc('crm_atualizar_orcamento',{})",ctx),e=>e.code==='42501');await els.budForm.onsubmit(event);assert(!calls.includes('crm_atualizar_orcamento'));assert(els.budEdit.hidden);console.log('PASS: IDs e navegação; acesso negado e permitido (mock); 8 KPIs; ambiente teste; orçamento somente leitura; nenhuma chamada real de rede.');})().catch(e=>{console.error(e);process.exit(1)});
