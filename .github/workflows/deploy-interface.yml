@@ -11,6 +11,7 @@ on:
       - 'admin.html'
       - '*.png'
       - 'manifest.webmanifest'
+      - 'sw-prod.js'
       - '.github/workflows/deploy-interface.yml'
 
 permissions:
@@ -64,6 +65,7 @@ jobs:
           cp producao/admin.html public/
           cp producao/*.png public/
           cp producao/manifest.webmanifest public/
+          cp producao/sw-prod.js public/
           cp testes/manifest-teste.webmanifest testes/sw-teste.js public/
           mkdir -p public/candidata-v39
           cp candidata/index.html candidata/sw-prod.js candidata/manifest.webmanifest candidata/*.png public/candidata-v39/
@@ -163,6 +165,9 @@ jobs:
           assert Path("public/admin.html").read_bytes() == Path("producao/admin.html").read_bytes()
           assert Path("public/index.html").read_bytes() == Path("producao/index.html").read_bytes()
           assert Path("public/manifest.webmanifest").read_bytes() == Path("producao/manifest.webmanifest").read_bytes()
+          assert Path("public/sw-prod.js").read_bytes() == Path("producao/sw-prod.js").read_bytes()
+          assert 'poupa-push-prod-v39' in Path("public/index.html").read_text()
+          assert 'sw-prod.js' in Path("public/index.html").read_text()
           for icon in Path("producao").glob("*.png"):
               assert Path("public", icon.name).read_bytes() == icon.read_bytes()
           assert "manifest-teste.webmanifest" in html
@@ -199,6 +204,7 @@ jobs:
           (cd assinaturas && node supabase/tests/poupa-premium-insights-ui-teste-v39.cjs && node supabase/tests/poupa-premium-manage-ui-teste-v39.cjs && node supabase/tests/poupa-premium-dashboard-ui-teste-v39.cjs && node supabase/tests/poupa-premium-push-teste-v39.cjs && node supabase/tests/poupa-premium-push-ui-teste-v39.cjs && node supabase/tests/poupa-premium-background-teste-v39.cjs && node supabase/tests/poupa-catalogo-teste-v39.cjs && node supabase/tests/poupa-catalogo-ui-teste-v39.cjs && node supabase/tests/poupa-gratis-ui-teste-v39.cjs && node supabase/tests/poupa-insights-reais-teste-v39.cjs && node supabase/tests/poupa-economia-real-teste-v39.cjs && node supabase/tests/poupa-revisao-ui-teste-v39.cjs && node supabase/tests/poupa-layout-teste-v39.cjs && node supabase/tests/poupa-marca-teste-v39.cjs && node supabase/tests/poupa-seguranca-teste-v39.cjs)
           node --check public/assinaturas-v39/sw-premium-teste.js
           node --check public/sw-teste.js
+          node --check public/sw-prod.js
           node --check public/candidata-v39/sw-prod.js
           python3 - <<'PY'
           import re
