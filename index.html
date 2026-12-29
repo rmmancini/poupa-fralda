@@ -8,6 +8,7 @@
 <link rel="manifest" href="./manifest-teste.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Poupa Fralda Testes">
 <title>Poupa Fralda – preços de fraldas</title>
+<meta name="poupa-shopee-release" content="4.0-teste">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -675,7 +676,19 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
-<div class="demo-note"><strong>Ambiente de testes V3.9 · prévia parcial</strong> · Catálogo fictício. Sincronização manual e central de avisos no app. Avisos externos e monitoramento regional/automático ainda indisponíveis.</div>
+<section id="shopee-v40" class="card" aria-labelledby="shopee-title">
+<h2 id="shopee-title">Shopee · ofertas reais V4.0</h2>
+<p class="meta">Homologação restrita à conta administradora. Consulta manual; preços e disponibilidade podem mudar. Frete não informado e links comissionados.</p>
+<button id="shopee-load" type="button">Consultar ofertas reais</button>
+<p id="shopee-status" class="meta" role="status" aria-live="polite">Nenhuma consulta realizada nesta sessão.</p>
+<div id="shopee-filters" hidden>
+<div class="row"><div><label for="shopee-brand">Marca</label><select id="shopee-brand"><option value="">Todas</option></select></div><div><label for="shopee-size">Tamanho</label><select id="shopee-size"><option value="">Todos</option></select></div></div>
+<label for="shopee-query">Produto ou loja</label><input id="shopee-query" type="search" placeholder="Buscar ofertas Shopee" autocomplete="off">
+<div class="row"><div><label for="shopee-min">Preço/un. mínimo (R$)</label><input id="shopee-min" type="number" min="0" step=".01" inputmode="decimal"></div><div><label for="shopee-max">Preço/un. máximo (R$)</label><input id="shopee-max" type="number" min="0" step=".01" inputmode="decimal"></div></div>
+<label for="shopee-sort">Ordenar por</label><select id="shopee-sort"><option value="unit">Menor preço por unidade</option><option value="total">Menor preço do pacote</option></select>
+<p id="shopee-count" class="meta" role="status"></p><div id="shopee-results"></div>
+</div></section>
+<div class="demo-note"><strong>Catálogo fictício V3.9 · separado das ofertas reais</strong> · Catálogo fictício. Sincronização manual e central de avisos no app. Avisos externos e monitoramento regional/automático ainda indisponíveis.</div>
 
 <p id="cat-sim-msg" class="meta" role="status" aria-live="polite"></p>
 <p id="cat-alert-feedback" class="meta" role="status" aria-live="polite"></p><button id="cat-alert-retry" class="lnk" type="button" hidden>Atualizar alertas</button>
@@ -957,7 +970,7 @@ var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
 function resetSessao(uid) {
   sessionEpoch++; consentEpoch++; currentUserId = uid || null;
-  tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();resetSyncUI();resetNotices();pushReset();
+  shopeeReset();tourReset();resetCatalog();regionReset();shareClose(false);resetEconomy();resetStockUI();resetPlanUI();resetFavUI();resetFamilyUI();resetSmartUI();resetSyncUI();resetNotices();pushReset();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
@@ -3134,6 +3147,64 @@ async function pricePushDispatch(events,ep,uid,round){
 $("price-push-enable").onclick=function(){pricePushPreference("enable");};
 $("price-push-disable").onclick=function(){pricePushPreference("disable");};
 $("price-push-check").onclick=function(){pricePushPreference("status");};
+/* ===== Shopee V4.0: real, isolated, on demand ===== */
+var shopeeRows=[],shopeeBusy=false,shopeeNext=0;
+function shopeeReset(){
+ shopeeRows=[];shopeeBusy=false;shopeeNext=0;
+ $("shopee-load").disabled=false;$("shopee-load").textContent="Consultar ofertas reais";
+ $("shopee-status").textContent="Nenhuma consulta realizada nesta sessão.";
+ $("shopee-filters").hidden=true;$("shopee-results").replaceChildren();$("shopee-count").textContent="";
+ ["shopee-brand","shopee-size"].forEach(function(id){$(id).replaceChildren(el("option","",id==="shopee-brand"?"Todas":"Todos"));$(id).firstChild.value="";});
+ ["shopee-query","shopee-min","shopee-max"].forEach(function(id){$(id).value="";});$("shopee-sort").value="unit";
+}
+function shopeeNormalize(o){
+ if(!o||typeof o.nome!=="string"||!o.nome.trim()||o.nome.length>300||!["Babysec","Pampers","Huggies","MamyPoko","Turma da Mônica","Pom Pom","Personal","Cremer"].includes(o.marca)||!["RN","P","M","G","GG","XG","XGG","XXG"].includes(o.tamanho)||!Number.isInteger(o.quantidade)||o.quantidade<1||o.quantidade>2000||o.moeda!=="BRL"||!Number.isSafeInteger(o.preco_centavos)||o.preco_centavos<=0||typeof o.link_afiliado!=="string"||/[\\\s\u0000-\u001f]/.test(o.link_afiliado))return null;
+ try{var u=new URL(o.link_afiliado);if(u.protocol!=="https:"||u.username||u.password||u.port||!(u.hostname==="shopee.com.br"||u.hostname.endsWith(".shopee.com.br")||u.hostname==="shope.ee"))return null;
+ return {nome:o.nome,marca:o.marca,tamanho:o.tamanho,quantidade:o.quantidade,total:o.preco_centavos/100,unit:o.preco_centavos/100/o.quantidade,link:u.href};}catch(e){return null;}
+}
+function shopeeFilter(rows,f){
+ return rows.filter(function(x){return (!f.brand||x.marca===f.brand)&&(!f.size||x.tamanho===f.size)&&(!f.query||normCat(x.nome+" "+x.marca+" Shopee").includes(normCat(f.query)))&&(!Number.isFinite(f.min)||x.unit>=f.min)&&(!Number.isFinite(f.max)||x.unit<=f.max);}).sort(function(a,b){return f.sort==="total"?a.total-b.total:a.unit-b.unit;});
+}
+function shopeeDraw(){
+ var f={brand:$("shopee-brand").value,size:$("shopee-size").value,query:$("shopee-query").value,min:parseFloat($("shopee-min").value),max:parseFloat($("shopee-max").value),sort:$("shopee-sort").value};
+ var list=shopeeFilter(shopeeRows,f),out=$("shopee-results");out.replaceChildren();
+ $("shopee-count").textContent=list.length+" de "+shopeeRows.length+" ofertas reais";
+ if(!list.length){out.appendChild(el("p","meta","Nenhuma oferta corresponde à seleção."));return;}
+ list.forEach(function(x){
+  var card=el("article","card"),tags=el("div","offer-tags");
+  [x.marca,x.tamanho,x.quantidade+" un."].forEach(function(t){tags.appendChild(el("span","offer-tag",t));});
+  var prices=el("div","offer-price-line");prices.append(el("div","unit-v27",brl(x.unit)+"/un."),el("div","total-v27","Total: "+brl(x.total)));
+  var a=el("a","", "Ver oferta na Shopee");a.href=x.link;a.target="_blank";a.rel="noopener noreferrer sponsored";a.style.display="inline-block";a.style.padding="10px 0";
+  card.append(el("div","offer-store","Shopee"),tags,el("div","name",x.nome),prices,el("p","meta","Frete e disponibilidade: confirme na loja."),a);out.appendChild(card);
+ });
+}
+function shopeeOptions(id,values,label){var select=$(id),v=select.value;select.replaceChildren();var first=el("option","",label);first.value="";select.appendChild(first);Array.from(new Set(values)).sort().forEach(function(value){var o=el("option","",value);o.value=value;select.appendChild(o);});if(Array.from(select.options).some(function(o){return o.value===v;}))select.value=v;}
+async function shopeeLoad(){
+ if(engAmbiente!=="teste"||!currentUserId||!sb||shopeeBusy)return;
+ if(Date.now()<shopeeNext){$("shopee-status").textContent="Aguarde antes de consultar novamente. As ofertas exibidas não foram atualizadas.";return;}
+ var ep=sessionEpoch,uid=currentUserId;
+ shopeeBusy=true;shopeeNext=Date.now()+60000;$("shopee-load").disabled=true;$("shopee-status").textContent="Consultando Shopee...";
+ try{
+  var session=await sb.auth.getSession();if(!mesmaSessao(ep,uid))return;
+  var token=session.data&&session.data.session&&session.data.session.access_token;if(!token)throw Error("Sessão expirada. Entre novamente.");
+  var r=await fetch(SUPABASE_URL+"/functions/v1/shopee-interface-teste-v40",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+token},body:"{}",signal:AbortSignal.timeout(30000)});
+  if(!mesmaSessao(ep,uid))return;
+  if(r.status===403)throw Error("Homologação restrita à conta administradora.");
+  if(r.status===401)throw Error("Sessão expirada. Entre novamente.");
+  if(r.status===429)throw Error("Aguarde um minuto antes de tentar novamente.");
+  if(!r.ok)throw Error("Shopee temporariamente indisponível. Tente mais tarde.");
+  var data=await r.json();if(!mesmaSessao(ep,uid))return;
+  if(data.sucesso!==true||data.ambiente!=="teste"||!Array.isArray(data.ofertas)||data.ofertas.length>20||!Number.isFinite(Date.parse(data.consultado_em)))throw Error("Resposta Shopee inválida.");
+  shopeeRows=data.ofertas.map(shopeeNormalize).filter(Boolean);shopeeNext=Date.now()+60000;
+  shopeeOptions("shopee-brand",shopeeRows.map(function(x){return x.marca;}),"Todas");shopeeOptions("shopee-size",shopeeRows.map(function(x){return x.tamanho;}),"Todos");
+  $("shopee-filters").hidden=false;shopeeDraw();
+  $("shopee-status").textContent=(data.cache?"Consulta anterior (cache): ":"Consultado em: ")+new Date(data.consultado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+" · "+shopeeRows.length+" ofertas válidas.";
+ }catch(e){if(mesmaSessao(ep,uid)){$("shopee-status").textContent=(e instanceof TypeError||e.name==="TimeoutError"?"Conexão indisponível.":e.message||"Falha na consulta.")+(shopeeRows.length?" Ofertas anteriores; não atualizadas.":"");}}
+ finally{if(mesmaSessao(ep,uid)){shopeeBusy=false;$("shopee-load").disabled=false;$("shopee-load").textContent="Consultar novamente";}}
+}
+$("shopee-load").onclick=shopeeLoad;
+["shopee-brand","shopee-size","shopee-query","shopee-min","shopee-max","shopee-sort"].forEach(function(id){$(id).addEventListener(id==="shopee-query"||id==="shopee-min"||id==="shopee-max"?"input":"change",shopeeDraw);});
+
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
   if (currentUserId && (event === "SIGNED_OUT" || (session && session.user && session.user.id !== currentUserId))) {
