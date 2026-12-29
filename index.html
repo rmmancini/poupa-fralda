@@ -1866,12 +1866,23 @@ async function pushApi(action,extra,ep,uid){
  if(r.error){var m="Não foi possível acessar o serviço de notificações.";try{var j=await r.error.context.json();if(j&&typeof j.message==="string")m=j.message;}catch(e){}throw Error(m);}
  if(!r.data||r.data.ok!==true)throw Error("Resposta do serviço inválida.");return r.data;
 }
+var pushBrandRevision="brand-v39-r94";
+function pushWorkerRevision(worker){
+ return new Promise(function(resolve){
+  if(!worker||worker.state!=="activated"||typeof MessageChannel!=="function"){resolve(false);return;}
+  var channel=new MessageChannel(),done=false,timer=setTimeout(function(){finish(false);},350);
+  function finish(ok){if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(ok);}
+  channel.port1.onmessage=function(e){finish(e.data&&e.data.revision===pushBrandRevision);};
+  try{worker.postMessage({type:"push-brand-revision"},[channel.port2]);}catch(e){finish(false);}
+ });
+}
 async function pushWorker(){
  var scope=new URL("./",location.href).href;
- var reg=await navigator.serviceWorker.register("./sw-prod.js",{scope:"./"});
+ var reg=await navigator.serviceWorker.register("./sw-prod.js",{scope:"./",updateViaCache:"none"});
  if(reg.scope!==scope)throw Error("Escopo de produção inválido.");
- for(var i=0;i<40;i++){if(reg.active)return reg;await new Promise(function(resolve){setTimeout(resolve,250);});}
- throw Error("A instalação demorou. Reabra o aplicativo e tente novamente.");
+ if(reg.active)try{await reg.update();}catch(e){/* confirmar a revisão antes de enviar */}
+ for(var i=0;i<30;i++){if(await pushWorkerRevision(reg.active))return reg;await new Promise(function(resolve){setTimeout(resolve,250);});}
+ throw Error("A atualização das notificações ainda não terminou. Reabra o aplicativo e tente novamente.");
 }
 function pushOwner(){try{return localStorage.getItem(pushOwnerKey);}catch(e){return null;}}
 function pushMark(uid){try{if(uid)localStorage.setItem(pushOwnerKey,uid);else localStorage.removeItem(pushOwnerKey);}catch(e){}}
@@ -1900,7 +1911,10 @@ async function pushAction(action){
   }else if(action==="status"){
    result=await pushApi("status",null,ep,uid);$("push-status").textContent=result.registered?"Há um aparelho cadastrado nesta conta.":"Nenhum aparelho cadastrado nesta conta.";
   }else if(action==="test"){
-   await pushApi("test",null,ep,uid);$("push-status").textContent="Teste aceito pelo serviço de push. Confira a notificação no aparelho cadastrado.";
+   if(!pushSupported()||pushOwner()!==uid||Notification.permission!=="granted")throw Error("Ative as notificações neste aparelho antes de enviar o teste.");
+   reg=await pushWorker();if(!mesmaSessao(ep,uid))return;
+   sub=await reg.pushManager.getSubscription();if(!sub)throw Error("Cadastro local não encontrado. Ative novamente neste aparelho.");
+   await pushApi("test",null,ep,uid);$("push-status").textContent="Teste aceito pelo serviço de push. Confira a notificação neste aparelho.";
   }else if(action==="disable"){
    await pushApi("disable",null,ep,uid);
    if(pushOwner()===uid&&pushSupported()){reg=await navigator.serviceWorker.getRegistration(new URL("./",location.href).href);if(reg){sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();}pushMark(null);}

@@ -1,3 +1,5 @@
+const PUSH_BRAND_REVISION="brand-v39-r94";
+self.addEventListener("message",event=>{if(event.data?.type==="push-brand-revision"&&event.ports?.[0])event.ports[0].postMessage({revision:PUSH_BRAND_REVISION});});
 const APP_URL=new URL("./",self.location.href).href;
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener("push",event=>{let payload;try{payload=event.data?.json()}catch(e){return}if(payload?.test!==true)return;event.waitUntil(self.registration.showNotification("Poupa Fralda — Teste",{body:"Notificação de teste. Nenhum dado pessoal enviado.",icon:new URL("./brand-icon-192.png",self.location.href).href,tag:"poupa-fralda-push-prod",data:{url:APP_URL}}));});
