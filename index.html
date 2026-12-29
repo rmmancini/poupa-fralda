@@ -6,9 +6,9 @@
 <meta name="poupa-fralda-release" content="3.9">
 <meta name="poupa-fralda-push" content="enabled-manual">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="apple-touch-icon" sizes="180x180" href="./brand-icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./brand-icon-192.png">
-<link rel="manifest" href="./manifest.webmanifest?v=brand-v39">
+<link rel="apple-touch-icon" sizes="180x180" href="./brand-icon-v391-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./brand-icon-v391-192.png">
+<link rel="manifest" href="./manifest.webmanifest?v=brand-v391-r1">
 <meta name="apple-mobile-web-app-title" content="Poupa Fralda">
 <title>Poupa Fralda – preços de fraldas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1866,7 +1866,7 @@ async function pushApi(action,extra,ep,uid){
  if(r.error){var m="Não foi possível acessar o serviço de notificações.";try{var j=await r.error.context.json();if(j&&typeof j.message==="string")m=j.message;}catch(e){}throw Error(m);}
  if(!r.data||r.data.ok!==true)throw Error("Resposta do serviço inválida.");return r.data;
 }
-var pushBrandRevision="brand-v39-r94";
+var pushBrandRevision="brand-v391-r1";
 function pushWorkerRevision(worker){
  return new Promise(function(resolve){
   if(!worker||worker.state!=="activated"||typeof MessageChannel!=="function"){resolve(false);return;}
