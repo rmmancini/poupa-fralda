@@ -2,16 +2,6 @@ name: Deploy Interface Poupa Fralda
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - teste-v2
-    paths:
-      - 'index.html'
-      - 'admin.html'
-      - '*.png'
-      - 'manifest.webmanifest'
-      - '.github/workflows/deploy-interface.yml'
 
 permissions:
   contents: read
@@ -57,6 +47,12 @@ jobs:
           ref: assinaturas-v39-teste
           path: assinaturas
 
+      - name: Baixar previa CRM isolada
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: crm
+
       - name: Preparar interfaces
         run: |
           mkdir -p public
@@ -64,6 +60,9 @@ jobs:
           cp producao/admin.html public/
           cp producao/*.png public/
           cp producao/manifest.webmanifest public/
+          mkdir -p public/crm-v2
+          cp crm/admin-v2-teste.html public/crm-v2/index.html
+          cp producao/icon-192.png public/crm-v2/
           cp testes/manifest-teste.webmanifest testes/sw-teste.js public/
           mkdir -p public/candidata-v39
           cp candidata/index.html candidata/sw-prod.js candidata/manifest.webmanifest candidata/*.png public/candidata-v39/
@@ -179,7 +178,7 @@ jobs:
           import re
           from pathlib import Path
 
-          for nome in ["index", "teste", "admin", "admin-teste", "assinaturas-v39/index"]:
+          for nome in ["index", "teste", "admin", "admin-teste", "assinaturas-v39/index", "crm-v2/index"]:
               html = Path(f"public/{nome}.html").read_text()
               scripts = re.findall(
                   r"<script\b[^>]*>(.*?)</script>",
@@ -196,6 +195,8 @@ jobs:
           node --check /tmp/admin.js
           node --check /tmp/admin-teste.js
           node --check /tmp/assinaturas-v39-index.js
+          node --check /tmp/crm-v2-index.js
+          (cd crm && node tests/crm-v20-static.cjs)
           (cd assinaturas && node supabase/tests/poupa-premium-insights-ui-teste-v39.cjs && node supabase/tests/poupa-premium-manage-ui-teste-v39.cjs && node supabase/tests/poupa-premium-dashboard-ui-teste-v39.cjs && node supabase/tests/poupa-premium-push-teste-v39.cjs && node supabase/tests/poupa-premium-push-ui-teste-v39.cjs && node supabase/tests/poupa-premium-background-teste-v39.cjs && node supabase/tests/poupa-catalogo-teste-v39.cjs && node supabase/tests/poupa-catalogo-ui-teste-v39.cjs && node supabase/tests/poupa-gratis-ui-teste-v39.cjs && node supabase/tests/poupa-insights-reais-teste-v39.cjs && node supabase/tests/poupa-economia-real-teste-v39.cjs && node supabase/tests/poupa-revisao-ui-teste-v39.cjs && node supabase/tests/poupa-layout-teste-v39.cjs && node supabase/tests/poupa-marca-teste-v39.cjs && node supabase/tests/poupa-seguranca-teste-v39.cjs)
           node --check public/assinaturas-v39/sw-premium-teste.js
           node --check public/sw-teste.js
@@ -215,6 +216,13 @@ jobs:
           PY
           node --check /tmp/planos-v39.js
 
+      - name: Validar isolamento CRM
+        run: |
+          cmp producao/index.html public/index.html
+          cmp producao/admin.html public/admin.html
+          cmp crm/admin-v2-teste.html public/crm-v2/index.html
+          test -f public/crm-v2/icon-192.png
+
       - name: Configurar Pages
         uses: actions/configure-pages@v5
 
@@ -225,6 +233,7 @@ jobs:
 
   publicar:
     needs: preparar
+    if: github.ref == 'refs/heads/crm-v2' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     environment:
