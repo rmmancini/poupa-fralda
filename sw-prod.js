@@ -1,0 +1,4 @@
+const APP_URL=new URL("./",self.location.href).href;
+self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener("push",event=>{let payload;try{payload=event.data?.json()}catch(e){return}if(payload?.test!==true)return;event.waitUntil(self.registration.showNotification("Poupa Fralda — Teste",{body:"Notificação de teste. Nenhum dado pessoal enviado.",icon:new URL("./icon-192.png",self.location.href).href,tag:"poupa-fralda-push-prod",data:{url:APP_URL}}));});
+self.addEventListener("notificationclick",event=>{event.notification.close();event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});const existing=windows.find(c=>c.url===APP_URL);if(existing)return existing.focus();return self.clients.openWindow(APP_URL);})());});
