@@ -1,0 +1,630 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Poupa Fralda | CRM V2.0 — Teste</title><link rel="icon" href="./icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f5;color:#173b39;font:15px system-ui,sans-serif}header{background:#176b68;color:white;padding:20px}header div,main{max-width:1100px;margin:auto}h1{font-size:24px;margin:0}h2{font-size:19px}small,.muted{color:#596b69}header small{color:#ddedeb}main{padding:20px 14px}section,.tile{background:white;border:1px solid #e2e8e5;border-radius:14px;padding:18px;margin-bottom:16px}#login{max-width:420px;margin:35px auto}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;border-radius:8px;padding:12px;border:1px solid #c7d7d3;max-width:100%}input,select{width:100%;background:white}button{background:#176b68;color:white;border:0;cursor:pointer;font-weight:600}button:disabled{opacity:.5}button.secondary{background:#f0e5e7;color:#176b68}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar>*{flex:1;min-width:120px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile{margin:0}.tile strong{display:block;font-size:24px;margin-top:8px;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #eee;vertical-align:top}th{color:#596b69;white-space:nowrap}td{overflow-wrap:anywhere}#msg{color:#a12436;white-space:pre-wrap} [hidden]{display:none!important}#detail{scroll-margin-top:12px}footer{text-align:center;color:#596b69;padding:20px;font-size:12px}form button{width:100%;margin-top:16px}.bar{height:8px;background:#f0e5e7;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:#176b68} 
+body{line-height:1.45} .toolbar>*{min-width:0} .scroll{max-width:100%} table{min-width:650px} td{overflow-wrap:normal} .tile strong{font-size:clamp(19px,4vw,26px)} .tile{min-width:0} .rank{margin:12px 0}.rank p{margin:4px 0} #profile p{overflow-wrap:anywhere} .mobile-label{display:none}
+@media(max-width:700px){main{padding:12px}section{padding:14px} .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .tile{padding:12px} .toolbar{display:grid;grid-template-columns:1fr} .toolbar>*{width:100%;min-width:0} table,tbody,tr,td{display:block;width:100%;min-width:0} thead{display:none} tbody tr{border:1px solid #e2e8e5;border-radius:12px;padding:10px;margin:10px 0} td{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;overflow-wrap:anywhere;align-items:start} td>*{min-width:0;text-align:right} td:before{content:attr(data-label);color:#596b69;flex:0 0 34%;font-size:12px} td:last-child:has(button){display:block} td:last-child:has(button):before{display:none} td button{width:100%} input,select{font-size:16px} }
+.perf-controls{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.perf-controls input{min-width:0;min-height:46px}
+.perf-actions{margin-top:12px}
+#performance h3{font-size:15px;margin:22px 0 10px}
+#performance .muted{font-size:13px}
+#perfCosts{margin-top:12px}
+#perfCost{max-width:320px}
+.perf-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:8px 0}
+.perf-legend span{display:flex;align-items:center;gap:6px}
+.perf-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.hit-color{background:#21856b}.miss-color{background:#b7687b}
+.perf-track{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#f0e5e7}
+.perf-track span{height:100%;display:block}
+.perf-day{display:grid;grid-template-columns:85px minmax(0,1fr) 78px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
+.perf-day .perf-track{height:10px}.perf-day small{text-align:right;font-variant-numeric:tabular-nums}
+#perfDaily{max-height:440px;overflow:auto}
+@media(max-width:700px){.perf-controls{grid-template-columns:minmax(0,1fr)}.perf-controls>div{min-width:0}.perf-controls input[type=date]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}.perf-controls input[type=date]::-webkit-date-and-time-value{text-align:left}.perf-day{grid-template-columns:72px minmax(0,1fr) 68px;gap:6px}}
+#financial h3{font-size:16px;margin-top:22px}#finProjection{margin-top:12px}#financial .muted{font-size:13px}#performance details{margin-top:20px}#performance summary{cursor:pointer;font-weight:600;color:#176b68}#financial .scroll{margin-bottom:14px}#financial .perf-controls{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){#financial .perf-controls{grid-template-columns:1fr}}#budget h3{font-size:16px;margin:20px 0 8px}.budget-toolbar{align-items:end}.budget-state{padding:12px;border-radius:8px;font-weight:600;margin-bottom:16px}.budget-track{height:14px;background:#f0e5e7;border-radius:9px;overflow:hidden}.budget-track span{display:block;height:100%;max-width:100%}.budget-state.budget-normal{background:#e5f4ee;color:#146247}.budget-state.budget-aviso{background:#fff5d9;color:#735200}.budget-state.budget-atencao{background:#fff0db;color:#914700}.budget-state.budget-critico{background:#fbe5e8;color:#a12436}.budget-track .budget-normal{background:#21856b}.budget-track .budget-aviso{background:#aa8300}.budget-track .budget-atencao{background:#d17117}.budget-track .budget-critico{background:#a12436}.budget-percent{font-weight:600;margin:8px 0 12px}#budget .muted{font-size:13px}#budEdit summary{cursor:pointer;color:#176b68;font-weight:600;padding:10px 0}#preventive h3{font-size:16px;margin:22px 0 10px}#preventive .muted{font-size:13px}.prev-toolbar{align-items:end}.prev-notice{padding:12px;border-radius:8px;margin-bottom:12px;font-weight:600}.prev-ready{background:#e5f4ee;color:#146247}.prev-wait{background:#fff5d9;color:#735200}.prev-demand{padding:12px;border:1px solid #e2e8e5;border-radius:12px;margin:10px 0}.prev-demand-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.prev-pill{font-size:12px;padding:4px 8px;border-radius:6px;font-weight:600}.prev-demand p{margin:6px 0;font-size:13px}.prev-demand p:last-child{color:#596b69}.prev-demand .bar{margin:8px 0}#engagement h3{font-size:16px;margin:24px 0 10px}
+#engagement .muted{font-size:13px}
+#engagement .eng-rank{display:grid;gap:10px}
+#engagement .eng-item{padding:12px;border:1px solid #e2e8e5;border-radius:12px;min-width:0}
+#engagement .eng-item strong{display:block;overflow-wrap:anywhere}
+#engagement .eng-item p{margin:5px 0;font-size:13px}
+#engagement .eng-track{height:9px;background:#f0e5e7;border-radius:9px;overflow:hidden;margin:8px 0}
+#engagement .eng-track span{display:block;background:#21856b;height:100%}
+#engagement .eng-empty{border-radius:10px;padding:12px;background:#f7ecee;color:#176b68;margin:12px 0}
+#engagement .eng-ambiente{margin-bottom:12px}
+#engagement .eng-ambiente select{max-width:320px}
+#engagement .eng-notes{margin:12px 0}
+#engagement .scroll table{min-width:480px}
+@media(max-width:700px){#engagement .scroll table{min-width:0}#engagement .eng-ambiente select{max-width:none}}
+
+/* CRM V2.0: visual separado, sem dependências novas. */
+:root{color-scheme:light;--petroleo:#176b68;--rose:#b7687b;--fundo:#f8f7f5;--ink:#173b39}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--fundo)}
+header{background:var(--petroleo);padding:18px 24px;border-bottom:4px solid #dba6b3}header div,main{max-width:1240px}header h1{letter-spacing:-.6px;font-weight:750}.crm-tag{font-size:15px;color:#f3d7dd;font-weight:600;margin-left:6px}
+main{padding:22px 22px 44px}section{padding:24px;border-radius:16px;box-shadow:0 2px 12px #173b3907;scroll-margin-top:80px}section h2{margin-top:0;font-size:21px;letter-spacing:-.25px}
+#login{max-width:440px;margin:48px auto;padding:28px}#login h2{font-size:24px}button{min-height:44px}button:hover:not(:disabled){filter:brightness(.92)}button.secondary{background:#e7efed;color:#175653}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #b7687b;outline-offset:2px}
+#app>.toolbar{margin-bottom:14px;display:flex;align-items:center;gap:10px}#app>.toolbar #who{font-size:13px;color:#596b69;flex:1;overflow-wrap:anywhere}#app>.toolbar button{flex:0 0 auto}
+.crm-nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px;margin:0 0 14px;background:#fff;border:1px solid #e2e8e5;border-radius:12px;white-space:nowrap;box-shadow:0 3px 14px #173b390b}
+.crm-nav a{color:#175653;text-decoration:none;font-size:13px;font-weight:650;padding:10px 13px;border-radius:8px}.crm-nav a:hover,.crm-nav a:focus-visible{background:#f0e5e7;color:#723346}
+.crm-notice{font-size:13px;background:#f7ecee;color:#713b4b;padding:12px 14px;border-left:4px solid #b7687b;border-radius:8px;margin:12px 0 18px}.tile{border:1px solid #e2e8e5;border-top:3px solid #b7687b;background:#fff;border-radius:12px;padding:16px}.tile strong{color:#145653;font-weight:740;font-variant-numeric:tabular-nums}.tile small{font-size:12px}
+#metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 24px}#overview>select{max-width:360px}#overview>label{font-size:13px;font-weight:600}#growth{padding:4px 0 18px}.crm-integrations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.crm-integrations article{border:1px solid #e2e8e5;border-radius:12px;padding:14px}.crm-integrations h3{margin:0 0 8px;font-size:16px}.crm-integrations p{font-size:13px;color:#596b69}.crm-pending{font-size:12px;font-weight:600;color:#713b4b;background:#f7ecee;padding:4px 8px;border-radius:6px;display:inline-block}
+@media(max-width:700px){header{padding:16px}header h1{font-size:23px}main{padding:12px 10px 30px}section{padding:15px;border-radius:13px}#login{margin:28px auto;padding:20px}#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#app>.toolbar{flex-wrap:wrap}#app>.toolbar #who{flex:1 1 100%;margin:3px 0}#app>.toolbar button{width:auto;flex:1 1 0} .crm-nav{margin-inline:-2px;scrollbar-width:thin}.crm-nav a{padding:10px 11px} .crm-integrations{grid-template-columns:1fr}.tile{padding:12px}#overview>select{max-width:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><header><div><h1>Poupa Fralda <span class="crm-tag">CRM</span></h1><small>Painel administrativo · V2.0 · ambiente de testes</small></div></header><main><p id="msg" role="status"></p><section id="login"><h2>Entrar no CRM</h2><form id="form"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password" required><button id="enter">Entrar</button></form></section><div id="app" hidden><div class="toolbar"><p id="who"></p><button id="refresh" class="secondary">Atualizar</button><button id="logout" class="secondary">Sair</button></div><nav class="crm-nav" aria-label="Módulos do CRM"><a href="#overview">Visão geral</a><a href="#clients-base">Clientes</a><a href="#performance">Pesquisas</a><a href="#financial">Financeiro</a><a href="#budget">Orçamento</a><a href="#preventive">Cache</a><a href="#engagement">Engajamento</a><a href="#integrations">Integrações</a></nav><p class="crm-notice">Prévia V2.0 · consultas administrativas somente leitura. Métricas identificadas como produção são consultas aos dados existentes; orçamento, cache e engajamento iniciam em testes.</p><section id="overview"><h2>Visão geral</h2><label for="scope">Base dos indicadores</label><select id="scope"><option value="commercial">Excluir conta administrativa atual</option><option value="all">Todas as contas</option></select><label for="period">Período de cadastro</label><select id="period"><option value="0">Todo o histórico</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select><div id="metrics" class="grid"></div><h2>Cadastros por mês</h2><div id="growth"></div><h2>Inteligência comercial</h2><button id="rankLoad" class="secondary">Carregar rankings e evolução de atividades</button><p id="rankStatus" class="muted"></p><div id="rankings"></div><p class="muted">Compras informadas pelos clientes; pesquisas salvas, não todas as tentativas. Atividade medida pelo último login. O período filtra a data de cadastro, não a data das compras ou pesquisas. Contas de teste não são identificadas automaticamente.</p></section><section id="performance">
+  <h2>Performance das pesquisas</h2>
+  <p class="muted">Indicadores do motor de busca em produção, independentes dos filtros de clientes.</p>
+  <div class="perf-controls">
+    <div><label for="perfPeriod">Período</label><select id="perfPeriod"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="custom">Personalizado</option></select></div>
+    <div><label for="perfStart">De</label><input type="date" id="perfStart"></div>
+    <div><label for="perfEnd">Até</label><input type="date" id="perfEnd"></div>
+  </div>
+  <div class="toolbar perf-actions"><button id="perfLoad">Atualizar performance</button><button id="perfExport" class="secondary" disabled>Exportar métricas CSV</button></div>
+  <p id="perfStatus" class="muted" role="status"></p>
+  <div id="perfResult" hidden>
+    <div id="perfMetrics" class="grid"></div>
+    <h3>Distribuição das pesquisas</h3>
+    <div class="perf-legend"><span><i class="hit-color"></i> Cache (hit)</span><span><i class="miss-color"></i> Sem cache (miss)</span></div>
+    <div id="perfSplit" class="perf-track" role="img"></div>
+    <h3>Evolução diária</h3><div id="perfDaily"></div>
+    <h3>Cache atual</h3>
+    <div id="perfCache" class="grid"></div>
+    <p class="muted">O estoque de cache é uma fotografia do momento da consulta, não do período escolhido.</p>
+    <details><summary>Simulador manual de custo e economia</summary>
+    <label for="perfCost">Custo médio estimado por consulta externa (US$)</label>
+    <input id="perfCost" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Ex.: 0.10">
+    <div id="perfCosts" class="grid"></div>
+    <p class="muted">Estimativa baseada no valor informado. Um miss representa uma tentativa de consulta externa, não necessariamente uma chamada bem-sucedida ou cobrada. O valor real depende do consumo registrado pela OpenAI. Hits indicam reutilização de resultados.</p></details>
+  </div>
+</section>
+<section id="financial">
+  <h2>Gestão financeira das pesquisas</h2>
+  <p class="muted">Consumo registrado em produção e valores estimados pelas tarifas cadastradas. Usa o período selecionado em Performance das pesquisas; não consulta a OpenAI.</p>
+  <p id="finStatus" class="muted" role="status"></p>
+  <div id="finResult" hidden>
+    <div id="finMetrics" class="grid"></div>
+    <p id="finCoverage" class="muted"></p>
+    <h3>Custo diário estimado</h3><div id="finDaily" class="scroll"></div>
+    <h3>Consolidado mensal</h3><div id="finMonthly" class="scroll"></div>
+    <button id="finExport" class="secondary" disabled>Exportar financeiro CSV</button>
+    <h3>Projeção mensal</h3>
+    <div class="perf-controls">
+      <div><label for="finVolume">Pesquisas por mês</label><input id="finVolume" type="number" min="0" max="1000000000" step="1" inputmode="numeric" value="1000"></div>
+      <div><label for="finRate">Taxa de cache simulada (%)</label><input id="finRate" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="80"></div>
+    </div>
+    <div id="finProjection" class="grid"></div>
+    <p class="muted">Simulação usando o custo médio das consultas precificadas no período. Não inclui atualizações preventivas, câmbio, tributos ou outros serviços. A taxa simulada não altera o cache.</p>
+  </div>
+</section>
+<section id="budget">
+  <h2>Controle de orçamento</h2>
+  <p class="muted">Mês corrente e dia de hoje no horário de Brasília. Independente do filtro financeiro.</p>
+  <div class="toolbar budget-toolbar">
+    <div><label for="budEnv">Ambiente monitorado</label><select id="budEnv"><option value="producao">Produção</option><option value="teste">Testes</option></select></div>
+    <button id="budLoad" class="secondary">Atualizar orçamento</button>
+  </div>
+  <p id="budStatus" class="muted" role="status"></p>
+  <div id="budResult" hidden>
+    <div id="budState" class="budget-state" role="status"></div>
+    <h3>Orçamento mensal comprometido</h3>
+    <div class="budget-track" role="img" id="budTrack"><span id="budBar"></span></div>
+    <p id="budPercent" class="budget-percent"></p>
+    <div id="budMetrics" class="grid"></div>
+    <h3>Consultas externas hoje</h3>
+    <div class="budget-track" role="img" id="budDayTrack"><span id="budDayBar"></span></div>
+    <p id="budDayText" class="budget-percent"></p>
+    <div id="budDaily" class="grid"></div>
+    <p class="muted">O valor comprometido inclui consumo estimado, provisões para custos desconhecidos e reservas pendentes. Não equivale à fatura e não é um teto garantido de cobrança. Alertas de 50%, 80% e 100% são exibidos neste painel; não há envio automático de mensagens.</p>
+    <p id="budEditNotice" class="muted"></p>
+    <details id="budEdit" hidden>
+      <summary>Alterar limites e disponibilidade</summary>
+      <form id="budForm">
+        <label for="budLimit">Orçamento mensal (US$)</label><input type="number" id="budLimit" min="0" max="10000" step="0.000001" inputmode="decimal" required>
+        <label for="budCount">Limite diário de consultas externas</label><input type="number" id="budCount" min="0" max="10000" step="1" inputmode="numeric" required>
+        <label for="budReserve">Reserva por consulta (US$)</label><input type="number" id="budReserve" min="0.01" max="100" step="0.000001" inputmode="decimal" required>
+        <label for="budEnabled">Novas consultas externas</label><select id="budEnabled"><option value="true">Permitidas</option><option value="false">Pausadas</option></select>
+        <p class="muted">Zero no limite ou pausa impede novas consultas externas; o cache válido continua disponível, sujeito às regras normais de acesso. Alterações afetam apenas o ambiente selecionado.</p>
+        <button id="budSave" type="submit" disabled>Salvar configuração</button>
+      </form>
+    </details>
+  </div>
+</section>
+<section id="preventive">
+  <h2>Cache preventivo</h2>
+  <p class="muted">Demanda e consumo dos últimos 7 dias; elegibilidade e validade do cache no momento da consulta.</p>
+  <div class="toolbar prev-toolbar">
+    <div><label for="prevEnv">Ambiente monitorado</label><select id="prevEnv"><option value="producao">Produção</option><option value="teste">Testes</option></select></div>
+    <button id="prevLoad" class="secondary">Atualizar monitoramento</button>
+  </div>
+  <p id="prevStatus" class="muted" role="status"></p>
+  <div id="prevResult" hidden>
+    <div id="prevNotice" class="prev-notice" role="status"></div>
+    <div id="prevMetrics" class="grid"></div>
+    <h3>Combinações monitoradas</h3>
+    <div id="prevDemand"></div>
+    <p class="muted">Até 5 combinações: mínimo de 3 pesquisas em 2 dias distintos; cache ausente, vencido ou a até 30 minutos de expirar. A elegibilidade não garante autorização financeira nem disponibilidade do limite diário.</p>
+    <h3>Histórico de execuções autorizadas</h3>
+    <div id="prevRuns" class="scroll"></div>
+    <p id="prevCostNote" class="muted"></p>
+    <p class="muted">Uma resposta concluída ou reserva conciliada não comprova atualização do cache. Até 20 registros dos últimos 7 dias. Este painel não executa pesquisas nem ativa agendamentos.</p>
+  </div>
+</section>
+<section id="engagement">
+  <h2>Inteligência de engajamento</h2>
+  <p class="muted">Pesquisas com ofertas de contas que autorizaram o monitoramento. Indicadores independentes dos filtros de clientes e de performance.</p>
+  <div class="eng-ambiente"><label for="engEnv">Ambiente monitorado</label><select id="engEnv"><option value="producao">Produção</option><option value="teste">Testes</option></select></div>
+  <div class="perf-controls">
+    <div><label for="engPeriod">Período de pesquisa</label><select id="engPeriod"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="custom">Personalizado</option></select></div>
+    <div><label for="engStart">De</label><input type="date" id="engStart"></div>
+    <div><label for="engEnd">Até</label><input type="date" id="engEnd"></div>
+  </div>
+  <div class="toolbar perf-actions"><button id="engLoad">Atualizar engajamento</button><button id="engExport" class="secondary" disabled>Exportar engajamento CSV</button></div>
+  <p id="engStatus" class="muted" role="status"></p>
+  <div id="engResult" hidden>
+    <p id="engEmpty" class="eng-empty" hidden>Nenhuma pesquisa monitorada no período. Os indicadores não incluem usuários que não autorizaram a coleta.</p>
+    <div id="engMetrics" class="grid"></div>
+    <p class="muted eng-notes">Taxa por oferta = ofertas com clique único ÷ ofertas apresentadas. Taxa por pesquisa = pesquisas com pelo menos um clique ÷ pesquisas monitoradas. Cliques acumulados nas ofertas das pesquisas do período. Cliques não comprovam compras ou comissões; a coleta no navegador pode não registrar todas as interações.</p>
+    <h3>Lojas mais clicadas</h3><div class="eng-rank" id="engStores"></div>
+    <h3>Produtos mais clicados</h3><div class="eng-rank" id="engProducts"></div>
+    <h3>Marcas solicitadas</h3><div id="engBrands" class="scroll"></div>
+    <h3>Desempenho por tamanho</h3><div id="engSizes" class="scroll"></div>
+    <h3>Desempenho por origem</h3><div id="engOrigins" class="scroll"></div>
+    <p class="muted">Rankings: até 10 lojas, produtos e marcas por período. Os registros são agregados, excluídos quando o cliente revoga a autorização, e não incluem identificadores de clientes na exportação.</p>
+  </div>
+</section>
+<section id="clients-base"><h2>Base de clientes</h2><div class="toolbar"><input id="query" placeholder="Nome, e-mail, celular ou CEP" aria-label="Pesquisar clientes"><select id="filter" aria-label="Filtrar clientes"><option value="all">Todos</option><option value="buyers">Com compras</option><option value="none">Sem compras</option><option value="active">Login nos últimos 30 dias</option><option value="inactive">Sem login nos últimos 30 dias</option></select><button id="export">Exportar CSV</button></div><p id="count" class="muted"></p><div id="clients" class="scroll"></div></section><section id="detail" hidden><div class="toolbar"><h2 id="name"></h2><button id="close" class="secondary">Fechar ficha</button></div><div id="profile"></div><h2>Compras registradas</h2><button id="exportHistory" class="secondary" disabled>Exportar compras CSV</button><div id="purchases" class="scroll"></div><h2>Pesquisas salvas</h2><div id="searches" class="scroll"></div></section><section id="integrations"><h2>Integrações planejadas</h2><div class="crm-integrations"><article><h3>Assinaturas e Stripe</h3><span class="crm-pending">V2.2 · pendente</span><p>Indicadores do plano Premium e receita verificada.</p></article><article><h3>Ofertas e afiliados</h3><span class="crm-pending">V2.3 · pendente</span><p>Catálogo, Awin, parceiros e comissões.</p></article><article><h3>Marketing e financeiro</h3><span class="crm-pending">V2.4 · pendente</span><p>Conversão, campanhas e receitas.</p></article></div><p class="muted">Nenhuma métrica nova é simulada como dado real.</p></section></div></main><footer>Uso administrativo · Dados pessoais de acesso restrito</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+'use strict';const $=id=>document.getElementById(id), url='https://opiwcoxnsttvdbsjcqnz.supabase.co', key='sb_publishable_i-BDINw29BmYqDuGJsYWQA_aD3uYvuB';const sb=window.supabase?.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'poupa-crm'}});let rankEpoch=0;let clients=[],history=[],selected=null,epoch=0,detailEpoch=0;const money=n=>n==null?'—':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),num=n=>Number(n||0),date=v=>!v?'—':/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):new Date(v).toLocaleString('pt-BR'),active=c=>!!c.last_sign_in_at&&Date.now()-Date.parse(c.last_sign_in_at)<=30*86400000;function node(tag,t){const e=document.createElement(tag);if(t!=null)e.textContent=String(t);return e}function msg(t){$('msg').textContent=t||''}function table(target,headers,rows){target.replaceChildren();if(!rows.length){target.append(node('p','Nenhum registro.'));return}const t=node('table'),head=node('thead'),tr=node('tr');headers.forEach(h=>tr.append(node('th',h)));head.append(tr);t.append(head);const body=node('tbody');rows.forEach(r=>{const row=node('tr');r.forEach((v,i)=>{const td=node('td');td.dataset.label=headers[i];td.append(v instanceof Node?v:node('span',v??'—'));row.append(td)});body.append(row)});t.append(body);target.append(t)}const crmReadOnlyRpc=new Set(['crm_is_admin','crm_clientes','crm_historico','crm_performance','crm_financeiro','crm_orcamento','crm_cache_preventivo','crm_engajamento']);async function rpc(name,args){if(!crmReadOnlyRpc.has(name))throw {code:'42501'};const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}function clear(){engClear(true);prevClear(true);budClear(true);perfClear();$('perfCost').value='';rankEpoch++;epoch++;detailEpoch++;clients=[];history=[];selected=null;for(const id of ['metrics','growth','clients','profile','purchases','searches','name','who','count','rankings','rankStatus'])$(id).replaceChildren();$('detail').hidden=true;$('app').hidden=true;$('login').hidden=false;$('pass').value=''}function fail(e){clear();msg(e?.code==='42501'?'Acesso não autorizado.':'Não foi possível consultar o CRM. Verifique a conexão e tente novamente.');sb.auth.signOut({scope:'local'}).catch(()=>{})}async function load(){const run=++epoch;const data=await rpc('crm_clientes');if(run!==epoch)return;if(!Array.isArray(data))throw Error('Resposta inválida');clients=data;render();$('login').hidden=true;$('app').hidden=false;msg('');void perfLoad();void budLoad();void prevLoad();void engLoad()}function cohort(){const days=Number($('period').value);return clients.filter(c=>($('scope').value==='all'||String(c.email||'').toLowerCase()!==$('who').textContent.toLowerCase())&&(!days||Date.parse(c.created_at)>=Date.now()-days*86400000))}function render(){const clients=cohort();$('rankings').replaceChildren();$('rankStatus').textContent='Rankings sob demanda; históricos completos dos clientes selecionados.';rankEpoch++;const sum=k=>clients.reduce((a,c)=>a+num(c[k]),0),u=sum('total_fraldas'),v=sum('valor_total');$('metrics').replaceChildren();[['Clientes cadastrados',clients.length],['Login em 30 dias',clients.filter(active).length],['Taxa de atividade',clients.length?Math.round(100*clients.filter(active).length/clients.length)+'%':'—'],['Compras registradas',sum('total_compras')],['Pesquisas salvas',sum('total_pesquisas')],['Valor registrado',money(v)],['Fraldas registradas',u],['Preço médio ponderado',u?money(v/u):'—']].forEach(([k,v])=>{const d=node('div');d.className='tile';d.append(node('small',k),node('strong',v));$('metrics').append(d)});const months={};clients.forEach(c=>{if(c.created_at){const k=c.created_at.slice(0,7);months[k]=(months[k]||0)+1}});$('growth').replaceChildren();const max=Math.max(1,...Object.values(months));Object.keys(months).sort().forEach(k=>{const d=node('div');d.append(node('p',k+' · '+months[k]));const b=node('div'),s=node('span');b.className='bar';s.style.width=100*months[k]/max+'%';b.append(s);d.append(b);$('growth').append(d)});renderClients()}function filtered(){const q=$('query').value.toLowerCase().trim(),f=$('filter').value;return cohort().filter(c=>[c.nome,c.email,c.celular,c.cep].some(v=>String(v||'').toLowerCase().includes(q))&&(f==='all'||f==='buyers'&&num(c.total_compras)>0||f==='none'&&!num(c.total_compras)||f==='active'&&active(c)||f==='inactive'&&!active(c)))}function renderClients(){const rows=filtered();$('count').textContent=rows.length+' de '+cohort().length+' clientes';table($('clients'),['Cliente','Compras','Valor','Pesquisas','Ficha'],rows.map(c=>{const b=node('button','Abrir');b.onclick=()=>openDetail(c);const n=node('div');n.append(node('strong',c.nome||'Sem nome'),node('div',c.email));return[n,c.total_compras,money(c.valor_total),c.total_pesquisas,b]}))}async function openDetail(c){const run=++detailEpoch;selected=c;history=[];$('exportHistory').disabled=true;$('detail').hidden=false;$('name').textContent=c.nome||'Cliente';$('profile').replaceChildren();[['E-mail',c.email],['Celular',String(c.celular||'').replace(/^(\d{2})(\d{5})(\d{4})$/,'($1) $2-$3')],['CEP',String(c.cep||'').replace(/^(\d{5})(\d{3})$/,'$1-$2')],['Cadastro',date(c.created_at)],['Último login',date(c.last_sign_in_at)]].forEach(([k,v])=>$('profile').append(node('p',k+': '+(v||'—'))));$('purchases').textContent='Carregando…';$('searches').replaceChildren();$('detail').scrollIntoView({behavior:'smooth'});try{const d=await rpc('crm_historico',{cliente_id:c.id});if(run!==detailEpoch)return;history=d.compras||[];table($('purchases'),['Data','Loja','Produto','Tam.','Un.','Valor','R$/un.'],history.map(b=>[date(b.data),b.loja,b.produto,b.tamanho,b.unidades,money(b.preco),money(b.preco_unitario)]));table($('searches'),['Data','Marca','Tam.','Loja','R$/un.'],(d.pesquisas||[]).map(s=>[date(s.data),s.marca,s.tamanho,s.loja,money(s.preco_unitario)]));$('exportHistory').disabled=!history.length}catch(e){if(run===detailEpoch)fail(e)}}function csv(name,rows){if(!confirm('O arquivo contém dados de uso restrito. Deseja exportar?'))return;const cell=v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob),a=node('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}$('form').onsubmit=async e=>{e.preventDefault();if(!sb){msg('Biblioteca de conexão indisponível. Recarregue a página.');return}$('enter').disabled=true;msg('Autenticando…');try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('pass').value='';if(error){msg('Não foi possível entrar. Confira e-mail e senha.');return}if(await rpc('crm_is_admin')!==true)throw {code:'42501'};$('who').textContent=data.user.email;await load()}catch(e){fail(e)}finally{$('enter').disabled=false}};$('refresh').onclick=async()=>{try{detailEpoch++;$('detail').hidden=true;history=[];selected=null;await load()}catch(e){fail(e)}};$('logout').onclick=async()=>{clear();msg('Sessão encerrada.');await sb.auth.signOut({scope:'local'})};$('scope').onchange=render;$('period').onchange=render;$('rankLoad').onclick=async()=>{const run=++rankEpoch, group=cohort();$('rankings').replaceChildren();$('rankStatus').textContent='Consultando históricos…';const counts={marcas:new Map(),tamanhos:new Map(),lojas:new Map(),compras:new Map(),pesquisas:new Map()};const add=(m,k)=>{k=String(k||'Não informado');m.set(k,(m.get(k)||0)+1)};try{for(let i=0;i<group.length;i++){if(run!==rankEpoch)return;const d=await rpc('crm_historico',{cliente_id:group[i].id});if(run!==rankEpoch)return;for(const x of d.pesquisas||[]){add(counts.marcas,x.marca);add(counts.tamanhos,x.tamanho);add(counts.lojas,x.loja);if(x.data)add(counts.pesquisas,x.data.slice(0,7))}for(const x of d.compras||[]){if(x.data)add(counts.compras,x.data.slice(0,7))}$('rankStatus').textContent=`Consultados ${i+1} de ${group.length} clientes`;}for(const [title,map,chron] of [['Marcas pesquisadas',counts.marcas,false],['Tamanhos pesquisados',counts.tamanhos,false],['Lojas nos resultados salvos',counts.lojas,false],['Compras por mês',counts.compras,true],['Pesquisas por mês',counts.pesquisas,true]]){const box=node('div');box.append(node('h2',title));const entries=[...map].sort((a,b)=>chron?a[0].localeCompare(b[0]):b[1]-a[1]);const rows=chron?entries:entries.slice(0,10);const max=Math.max(1,...rows.map(x=>x[1]));if(!rows.length)box.append(node('p','Sem registros'));for(const [k,v] of rows){const d=node('div');d.className='rank';d.append(node('p',k+' · '+v));const b=node('div'),z=node('span');b.className='bar';z.style.width=100*v/max+'%';b.append(z);d.append(b);box.append(d)}$('rankings').append(box)}$('rankStatus').textContent='Históricos completos da base selecionada; não inclui buscas sem resultado salvo.'}catch(e){if(run===rankEpoch)fail(e)}};$('query').oninput=renderClients;$('filter').onchange=renderClients;$('close').onclick=()=>{detailEpoch++;$('detail').hidden=true;history=[];selected=null;for(const id of ['profile','purchases','searches','name'])$(id).replaceChildren()};$('export').onclick=()=>csv('poupa-fralda-clientes.csv',[['Nome','Email','Celular','CEP','Cadastro','Último login','Compras','Valor total','Fraldas','Pesquisas'],...filtered().map(c=>[c.nome,c.email,c.celular,c.cep,date(c.created_at),date(c.last_sign_in_at),c.total_compras,num(c.valor_total).toFixed(2).replace('.',','),c.total_fraldas,c.total_pesquisas])]);$('exportHistory').onclick=()=>csv('poupa-fralda-compras.csv',[['Data','Loja','Produto','Tamanho','Unidades','Preço','Preço unitário'],...history.map(b=>[date(b.data),b.loja,b.produto,b.tamanho,b.unidades,b.preco,b.preco_unitario])]);// Performance: dados agregados fornecidos pela RPC administrativa.
+let perfEpoch=0, perfData=null, perfRange=null;
+const perfInt=n=>Number(n).toLocaleString('pt-BR');
+const perfUsd=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'USD'});
+function perfToday(){
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const get=k=>p.find(x=>x.type===k).value;
+  return get('year')+'-'+get('month')+'-'+get('day');
+}
+function perfAgo(day,n){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)}
+function perfPreset(){
+  const value=$('perfPeriod').value;
+  if(value==='custom')return;
+  const end=perfToday();$('perfEnd').value=end;$('perfStart').value=perfAgo(end,Number(value)-1);
+}
+function perfClear(clearFinance=true){
+  if(clearFinance)financeClear();
+  perfEpoch++;perfData=null;perfRange=null;
+  $('perfResult').hidden=true;$('perfExport').disabled=true;$('perfLoad').disabled=false;
+  for(const id of ['perfMetrics','perfSplit','perfDaily','perfCache','perfCosts','perfStatus'])$(id).replaceChildren();
+  $('perfSplit').removeAttribute('aria-label');
+}
+function perfTiles(id,entries){
+  const target=$(id);target.replaceChildren();
+  for(const [label,value] of entries){const box=node('div');box.className='tile';box.append(node('small',label),node('strong',value));target.append(box)}
+}
+function perfBar(target,hits,misses,max){
+  target.replaceChildren();
+  for(const [value,cls] of [[hits,'hit-color'],[misses,'miss-color']]){const s=node('span');s.className=cls;s.style.width=(max?100*value/max:0)+'%';target.append(s)}
+}
+function perfCount(n){if(typeof n!=='number'||!Number.isSafeInteger(n)||n<0)throw Error('Métrica inválida');return n}
+function perfValidate(d){
+  if(!d||!Array.isArray(d.evolucao))throw Error('Resposta inválida');
+  const h=perfCount(d.hits),m=perfCount(d.misses),t=perfCount(d.total);
+  if(h+m!==t)throw Error('Totais inconsistentes');
+  perfCount(d.cache_ativo);perfCount(d.cache_total);
+  const days=new Set();let sh=0,sm=0;
+  for(const row of d.evolucao){if(!/^\d{4}-\d{2}-\d{2}$/.test(row.dia)||days.has(row.dia))throw Error('Data inválida');days.add(row.dia);sh+=perfCount(row.hits);sm+=perfCount(row.misses)}
+  if(sh!==h||sm!==m)throw Error('Evolução inconsistente');
+  return d;
+}
+function perfRenderCosts(){
+  if(!perfData)return;
+  const raw=$('perfCost').value,cost=Number(raw),valid=raw!==''&&Number.isFinite(cost)&&cost>=0;
+  const {hits,misses,total}=perfData;
+  perfTiles('perfCosts',[
+    ['Custo estimado sem cache',valid?perfUsd(total*cost):'—'],
+    ['Custo estimado com cache',valid?perfUsd(misses*cost):'—'],
+    ['Economia estimada',valid?perfUsd(hits*cost):'—']
+  ]);
+}
+function perfRender(){
+  const {hits,misses,total,cache_ativo,cache_total,evolucao}=perfData;
+  const rate=total?(100*hits/total).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+  perfTiles('perfMetrics',[['Pesquisas registradas',perfInt(total)],['Respondidas pelo cache',perfInt(hits)],['Consultas externas tentadas',perfInt(misses)],['Taxa de cache',rate]]);
+  perfBar($('perfSplit'),hits,misses,total);
+  $('perfSplit').setAttribute('aria-label',hits+' hits e '+misses+' misses');
+  const list=$('perfDaily');list.replaceChildren();
+  const rows=[...evolucao].sort((a,b)=>a.dia.localeCompare(b.dia));
+  const max=Math.max(1,...rows.map(r=>r.hits+r.misses));
+  if(!rows.length)list.append(node('p','Nenhuma pesquisa registrada no período.'));
+  for(const r of rows){const row=node('div'),bar=node('div');row.className='perf-day';bar.className='perf-track';bar.setAttribute('aria-hidden','true');perfBar(bar,r.hits,r.misses,max);row.append(node('span',date(r.dia)),bar,node('small',r.hits+' H / '+r.misses+' M'));list.append(row)}
+  perfTiles('perfCache',[['Entradas válidas',perfInt(cache_ativo)],['Entradas armazenadas',perfInt(cache_total)],['Entradas expiradas',perfInt(Math.max(0,cache_total-cache_ativo))]]);
+  perfRenderCosts();$('perfResult').hidden=false;$('perfExport').disabled=false;
+}
+async function perfLoad(){
+  perfClear();
+  if($('app').hidden)return;
+  const run=perfEpoch,start=$('perfStart').value,end=$('perfEnd').value;
+  const interval=(Date.parse(end)-Date.parse(start))/86400000;
+  if(!start||!end||!Number.isFinite(interval)||interval<0||interval>365){$('perfStatus').textContent='Escolha um intervalo válido de até 366 dias incluindo as duas datas.';return}
+  $('perfLoad').disabled=true;$('perfStatus').textContent='Consultando métricas…';
+  void financeLoad(start,end);
+  try{
+    const d=await rpc('crm_performance',{data_inicio:start,data_fim:end});
+    if(run!==perfEpoch||$('app').hidden)return;
+    perfData=perfValidate(d);perfRange={start,end};perfRender();
+    $('perfStatus').textContent='Período: '+date(start)+' a '+date(end)+' · horário de Brasília';
+  }catch(e){
+    if(run!==perfEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    perfClear(false);$('perfStatus').textContent='Não foi possível consultar as métricas. Tente novamente.';
+  }finally{if(run===perfEpoch)$('perfLoad').disabled=false}
+}
+$('perfPeriod').onchange=()=>{perfPreset();if($('perfPeriod').value!=='custom')perfLoad();else perfClear()};
+for(const id of ['perfStart','perfEnd'])$(id).onchange=()=>{$('perfPeriod').value='custom';perfClear();$('perfStatus').textContent='Toque em Atualizar performance para consultar o novo período.'};
+$('perfLoad').onclick=perfLoad;
+$('perfCost').oninput=perfRenderCosts;
+$('perfExport').onclick=()=>{
+  if(!perfData||!perfRange)return;
+  const {hits,misses,total,cache_ativo,cache_total,evolucao}=perfData;
+  const raw=$('perfCost').value,n=Number(raw),valid=raw!==''&&Number.isFinite(n)&&n>=0;
+  const fmt=v=>v.toFixed(3).replace('.',',');
+  csv('poupa-fralda-performance.csv',[
+    ['Início','Fim','Hits','Misses','Total','Taxa de cache (%)','Cache válido atual','Cache total atual','Custo unitário estimado (USD)','Custo com cache estimado (USD)','Economia estimada (USD)'],
+    [perfRange.start,perfRange.end,hits,misses,total,total?fmt(100*hits/total):'',cache_ativo,cache_total,valid?fmt(n):'',valid?fmt(misses*n):'',valid?fmt(hits*n):''],
+    [],['Dia','Hits','Misses','Total'],...[...evolucao].sort((a,b)=>a.dia.localeCompare(b.dia)).map(r=>[r.dia,r.hits,r.misses,r.hits+r.misses])
+  ]);
+};
+let finEpoch=0,finData=null,finRange=null;
+const finUsd=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:6});
+function finNumber(v,integer=false){
+  if(v===null||v===undefined||v==='')return null;
+  if(typeof v!=='number'&&!(typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)))throw Error('Valor financeiro inválido');
+  const n=Number(v);if(!Number.isFinite(n)||n<0||(integer&&!Number.isSafeInteger(n)))throw Error('Valor financeiro inválido');return n;
+}
+function finCount(v){const n=finNumber(v,true);if(n===null)throw Error('Contagem ausente');return n}
+const finInt=n=>n==null?'—':perfInt(n);
+function financeClear(){
+  finEpoch++;finData=null;finRange=null;$('finResult').hidden=true;$('finExport').disabled=true;
+  for(const id of ['finMetrics','finCoverage','finDaily','finMonthly','finProjection','finStatus'])$(id).replaceChildren();
+}
+function financeValidate(d){
+  if(!d||!Array.isArray(d.diario)||!Array.isArray(d.mensal))throw Error('Resposta financeira inválida');
+  const out={};
+  for(const k of ['consultas','precificadas','sem_estimativa','hits'])out[k]=finCount(d[k]);
+  if(out.precificadas+out.sem_estimativa!==out.consultas)throw Error('Totais inconsistentes');
+  for(const k of ['tokens','chamadas_web'])out[k]=finNumber(d[k],true);
+  for(const k of ['custo_total_usd','custo_medio_usd','tempo_medio_segundos','economia_estimada_usd'])out[k]=finNumber(d[k]);
+  if(!out.precificadas){out.custo_total_usd=null;out.custo_medio_usd=null;out.economia_estimada_usd=null}
+  out.monitoramento_desde=d.monitoramento_desde&&Number.isFinite(Date.parse(d.monitoramento_desde))?d.monitoramento_desde:null;
+  for(const [key,field,pattern] of [['diario','dia',/^\d{4}-\d{2}-\d{2}$/],['mensal','mes',/^\d{4}-\d{2}(?:-01)?$/]]){
+    out[key]=d[key].map(r=>{
+      if(typeof r[field]!=='string'||!pattern.test(r[field]))throw Error('Data financeira inválida');
+      const consultas=finCount(r.consultas),precificadas=finCount(r.precificadas);
+      if(precificadas>consultas)throw Error('Totais financeiros inválidos');
+      return {[field]:r[field],consultas,precificadas,tokens:finNumber(r.tokens,true),custo_usd:precificadas?finNumber(r.custo_usd):null}
+    }).sort((a,b)=>a[field].localeCompare(b[field]));
+  }
+  return out;
+}
+function financeProjection(){
+  if(!finData)return;
+  const v=$('finVolume').value,r=$('finRate').value,volume=Number(v),rate=Number(r),avg=finData.custo_medio_usd;
+  const ok=v!==''&&r!==''&&Number.isSafeInteger(volume)&&volume>=0&&volume<=1000000000&&Number.isFinite(rate)&&rate>=0&&rate<=100;
+  const external=ok?volume*(1-rate/100):null;
+  perfTiles('finProjection',[
+    ['Consultas externas previstas',external==null?'—':external.toLocaleString('pt-BR',{maximumFractionDigits:1})],
+    ['Custo mensal sem cache',ok&&avg!=null?finUsd(volume*avg):'—'],
+    ['Custo mensal com cache',ok&&avg!=null?finUsd(external*avg):'—'],
+    ['Economia mensal estimada',ok&&avg!=null?finUsd((volume-external)*avg):'—']
+  ]);
+}
+function financeRender(){
+  const d=finData;
+  perfTiles('finMetrics',[
+    ['Consultas externas registradas',finInt(d.consultas)],
+    ['Consultas precificadas',finInt(d.precificadas)],
+    ['Consultas sem estimativa',finInt(d.sem_estimativa)],
+    ['Custo total estimado (USD)',finUsd(d.custo_total_usd)],
+    ['Custo médio estimado (USD)',finUsd(d.custo_medio_usd)],
+    ['Economia estimada pelo cache (USD)',finUsd(d.economia_estimada_usd)],
+    ['Tokens registrados',finInt(d.tokens)],
+    ['Chamadas web registradas',finInt(d.chamadas_web)],
+    ['Tempo médio',d.tempo_medio_segundos==null?'—':d.tempo_medio_segundos.toLocaleString('pt-BR',{maximumFractionDigits:1})+' s'],
+    ['Hits no período monitorado',finInt(d.hits)]
+  ]);
+  $('finCoverage').textContent=(d.monitoramento_desde?'Monitoramento desde '+new Date(d.monitoramento_desde).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'. ':'Início do monitoramento não disponível. ')+(d.sem_estimativa?'O custo mostrado é parcial: há consultas sem tarifa ou consumo precificável. ':'')+'Os valores são estimativas, não a fatura da OpenAI. A economia é uma projeção baseada em hits e custo médio das consultas de usuários precificadas.';
+  table($('finDaily'),['Dia','Consultas','Precificadas','Tokens','Custo estimado'],d.diario.map(r=>[date(r.dia),finInt(r.consultas),finInt(r.precificadas),finInt(r.tokens),finUsd(r.custo_usd)]));
+  table($('finMonthly'),['Mês','Consultas','Precificadas','Custo estimado'],d.mensal.map(r=>[r.mes.slice(0,7),finInt(r.consultas),finInt(r.precificadas),finUsd(r.custo_usd)]));
+  financeProjection();$('finResult').hidden=false;$('finExport').disabled=false;
+}
+async function financeLoad(start,end){
+  financeClear();const run=finEpoch;$('finStatus').textContent='Consultando consumo e tarifas…';
+  try{
+    const d=await rpc('crm_financeiro',{data_inicio:start,data_fim:end});
+    if(run!==finEpoch||$('app').hidden)return;
+    finData=financeValidate(d);finRange={start,end};financeRender();
+    $('finStatus').textContent='Período: '+date(start)+' a '+date(end)+' · horário de Brasília';
+  }catch(e){
+    if(run!==finEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    financeClear();$('finStatus').textContent='Não foi possível consultar o financeiro. Toque em Atualizar performance para tentar novamente.';
+  }
+}
+$('finVolume').oninput=financeProjection;$('finRate').oninput=financeProjection;
+$('finExport').onclick=()=>{
+  if(!finData||!finRange)return;
+  const d=finData,fmt=v=>v==null?'':String(v).replace('.',',');
+  csv('poupa-fralda-financeiro.csv',[
+    ['Início','Fim','Consultas','Precificadas','Sem estimativa','Tokens','Chamadas web','Custo total estimado USD','Custo médio estimado USD','Hits monitorados','Economia estimada USD','Tempo médio segundos','Monitoramento desde'],
+    [finRange.start,finRange.end,d.consultas,d.precificadas,d.sem_estimativa,d.tokens,d.chamadas_web,fmt(d.custo_total_usd),fmt(d.custo_medio_usd),d.hits,fmt(d.economia_estimada_usd),fmt(d.tempo_medio_segundos),d.monitoramento_desde],
+    [],['Dia','Consultas','Precificadas','Tokens','Custo estimado USD'],...d.diario.map(r=>[r.dia,r.consultas,r.precificadas,r.tokens,fmt(r.custo_usd)]),
+    [],['Mês','Consultas','Precificadas','Custo estimado USD'],...d.mensal.map(r=>[r.mes,r.consultas,r.precificadas,fmt(r.custo_usd)])
+  ]);
+};
+
+let budEpoch=0,budData=null,budBusy=false;
+const budTestPage=true;
+const budEnvLabel=e=>e==='teste'?'Testes':'Produção';
+const budStatuses={operacional:'Novas consultas autorizáveis pelo orçamento',pausado:'Novas consultas pausadas',limite_diario:'Limite diário atingido',orcamento_insuficiente:'Orçamento insuficiente para nova reserva'};
+const budAlerts={normal:'Abaixo de 50%',aviso:'Alerta: 50% ou mais',atencao:'Atenção: 80% ou mais',critico:'Crítico: orçamento esgotado ou zerado'};
+function budControls(){
+  $('budEnv').disabled=budBusy;$('budLoad').disabled=budBusy;
+  const edit=false;
+  $('budEdit').hidden=!edit;
+  for(const id of ['budLimit','budCount','budReserve','budEnabled','budSave'])$(id).disabled=budBusy||!edit;
+}
+function budClear(reset=false){
+  budEpoch++;budData=null;budBusy=false;$('budResult').hidden=true;$('budEdit').open=false;
+  for(const id of ['budStatus','budState','budPercent','budMetrics','budDayText','budDaily','budEditNotice'])$(id).replaceChildren();
+  for(const id of ['budLimit','budCount','budReserve','budEnabled'])$(id).value='';
+  if(reset)$('budEnv').value=budTestPage?'teste':'producao';
+  budControls();
+}
+function budValidate(d,env){
+  if(!d||d.ambiente!==env||typeof d.permitir_buscas_externas!=='boolean'||typeof d.atualizado_em!=='string'||!Number.isFinite(Date.parse(d.atualizado_em))||!Object.hasOwn(budStatuses,d.status)||!Object.hasOwn(budAlerts,d.alerta))throw Error('Orçamento inválido');
+  const o={...d};
+  for(const k of ['orcamento_usd','custo_precificado_usd','consumido_usd','reservado_usd','comprometido_usd','disponivel_usd','reserva_por_consulta_usd']){
+    o[k]=finNumber(d[k]);if(o[k]===null)throw Error('Valor ausente');
+  }
+  for(const k of ['consultas_hoje','limite_diario','consultas_restantes_hoje','reservas_pendentes'])o[k]=finCount(d[k]);
+  o.percentual_consumido=finNumber(d.percentual_consumido);
+  return o;
+}
+function budBar(id,track,pct,label,level){
+  $(id).style.width=Math.min(100,Math.max(0,pct))+'%';$(id).className='budget-'+level;
+  $(track).setAttribute('aria-label',label);
+}
+function budRender(){
+  const d=budData,p=d.percentual_consumido;
+  const state=$('budState');state.className='budget-state budget-'+(d.status==='operacional'?d.alerta:'critico');
+  state.textContent=budEnvLabel(d.ambiente)+' · '+budStatuses[d.status]+' · '+budAlerts[d.alerta];
+  const pct=p==null?'Orçamento zerado':p.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% comprometido';
+  $('budPercent').textContent=pct;budBar('budBar','budTrack',p==null?100:p,pct,d.alerta);
+  perfTiles('budMetrics',[
+    ['Orçamento mensal',finUsd(d.orcamento_usd)],
+    ['Saldo disponível',finUsd(d.disponivel_usd)],
+    ['Custo precificado',finUsd(d.custo_precificado_usd)],
+    ['Consumo com provisões',finUsd(d.consumido_usd)],
+    ['Reservas pendentes',finUsd(d.reservado_usd)],
+    ['Total comprometido',finUsd(d.comprometido_usd)]
+  ]);
+  const day=d.consultas_hoje+' de '+d.limite_diario+' consultas externas';$('budDayText').textContent=day;
+  const dayPct=d.limite_diario?100*d.consultas_hoje/d.limite_diario:100;
+  budBar('budDayBar','budDayTrack',dayPct,day,dayPct>=100?'critico':dayPct>=80?'atencao':'normal');
+  perfTiles('budDaily',[
+    ['Consultas restantes hoje',finInt(d.consultas_restantes_hoje)],
+    ['Reservas em aberto',finInt(d.reservas_pendentes)],
+    ['Reserva por consulta',finUsd(d.reserva_por_consulta_usd)]
+  ]);
+  $('budLimit').value=String(d.orcamento_usd);$('budCount').value=String(d.limite_diario);$('budReserve').value=String(d.reserva_por_consulta_usd);$('budEnabled').value=String(d.permitir_buscas_externas);
+  $('budEditNotice').textContent='Configuração somente leitura nesta prévia. Última alteração: '+new Date(d.atualizado_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  $('budResult').hidden=false;budControls();
+}
+async function budLoad(){
+  if(budBusy||$('app').hidden)return;
+  budClear();const run=budEpoch,env=$('budEnv').value;
+  budBusy=true;budControls();$('budStatus').textContent='Consultando orçamento…';
+  try{
+    const data=await rpc('crm_orcamento',{p_ambiente:env});
+    if(run!==budEpoch||$('app').hidden)return;
+    budData=budValidate(data,env);budRender();
+    $('budStatus').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  }catch(e){
+    if(run!==budEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    budClear();$('budStatus').textContent='Não foi possível consultar o orçamento. Tente novamente.';
+  }finally{if(run===budEpoch){budBusy=false;budControls()}}
+}
+function budInput(id,min,max,integer=false){
+  const s=String($(id).value),n=Number(s);
+  if(!/^\d+(?:\.\d{1,6})?$/.test(s)||!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isSafeInteger(n)))throw Error('Valor inválido');
+  return n;
+}
+async function budSave(e){e.preventDefault();$('budStatus').textContent='Edição indisponível nesta prévia de leitura.';}
+$('budEnv').value=budTestPage?'teste':'producao';
+$('budEnv').onchange=budLoad;$('budLoad').onclick=budLoad;$('budForm').onsubmit=budSave;
+
+let prevEpoch=0,prevData=null,prevBusy=false;
+function prevControls(){ $('prevEnv').disabled=prevBusy;$('prevLoad').disabled=prevBusy; }
+function prevClear(reset=false){
+  prevEpoch++;prevData=null;prevBusy=false;$('prevResult').hidden=true;
+  for(const id of ['prevStatus','prevNotice','prevMetrics','prevDemand','prevRuns','prevCostNote'])$(id).replaceChildren();
+  if(reset)$('prevEnv').value=budTestPage?'teste':'producao';
+  prevControls();
+}
+function prevDate(v){
+  if(v==null)return '—';
+  if(typeof v!=='string'||!Number.isFinite(Date.parse(v)))throw Error('Data inválida');
+  return new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+}
+function prevCombo(chave,amb){
+  try{
+    const v=JSON.parse(chave);
+    if(!Array.isArray(v)||v.length!==5||v[0]!==amb||v[1]!=='v1'||!['RN','P','M','G','XG','XXG'].includes(v[2])||typeof v[3]!=='string'||typeof v[4]!=='string')throw Error();
+    const cap=s=>s?s.charAt(0).toLocaleUpperCase('pt-BR')+s.slice(1):'';
+    return {title:v[2]+' · '+(cap(v[4])||'Todas as marcas'),type:cap(v[3])};
+  }catch{return {title:'Combinação não reconhecida',type:'—'}}
+}
+function prevValidate(d,env){
+  if(!d||d.ambiente!==env||!Array.isArray(d.planejamento)||!Array.isArray(d.execucoes_recentes))throw Error('Resposta inválida');
+  const o={...d};
+  for(const k of ['combinacoes_monitoradas','elegiveis','execucoes_hoje','limite_diario','reservas_pendentes','consultas_7_dias','consultas_precificadas_7_dias'])o[k]=finCount(d[k]);
+  if(o.consultas_precificadas_7_dias>o.consultas_7_dias||o.combinacoes_monitoradas!==d.planejamento.length||o.elegiveis!==d.planejamento.filter(x=>x.elegivel===true).length)throw Error('Totais inconsistentes');
+  o.custo_7_dias_usd=finNumber(d.custo_7_dias_usd);
+  if(!o.consultas_precificadas_7_dias)o.custo_7_dias_usd=null;
+  o.planejamento=d.planejamento.map(r=>{
+    if(typeof r.elegivel!=='boolean'||typeof r.chave!=='string')throw Error('Planejamento inválido');
+    return {...prevCombo(r.chave,env),pesquisas:finCount(r.pesquisas),dias:finCount(r.dias_distintos),expira:r.expira_em==null?'Sem entrada':prevDate(r.expira_em),elegivel:r.elegivel}
+  });
+  o.execucoes_recentes=d.execucoes_recentes.map(r=>{
+    if(typeof r.chave!=='string'||typeof r.reserva_financeira!=='boolean'||typeof r.conciliado!=='boolean')throw Error('Execução inválida');
+    return {...prevCombo(r.chave,env),data:prevDate(r.criado_em),reserva:r.reserva_financeira,conciliado:r.conciliado,http:finNumber(r.status_http,true),status:typeof r.status_resposta==='string'?r.status_resposta:'—',custo:finNumber(r.custo_estimado_usd)}
+  });
+  return o;
+}
+function prevRender(){
+  const d=prevData,notice=$('prevNotice');notice.className='prev-notice '+(d.elegiveis?'prev-ready':'prev-wait');
+  notice.textContent=d.elegiveis?d.elegiveis+' '+(d.elegiveis===1?'combinação elegível':'combinações elegíveis')+' · aguardando autorização e execução':'Nenhuma combinação elegível neste momento';
+  perfTiles('prevMetrics',[
+    ['Combinações monitoradas',finInt(d.combinacoes_monitoradas)],
+    ['Elegíveis agora',finInt(d.elegiveis)],
+    ['Execuções autorizadas hoje',d.execucoes_hoje+' de '+d.limite_diario],
+    ['Reservas pendentes',finInt(d.reservas_pendentes)],
+    ['Consultas preventivas em 7 dias',finInt(d.consultas_7_dias)],
+    ['Consultas precificadas em 7 dias',finInt(d.consultas_precificadas_7_dias)],
+    ['Custo estimado em 7 dias (USD)',finUsd(d.custo_7_dias_usd)]
+  ]);
+  const list=$('prevDemand');list.replaceChildren();
+  if(!d.planejamento.length)list.append(node('p','Nenhuma combinação monitorada.'));
+  const max=Math.max(1,...d.planejamento.map(r=>r.pesquisas));
+  for(const r of d.planejamento){
+    const tile=node('article'),head=node('div'),status=node('span'),bar=node('div'),fill=node('span');tile.className='prev-demand';head.className='prev-demand-head';
+    head.append(node('strong',r.title));status.className='prev-pill '+(r.elegivel?'prev-ready':'prev-wait');
+    status.textContent=r.elegivel?'Elegível':r.pesquisas<3||r.dias<2?'Aguardando demanda':'Não elegível';
+    head.append(status);bar.className='bar';fill.style.width=100*r.pesquisas/max+'%';bar.append(fill);
+    tile.append(head,node('small',r.type),node('p',r.pesquisas+' '+(r.pesquisas===1?'pesquisa':'pesquisas')+' · '+r.dias+' '+(r.dias===1?'dia distinto':'dias distintos')),bar,node('p','Expiração: '+r.expira));list.append(tile);
+  }
+  table($('prevRuns'),['Data','Combinação','Financeiro','Resposta API','Custo estimado'],d.execucoes_recentes.map(r=>[
+    r.data,r.title+' · '+r.type,r.conciliado?'Conciliado':r.reserva?'Reserva pendente':'Registro anterior sem vínculo',
+    (r.http==null?'':r.http+' · ')+r.status,finUsd(r.custo)
+  ]));
+  $('prevCostNote').textContent=(d.consultas_7_dias>d.consultas_precificadas_7_dias?'Custo parcial: existem consultas sem estimativa. ':d.consultas_7_dias===0?'Nenhuma consulta preventiva registrada no período. ':'')+'Valores estimados, não a fatura da OpenAI.';
+  $('prevResult').hidden=false;
+}
+async function prevLoad(){
+  if(prevBusy||$('app').hidden)return;
+  prevClear();const run=prevEpoch,env=$('prevEnv').value;
+  prevBusy=true;prevControls();$('prevStatus').textContent='Consultando demanda…';
+  try{
+    const d=await rpc('crm_cache_preventivo',{p_ambiente:env});
+    if(run!==prevEpoch||$('app').hidden)return;
+    prevData=prevValidate(d,env);prevRender();
+    $('prevStatus').textContent=budEnvLabel(env)+' · atualizado às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  }catch(e){
+    if(run!==prevEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    prevClear();$('prevStatus').textContent='Não foi possível consultar o cache preventivo. Tente novamente.';
+  }finally{if(run===prevEpoch){prevBusy=false;prevControls()}}
+}
+$('prevEnv').value=budTestPage?'teste':'producao';
+$('prevLoad').onclick=prevLoad;$('prevEnv').onchange=prevLoad;
+
+let engEpoch=0,engData=null,engRange=null;
+const engOriginLabel=v=>({cache:'Cache',externa:'Consulta externa',desconhecida:'Origem desconhecida'})[v]||String(v||'Não informado');
+const engText=v=>typeof v==='string'&&v.trim()?v:'Não informado';
+const engPct=(n,d)=>d? (100*n/d).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'—';
+function engPreset(){
+  const p=$('engPeriod').value;
+  if(p==='custom')return;
+  const end=perfToday();$('engEnd').value=end;$('engStart').value=perfAgo(end,Number(p)-1);
+}
+function engClear(reset=false){
+  engEpoch++;engData=null;engRange=null;
+  $('engResult').hidden=true;$('engEmpty').hidden=true;$('engExport').disabled=true;$('engLoad').disabled=false;
+  for(const id of ['engMetrics','engStores','engProducts','engBrands','engSizes','engOrigins','engStatus'])$(id).replaceChildren();
+  if(reset){$('engEnv').value=budTestPage?'teste':'producao';$('engPeriod').value='30';engPreset()}
+}
+function engValidate(d,range){
+  if(!d||d.ambiente!==range.env||d.inicio!==range.start||d.fim!==range.end||!d.resumo)throw Error('Resposta inválida');
+  const r={};
+  for(const k of ['pesquisas','clientes','ofertas','cliques','pesquisas_com_clique'])r[k]=finCount(d.resumo[k]);
+  if(r.clientes>r.pesquisas||r.cliques>r.ofertas||r.pesquisas_com_clique>r.pesquisas||r.pesquisas_com_clique>r.cliques)throw Error('Totais inconsistentes');
+  const out={resumo:r};
+  for(const k of ['lojas','produtos','marcas','tamanhos','origens']){
+    if(!Array.isArray(d[k]))throw Error('Ranking inválido');
+    out[k]=d[k].map(x=>{
+      if(!x||typeof x!=='object')throw Error('Linha inválida');
+      const y={...x,cliques:finCount(x.cliques)};
+      if(k==='marcas'||k==='tamanhos'||k==='origens')y.pesquisas=finCount(x.pesquisas);
+      if(k!=='marcas'){y.exibicoes=finCount(x.exibicoes);if(y.cliques>y.exibicoes)throw Error('Cliques inconsistentes')}
+      return y;
+    });
+  }
+  for(const k of ['tamanhos','origens']){
+    const rows=out[k];
+    if(rows.reduce((a,x)=>a+x.pesquisas,0)!==r.pesquisas||rows.reduce((a,x)=>a+x.exibicoes,0)!==r.ofertas||rows.reduce((a,x)=>a+x.cliques,0)!==r.cliques)throw Error('Totais de grupo inconsistentes');
+  }
+  return out;
+}
+function engRank(id,rows,title){
+  const dest=$(id);dest.replaceChildren();
+  if(!rows.length){dest.append(node('p','Nenhum registro.'));return}
+  for(const x of rows){
+    const item=node('article'),bar=node('div'),fill=node('span');
+    item.className='eng-item';bar.className='eng-track';bar.setAttribute('aria-hidden','true');
+    fill.style.width=(x.exibicoes?100*x.cliques/x.exibicoes:0)+'%';bar.append(fill);
+    item.append(node('strong',title(x)),node('p',finInt(x.cliques)+' clique(s) único(s) · '+finInt(x.exibicoes)+' oferta(s) apresentada(s)'),bar,node('small','Taxa por oferta: '+engPct(x.cliques,x.exibicoes)));dest.append(item);
+  }
+}
+function engRender(){
+  const d=engData,r=d.resumo;
+  perfTiles('engMetrics',[
+    ['Pesquisas monitoradas',finInt(r.pesquisas)],['Clientes participantes',finInt(r.clientes)],
+    ['Ofertas apresentadas',finInt(r.ofertas)],['Ofertas clicadas',finInt(r.cliques)],
+    ['Taxa de cliques por oferta',engPct(r.cliques,r.ofertas)],['Pesquisas com clique',finInt(r.pesquisas_com_clique)],
+    ['Taxa de pesquisas com clique',engPct(r.pesquisas_com_clique,r.pesquisas)]
+  ]);
+  engRank('engStores',d.lojas,x=>engText(x.loja));
+  engRank('engProducts',d.produtos,x=>[engText(x.marca),engText(x.produto)].join(' · '));
+  table($('engBrands'),['Marca solicitada','Pesquisas','Ofertas clicadas'],d.marcas.map(x=>[engText(x.marca),finInt(x.pesquisas),finInt(x.cliques)]));
+  const cols=['Pesquisas','Ofertas','Ofertas clicadas','Taxa por oferta'];
+  const vals=x=>[finInt(x.pesquisas),finInt(x.exibicoes),finInt(x.cliques),engPct(x.cliques,x.exibicoes)];
+  table($('engSizes'),['Tamanho',...cols],d.tamanhos.map(x=>[engText(x.tamanho),...vals(x)]));
+  table($('engOrigins'),['Origem',...cols],d.origens.map(x=>[engOriginLabel(x.origem),...vals(x)]));
+  $('engEmpty').hidden=!!r.pesquisas;$('engResult').hidden=false;$('engExport').disabled=false;
+}
+async function engLoad(){
+  engClear();
+  if($('app').hidden)return;
+  const run=engEpoch,env=$('engEnv').value,start=$('engStart').value,end=$('engEnd').value;
+  const days=(Date.parse(end)-Date.parse(start))/86400000;
+  if(!['producao','teste'].includes(env)||!start||!end||!Number.isFinite(days)||days<0||days>365){$('engStatus').textContent='Escolha um período válido de até 366 dias incluindo as duas datas.';return}
+  $('engLoad').disabled=true;$('engStatus').textContent='Consultando engajamento…';
+  try{
+    const range={env,start,end},d=await rpc('crm_engajamento',{p_ambiente:env,p_inicio:start,p_fim:end});
+    if(run!==engEpoch||$('app').hidden)return;
+    engData=engValidate(d,range);engRange=range;engRender();
+    $('engStatus').textContent=budEnvLabel(env)+' · '+date(start)+' a '+date(end)+' · horário de Brasília';
+  }catch(e){
+    if(run!==engEpoch)return;
+    if(e?.code==='42501'){fail(e);return}
+    engClear();$('engStatus').textContent='Não foi possível consultar o engajamento. Tente novamente.';
+  }finally{if(run===engEpoch)$('engLoad').disabled=false}
+}
+$('engEnv').value=budTestPage?'teste':'producao';
+$('engPeriod').onchange=()=>{engPreset();if($('engPeriod').value==='custom')engClear();else void engLoad()};
+for(const id of ['engStart','engEnd'])$(id).onchange=()=>{$('engPeriod').value='custom';engClear()};
+$('engEnv').onchange=engLoad;$('engLoad').onclick=engLoad;
+$('engExport').onclick=()=>{
+  if(!engData||!engRange||$('app').hidden)return;
+  const {env,start,end}=engRange,d=engData,r=d.resumo;
+  const rows=[['Ambiente','Início','Fim','Grupo','Item','Pesquisas','Clientes','Ofertas','Ofertas clicadas','Taxa por oferta','Pesquisas com clique','Taxa por pesquisa']];
+  const put=(g,k,p,c,o,l,q=null)=>rows.push([env,start,end,g,k,p,c,o,l,o?engPct(l,o):'',q,q!=null&&p?engPct(q,p):'']);
+  put('Resumo','Total',r.pesquisas,r.clientes,r.ofertas,r.cliques,r.pesquisas_com_clique);
+  for(const x of d.lojas)put('Loja',engText(x.loja),'','',x.exibicoes,x.cliques);
+  for(const x of d.produtos)put('Produto',engText(x.marca)+' · '+engText(x.produto),'','',x.exibicoes,x.cliques);
+  for(const x of d.marcas)put('Marca solicitada',engText(x.marca),x.pesquisas,'','',x.cliques);
+  for(const x of d.tamanhos)put('Tamanho',engText(x.tamanho),x.pesquisas,'',x.exibicoes,x.cliques);
+  for(const x of d.origens)put('Origem',engOriginLabel(x.origem),x.pesquisas,'',x.exibicoes,x.cliques);
+  csv('poupa-fralda-engajamento-'+env+'-'+start+'-'+end+'.csv',rows);
+};
+engPreset();
+
+perfPreset();
+
+if(sb)sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')clear()});
+</script></body></html>
