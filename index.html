@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="mitgo-verification" content="f0c3d0c0-7844-47ec-a9e3-8efaddbbca89" />
+<meta name="poupa-fralda-release" content="3.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -355,6 +356,95 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 .share-real-wrap{position:relative}
 .share-real-wrap .share-offer-button{display:grid;place-items:center;width:48px;min-height:44px;padding:8px;margin:6px 0 0 auto;border-radius:12px}
 </style>
+<style>
+#v-econ .card{padding:13px 14px;margin-bottom:12px}
+#v-econ h2{font-size:17px;margin:0 0 9px}
+#v-econ h3{font-size:14px;margin:9px 0 6px}
+#v-econ .meta{font-size:12px;line-height:1.4}
+#v-econ .econ-switch{display:grid;grid-template-columns:1fr auto;align-items:end;gap:7px;margin-bottom:10px}
+#v-econ .econ-switch button{width:auto;min-height:44px;font-size:13px}
+#v-econ .econ-switch label{margin-bottom:4px}
+.econ-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.econ-metric{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 5px;min-width:0}
+.econ-metric span{display:block;font-size:11px;color:var(--mut);line-height:1.3}
+.econ-metric strong{display:block;font-size:16px;line-height:1.3;color:var(--tx);overflow-wrap:anywhere;margin-top:3px}
+.econ-metric:first-child strong{color:var(--saving)}
+.econ-months{display:flex;flex-direction:column;gap:7px;margin:8px 0 2px}
+.econ-bar-row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(72px,auto);gap:8px;align-items:center;font-size:11px;color:var(--mut)}
+.econ-bar-track{background:var(--bg);height:14px;border-radius:4px;overflow:hidden;border:1px solid var(--bd)}
+.econ-bar-fill{height:100%;background:var(--teal,#168B82);border-radius:3px}
+.econ-bar-row b{text-align:right;font-size:12px;color:var(--tx);overflow-wrap:anywhere}
+.econ-bar-row.selected .econ-bar-fill{background:var(--saving)}
+.econ-bar-row.selected>span{font-weight:700;color:var(--tx)}
+.econ-calculator-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.econ-calculator-grid .consumption{grid-column:1/-1}
+.econ-calculator-grid input{min-height:44px}
+.econ-out{border-radius:12px;padding:10px;background:var(--mint);color:var(--tx);margin:8px 0 0}
+.econ-out.negative{background:var(--soft)}
+.econ-out .econ-big{font-size:23px;color:var(--saving);font-weight:800;line-height:1.2}
+.econ-out.negative .econ-big{color:var(--ac)}
+.econ-compare-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:5px 0}
+.econ-compare-row strong{text-align:right;overflow-wrap:anywhere}
+.econ-compare-row span{min-width:0;color:var(--mut)}
+#econ-history-compare:not(:empty){padding-top:9px;border-top:1px solid var(--bd);margin-top:9px}
+@media(max-width:350px){.econ-metric strong{font-size:14px}.econ-bar-row{gap:5px;grid-template-columns:43px minmax(0,1fr) minmax(72px,auto)}}
+#app #app-tabs.compact-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+</style>
+<style>
+/* V3.9 — cartões de ofertas reais no modelo aprovado. */
+#res article.offer-card{padding:12px;margin:0 0 11px;border-radius:14px}
+#res article.offer-card.best{border-color:var(--teal)}
+.offer-card .offer-link{display:block;text-decoration:none;color:var(--tx)}
+.offer-card .badge{font-size:12px;padding:3px 8px;margin-bottom:6px}
+.offer-v27{display:grid;grid-template-columns:62px minmax(0,1fr);gap:9px;align-items:start}
+.offer-v27 .offer-photo{width:62px;height:74px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.2;color:var(--mut);overflow:hidden}
+.offer-v27 .offer-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:2px}
+.offer-v27 .offer-tag{display:inline-block;border:1px solid var(--bd);border-radius:6px;padding:2px 6px;font-size:11px;line-height:1.25;color:var(--mut);background:var(--bg)}
+.offer-v27 .offer-store{font-weight:700;color:var(--mut);font-size:12px;line-height:1.3}
+.offer-v27 .name{font-size:15px;line-height:1.3;margin:2px 0 4px;overflow-wrap:anywhere}
+.offer-price-line{display:flex;align-items:baseline;gap:3px 10px;flex-wrap:wrap}
+.offer-v27 .unit-v27{font-size:23px;font-weight:800;color:var(--saving);line-height:1.2;white-space:nowrap}
+.offer-v27 .total-v27{font-size:13px;white-space:nowrap}
+.offer-v27 .offer-average,.offer-v27 .offer-date{font-size:11px;line-height:1.35;margin:3px 0 0;overflow-wrap:anywhere}
+.offer-v27 .offer-date.stale{color:var(--ac);font-weight:700}
+.offer-actionbar{display:flex;align-items:center;gap:6px;border-top:1px solid var(--bd);margin-top:8px;padding-top:3px}
+.offer-actionbar .offer-action-icon{width:44px;height:44px;min-height:44px;flex:0 0 44px;padding:9px;margin:0;display:grid;place-items:center;box-shadow:none;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mut);cursor:pointer}
+.offer-action-icon svg{width:23px;height:23px;pointer-events:none}
+.offer-actionbar .offer-action-icon[aria-expanded=true],.offer-actionbar .offer-action-icon[aria-pressed=true],.offer-actionbar .offer-action-icon.is-active{color:var(--ac);background:var(--soft);border-color:var(--rose)}
+.offer-actionbar .offer-action-icon[aria-pressed=true] svg path{fill:currentColor;fill-opacity:.20}
+.offer-actionbar .offer-action-icon.is-reached{color:var(--saving);background:var(--mint);border-color:currentColor}
+.offer-actionbar .offer-action-icon.share-offer-button{color:var(--saving)!important;border-color:transparent!important;background:transparent!important}
+.offer-actionbar .action-note{flex:1;min-width:0;font-size:11px;text-align:right;line-height:1.3;overflow-wrap:anywhere;color:var(--saving);font-weight:700}
+.offer-history{border-top:1px solid var(--bd);margin-top:5px;padding-top:8px}
+.offer-history h3{font-size:14px;margin:0 0 3px}
+.offer-v27 .offer-opportunity{display:inline-block;font-size:11px;line-height:1.3;font-weight:700;margin-top:4px;padding:3px 7px;border-radius:7px;max-width:100%;overflow-wrap:anywhere}
+.offer-opportunity.good{color:var(--saving);background:var(--mint)}
+.offer-opportunity.neutral{color:var(--mut);background:var(--bg)}
+.offer-opportunity.high{color:var(--ac);background:var(--soft)}
+.offer-chart{padding:8px 6px 5px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;margin-top:7px}
+.offer-chart svg{display:block;width:100%;height:auto;max-height:210px;overflow:visible}
+.offer-chart .chart-grid{stroke:var(--bd);stroke-width:1}
+.offer-chart .chart-label{fill:var(--mut);font-size:10px;font-family:inherit}
+.offer-chart .chart-line{stroke:var(--saving);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.offer-chart .chart-point{fill:var(--card);stroke:var(--saving);stroke-width:1.6}
+.offer-chart .chart-current{fill:var(--saving);stroke:var(--card);stroke-width:2}
+.offer-chart .chart-average{stroke:var(--mut);stroke-width:1;stroke-dasharray:4 3}
+.offer-chart-caption{font-size:11px;color:var(--mut);margin:5px 0 0;line-height:1.4}
+.offer-chart-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+.offer-chart-stat{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:6px 3px;text-align:center;min-width:0}
+.offer-chart-stat span{display:block;font-size:10px;color:var(--mut);line-height:1.25}
+.offer-chart-stat strong{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere;color:var(--tx)}
+.offer-chart-stat:first-child strong{color:var(--saving)}
+.offer-chart-values{margin-top:7px}
+.offer-chart-values summary{font-size:12px;color:var(--ac);font-weight:700;cursor:pointer;padding:7px 0;min-height:36px}
+.offer-chart-values summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.offer-alert-edit{margin-top:7px;padding:11px;background:var(--bg);border:1px solid var(--bd);border-radius:10px}
+.offer-alert-edit label{font-size:13px}
+.offer-alert-edit .row{margin-top:7px;margin-bottom:0}
+.offer-alert-edit button{min-height:44px}
+.offer-alert-edit .meta{font-size:12px;line-height:1.4}
+@media(max-width:360px){.offer-v27{grid-template-columns:52px minmax(0,1fr);gap:7px}.offer-v27 .offer-photo{width:52px}.offer-actionbar{gap:2px}.offer-v27 .unit-v27{font-size:20px}}
+</style>
 </head>
 <body>
 <header class="hd"><div class="in"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="11" fill="#FFC53D"/><circle cx="32" cy="18" r="7" fill="none" stroke="#C98F00" stroke-width="2"/><path d="M5 22h54v8c0 14-11 25-27 25S5 44 5 30z" fill="var(--soft)" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/><rect x="1" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="51" y="24" width="12" height="8" rx="3" fill="#FFC53D"/><rect x="29.5" y="30" width="5" height="18" rx="2.5" fill="#D94B78"/></svg><div><div class="bn">Poupa Fralda</div><div class="tg">Poupe em cada troca</div></div></div></header>
@@ -480,7 +570,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div aria-live="polite" aria-atomic="true"><h2 id="tour-title" tabindex="-1"></h2><p id="tour-text"></p></div>
 <div class="tour-controls"><button id="tour-prev" type="button" class="outline">Anterior</button><button id="tour-next" type="button">Próximo</button></div>
 </section>
-<div class="tabs compact-nav" id="app-tabs"><button id="n-busca" class="tab on" type="button" aria-label="Buscar preços" title="Buscar preços" aria-pressed="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-hist" class="tab" type="button" aria-label="Histórico" title="Histórico" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button id="guide-open" class="tab" type="button" aria-label="Guia de tamanho por peso" title="Guia de tamanho por peso" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4m5-4v3m5-3v4"/></svg></button></div>
+<div class="tabs compact-nav" id="app-tabs"><button id="n-busca" class="tab on" type="button" aria-label="Buscar preços" title="Buscar preços" aria-pressed="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="n-hist" class="tab" type="button" aria-label="Histórico" title="Histórico" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button id="n-econ" class="tab" type="button" aria-label="Minha economia" title="Minha economia" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18M5 17v-5m7 5V8m7 9V4"/></svg></button><button id="n-stock" class="tab" type="button" aria-label="Meu estoque" title="Meu estoque" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M9 12h6"/></svg></button><button id="n-fav" class="tab" type="button" aria-label="Favoritos" title="Favoritos" aria-pressed="false">♡</button><button id="n-notice" class="tab" type="button" aria-label="Central de avisos" title="Central de avisos" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 20h4"/></svg></button><button id="guide-open" class="tab" type="button" aria-label="Guia de tamanho por peso" title="Guia de tamanho por peso" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4m5-4v3m5-3v4"/></svg></button></div>
 <dialog id="size-guide" aria-labelledby="guide-title">
 <div class="filter-header"><h2 id="guide-title">Guia de tamanho</h2><button id="guide-close" type="button" aria-label="Fechar guia">×</button></div>
 <div class="guide-body">
@@ -507,17 +597,18 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 </dialog>
 
 <section id="v-busca">
-<h1 class="production-heading">Encontre o melhor preço</h1>
+<h1 class="production-heading">Ofertas de fraldas</h1>
 <div class="card" id="search-card">
 <div class="size-heading"><label id="size-label">Tamanho da fralda</label></div>
-<select id="tam" aria-label="Tamanho da fralda" hidden><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select>
+<select id="tam" aria-label="Tamanho da fralda" hidden><option value="" selected>Todos os tamanhos</option><option>RN</option><option>P</option><option>M</option><option>G</option><option>XG</option><option>XXG</option></select>
 <div id="size-chips" class="size-chips" role="group" aria-labelledby="size-label"></div>
 <div class="row">
-<div><label for="tipo">Tipo</label><select id="tipo"><option>Descartável</option><option>Ecológica/premium</option><option>Calça (pants)</option></select></div>
+<div><label for="tipo">Tipo</label><select id="tipo"><option value="" selected>Todos os tipos</option><option>Descartável</option><option>Ecológica/premium</option><option>Calça (pants)</option></select></div>
 <div><label for="marca">Marca</label><select id="marca"><option value="">Todas as marcas</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Babysec</option><option>Personal</option><option>Cremer</option></select></div>
 </div>
 <p id="cep-info" class="meta" style="margin-bottom:12px"></p>
-<button id="go">Buscar melhor preço</button>
+<button id="go" type="button">Atualizar preços</button>
+<p id="catalog-status" class="meta" role="status" aria-live="polite" style="margin-top:8px"></p><button id="catalog-reload" class="lnk" type="button" hidden>Recarregar ofertas salvas</button>
 </div>
 <div id="filtros" class="card" style="display:none">
 <div class="result-filter-line"><label class="visually-hidden" for="result-q">Filtrar por produto, marca ou loja</label><input id="result-q" type="search" placeholder="Produto, marca ou loja" autocomplete="off"><button id="result-filter-open" class="outline" type="button" aria-haspopup="dialog">Filtros</button></div>
@@ -526,7 +617,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <div class="catalog-bar"><span id="result-count" class="meta" role="status" aria-live="polite"></span><button id="result-clear" class="lnk" type="button">Limpar filtros</button></div>
 </div>
 <div id="aviso"></div>
-<div id="res"><div class="msg">Escolha o tamanho e toque em Buscar melhor preço.</div></div>
+<div id="res" aria-live="polite"><div class="msg">Carregando ofertas consultadas…</div></div>
 </section>
 
 <section id="v-hist" style="display:none">
@@ -544,6 +635,27 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <h2 class="h2">Melhores preços das buscas</h2><div id="h-pesq"></div>
 <button id="h-del" class="lnk" style="margin-top:20px">Excluir minha conta e dados</button>
 </section>
+<section id="v-econ" style="display:none" aria-labelledby="econ-title">
+<div class="catalog-head"><h1 id="econ-title">Minha economia</h1></div>
+<div class="card">
+<h2>Compras registradas</h2>
+<div class="econ-switch"><div><label for="econ-month">Mês de referência</label><select id="econ-month" disabled></select></div><button id="econ-refresh" type="button" class="outline">Atualizar</button></div>
+<p id="econ-status" class="meta" role="status" aria-live="polite"></p>
+<div id="econ-dashboard"></div>
+</div>
+<div class="card">
+<h2>Calculadora de economia</h2>
+<p class="meta">Informe seu consumo e dois preços por fralda. Use ofertas comparáveis.</p>
+<div class="econ-calculator-grid">
+<div class="consumption"><label for="econ-daily">Fraldas por dia</label><input id="econ-daily" type="text" inputmode="numeric" placeholder="Ex.: 7" maxlength="3"></div>
+<div><label for="econ-reference">Preço habitual (R$/un.)</label><input id="econ-reference" type="text" inputmode="decimal" placeholder="Ex.: 1,10" maxlength="9"></div>
+<div><label for="econ-target">Novo preço (R$/un.)</label><input id="econ-target" type="text" inputmode="decimal" placeholder="Ex.: 0,80" maxlength="9"></div>
+</div>
+<div id="econ-projection" aria-live="polite"></div>
+<div id="econ-history-compare" aria-live="polite"></div>
+</div>
+</section>
+<section id="v-notice" style="display:none"><div class="card"><h2>Central de avisos</h2><p class="meta">Avisos locais de estoque e de preço-alvo, avaliados ao abrir ou atualizar o catálogo. Não são notificações externas.</p><div id="notice-list"></div><h3 style="margin-top:14px">Alertas de preço</h3><div id="offer-notices"></div></div><div class="card"><h2>Sincronização em nuvem</h2><p class="meta">Cópia manual de estoque, perfis e favoritos. Restaurar substitui os dados locais. Não inclui compras ou histórico.</p><button id="sync-save" type="button">Salvar cópia na nuvem</button><button id="sync-restore" type="button" class="outline">Restaurar cópia</button><button id="sync-delete" type="button" class="outline">Excluir cópia na nuvem</button><p id="sync-status" role="status"></p></div></section><section id="v-fav" style="display:none"><div class="card"><h2>Favoritos</h2><p class="meta">Produtos salvos neste aparelho. Não representam preços atuais.</p><div id="fav-list"></div><p id="fav-status" role="status"></p></div></section><section id="v-stock" style="display:none"><div class="card"><h2>Meu estoque</h2><p class="meta">Dados locais por conta e aparelho. Previsões estimadas.</p><label for="stock-profile">Perfil</label><select id="stock-profile"></select><label for="stock-name">Novo perfil (apelido)</label><input id="stock-name" maxlength="40"><button id="stock-add" type="button" class="outline">Adicionar perfil</button><label for="stock-size">Tamanho</label><select id="stock-size"><option>RN</option><option>P</option><option selected>M</option><option>G</option><option>XG</option><option>XXG</option></select><label for="stock-qty">Quantidade hoje</label><input id="stock-qty" type="number" min="0" max="100000"><label for="stock-daily">Consumo diário</label><input id="stock-daily" type="number" min="0" max="100"><label for="stock-limit">Avisar com antecedência (dias)</label><input id="stock-limit" type="number" min="1" max="30" value="3"><button id="stock-save" type="button">Salvar contagem</button><p id="stock-status" role="status"></p></div><div class="card"><h2>Previsão de reposição</h2><label for="stock-days">Planejar para (dias)</label><select id="stock-days"><option>15</option><option selected>30</option><option>60</option></select><div id="stock-list"></div></div></section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -569,19 +681,26 @@ var sessionEpoch = 0, currentUserId = null, consentEpoch = 0;
 var engPermit = false, engTrack = null;
 var CAT_SIZES=["RN","P","M","G","XG","XXG"];
 var resultFilters=emptyResultFilters(),resultDraft=null,searchPending=false;
+var offerState={history:[],alerts:[]},offerHistoryOpen=new Set(),offerStorageOK=true;
+var catalogBusy=false,catalogEpoch=0,catalogLastRead=0,CATALOG_AGE=48*60*60*1000,CATALOG_TTL=6*60*60*1000;
 var engAmbiente = /\/teste\.html$/.test(location.pathname) ? "teste" :
-  /\/poupa-fralda\/(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
+  /\/poupa-fralda\/(?:candidata-v39\/)?(?:index\.html)?$/.test(location.pathname) ? "producao" : null;
 
 function mesmaSessao(ep, uid) { return ep === sessionEpoch && !!uid && uid === currentUserId; }
+var econRows=null,econGeneration=0,econMonth=null,econLoading=false;
 function resetSessao(uid) {
-  sessionEpoch++; consentEpoch++; currentUserId = uid || null;
+  resetEconomy();
+  prodStockReset();
+  $("notice-list").replaceChildren();$("offer-notices").replaceChildren();$("sync-status").textContent="";
+  $("fav-list").replaceChildren();$("fav-status").textContent="";
+  sessionEpoch++; consentEpoch++; currentUserId = uid || null; offerReadState();
   tourReset();resetResultFilters();closeSizeGuide();regionReset();shareClose(false);
-  searchPending=false;$("go").disabled=false;$("go").textContent="Buscar melhor preço";$("tam").value="M";$("tipo").selectedIndex=0;$("marca").value="";renderSizeChips();
+  searchPending=false;catalogEpoch++;catalogBusy=false;catalogLastRead=0;$("go").disabled=false;$("go").textContent="Atualizar preços";$("tam").value="";$("tipo").value="";$("marca").value="";$("catalog-status").textContent="";$("catalog-reload").hidden=true;renderSizeChips();
   engPermit = false; engTrack = null; profile = null; all = []; last = {}; armed = false;
   $("eng-permitir").checked = false; $("eng-permitir").disabled = true;
   $("eng-status").textContent = ""; $("eng-retry").hidden = true; setSettings(false);
   $("filtros").style.display = "none"; $("aviso").replaceChildren();
-  $("res").replaceChildren(el("div", "msg", "Escolha o tamanho e toque em Buscar melhor preço."));
+  $("res").replaceChildren(el("div", "msg", "Carregando ofertas consultadas…"));
   ["h-resumo", "h-compras", "h-pesq", "h-msg"].forEach(function(i){ $(i).replaceChildren(); });
   $("h-del").textContent = "Excluir minha conta e dados";
 }
@@ -634,16 +753,16 @@ $("eng-permitir").onchange = async function() {
 function autorizadoEng(t) {
   return !!t && engPermit && mesmaSessao(t.ep,t.uid) && t.ce === consentEpoch;
 }
-function prepararEng(pedido, ep, uid, ce, permitido) {
+function prepararEng(pedido, ep, uid, ce, permitido, items, metadata) {
   if (!engAmbiente || !permitido || !engPermit || ce !== consentEpoch ||
-      !mesmaSessao(ep,uid) || !all.length || typeof crypto.randomUUID !== "function") return null;
-  var ids = new Map(), ofertas = all.slice(0,10).map(function(x,i) {
+      !mesmaSessao(ep,uid) || !items.length || typeof crypto.randomUUID !== "function") return null;
+  var ids = new Map(), ofertas = items.slice(0,10).map(function(x,i) {
     ids.set(x,i+1);
     return {marca:String(x.marca||"").slice(0,160), produto:String(x.produto||"").slice(0,160),
       loja:String(x.loja||"").slice(0,160), tipo_link:ofertaDestino(x).kind};
   });
   return {id:crypto.randomUUID(),ep:ep,uid:uid,ce:ce,ids:ids,ofertas:ofertas,pedido:pedido,
-    origem:last.cache === true ? "cache" : last.cache === false ? "externa" : "desconhecida", promise:null};
+    origem:metadata.cache === true ? "cache" : metadata.cache === false ? "externa" : "desconhecida", promise:null};
 }
 function registrarBuscaEng(t) {
   if (!autorizadoEng(t)) return;
@@ -842,9 +961,9 @@ var TOUR_KEY="poupa-fralda-tour-oficial-v24-seen";
 var tourSeenMemory=false,tourActive=false,tourNavigating=false,tourIndex=0,tourTarget=null,tourReturnTab="busca",tourReturnY=0,tourOrigin=null;
 var TOUR_STEPS=[
   {tab:"busca",title:"Escolha a região",text:"Defina a localização atual, outro CEP ou o endereço cadastrado. A região é informativa: por enquanto, não altera preços, estoque ou frete.",targets:["#region-bar"]},
-  {tab:"busca",title:"Selecione o tamanho",text:"Toque em um tamanho para pesquisar. Se tiver dúvida, abra o guia e informe o peso atual do bebê; ele não fica armazenado.",targets:["#guide-open","#size-chips"]},
-  {tab:"busca",title:"Faça sua consulta",text:"Escolha tipo e marca e toque em Buscar melhor preço. A consulta pode levar alguns segundos. O tour não inicia pesquisas automaticamente.",targets:["#go"]},
-  {tab:"busca",title:"Refine os resultados",text:"Depois da busca, filtre por produto, marcas, lojas, preço por unidade, quantidade e valor do pacote. Os filtros não fazem novas consultas.",targets:["#result-filter-open","#search-card"]},
+  {tab:"busca",title:"Selecione o tamanho",text:"Escolha um tamanho para filtrar as ofertas. Se tiver dúvida, abra o guia e informe o peso atual do bebê; ele não fica armazenado.",targets:["#guide-open","#size-chips"]},
+  {tab:"busca",title:"Faça sua consulta",text:"O catálogo carrega preços já consultados. Escolha tamanho e tipo e toque em Atualizar preços quando quiser consultar mais ofertas. O tour não inicia pesquisas automaticamente.",targets:["#go"]},
+  {tab:"busca",title:"Refine os resultados",text:"Filtre as ofertas por produto, marcas, lojas, preço por unidade, quantidade e valor do pacote. Os filtros não fazem novas consultas.",targets:["#result-filter-open","#search-card"]},
   {tab:"busca",title:"Compare antes de comprar",text:"Compare o preço por fralda e o total do pacote. Os preços consultados podem mudar; confirme preço, estoque e frete na loja.",targets:["#res .card","#res"]},
   {tab:"busca",title:"Compartilhe no WhatsApp",text:"Nos resultados, use Compartilhar no WhatsApp para conferir a mensagem e escolher o destinatário. Nada é enviado automaticamente.",targets:["#res .share-offer-button","#go"]},
   {tab:"hist",title:"Registre suas compras",text:"Use Histórico para guardar compras e acompanhar o valor pago. Você pode reiniciar este tour em Configurações.",targets:["#h-add","#n-hist"]}
@@ -956,7 +1075,7 @@ async function enter(u) {
   profile = p.data || null;
   $("cep-info").textContent = "Frete e prazo não consultados. Confirme na loja.";
   ["c-senha", "c-senha2", "l-senha", "r-s1", "r-s2", "r-code"].forEach(function (i) { $(i).value = ""; });
-  show("app"); showTab("busca"); renderSizeChips(); carregarPreferencia();
+  show("app"); showTab("busca"); renderSizeChips(); carregarPreferencia(); loadCatalog();
   if(engAmbiente==="producao"){
     regionRegisteredCEP=regionCEP(profile&&profile.cep)||regionCEP(u.user_metadata&&u.user_metadata.cep);
     regionRender();tourInvite();
@@ -1028,9 +1147,10 @@ $("r-ok").onclick = function () { run(this, async function () {
 $("sair").onclick = async function () { resetSessao(null); show("login"); await sb.auth.signOut(); };
 $("h-del").onclick = async function () {
   if (!armed) { armed = true; this.textContent = "Toque de novo para excluir conta e dados"; return; }
-  var r = await sb.rpc("excluir_minha_conta");
+  var uid=currentUserId,r = await sb.rpc("excluir_minha_conta");
   armed = false; this.textContent = "Excluir minha conta e dados";
   if (r.error) { alert("Não foi possível excluir a conta."); return; }
+  try{if(uid)localStorage.removeItem(offerStorageKey(uid));}catch(e){}
   resetSessao(null); await sb.auth.signOut(); show("login"); msg("Conta e dados excluídos.", true);
 };
 
@@ -1072,8 +1192,9 @@ function shareMessage(x,isDemo,metadata){
   if(size)parts.push("Tamanho: "+size);
   if(store)parts.push("Loja: "+store);
   parts.push("Pacote: "+units+" unidades", "Preço por "+label+": "+brl(unit), "Preço do pacote: "+brl(total),"");
-  if(metadata&&metadata.cache===true)parts.push("Preço de consulta anterior.");
-  else if(!metadata||metadata.ao_vivo!==true)parts.push("Valor estimado, não confirmado em tempo real.");
+  if(x.atualizado_em)parts.push("Consultado em: "+catalogTime(x)+(catalogFresh(x)?"":" (consulta anterior; preço a confirmar)"));
+   if(metadata&&metadata.cache===true)parts.push("Preço de consulta anterior.");
+  else if(!x.atualizado_em&&(!metadata||metadata.ao_vivo!==true))parts.push("Valor estimado, não confirmado em tempo real.");
   parts.push("Confirme preço, disponibilidade e frete na loja. A consulta não é regionalizada.");
   var link=sharePublicLink(x);
   if(link)parts.push("Página consultada: "+link);
@@ -1103,7 +1224,7 @@ function shareOpen(x,isDemo,metadata,origin){
   $("share-panel").showModal();
 }
 function makeShareButton(x,isDemo,metadata){
-  var b=el("button","outline share-offer-button");b.type="button";b.setAttribute("aria-label","Compartilhar no WhatsApp");b.title="Compartilhar no WhatsApp";b.innerHTML="<svg viewBox=\"0 0 24 24\" width=\"23\" height=\"23\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.2-4.5A8.5 8.5 0 1 1 20.5 11.5Z\"/><path d=\"M8 7.5c-.8.5-.9 1.5-.4 2.7 1 2.5 3 4.4 5.5 5.3 1.1.4 2.2.1 2.6-.7l.5-1-2.7-1.4-.9 1c-1.4-.6-2.4-1.6-3-3l.8-.9-1.2-2.6Z\"/></svg>";
+  var b=el("button","offer-action-icon share-offer-button");b.type="button";b.setAttribute("aria-label","Compartilhar no WhatsApp");b.title="Compartilhar no WhatsApp";b.innerHTML="<svg viewBox=\"0 0 24 24\" width=\"23\" height=\"23\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.5 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.2-4.5A8.5 8.5 0 1 1 20.5 11.5Z\"/><path d=\"M8 7.5c-.8.5-.9 1.5-.4 2.7 1 2.5 3 4.4 5.5 5.3 1.1.4 2.2.1 2.6-.7l.5-1-2.7-1.4-.9 1c-1.4-.6-2.4-1.6-3-3l.8-.9-1.2-2.6Z\"/></svg>";
   b.onclick=function(){shareOpen(x,isDemo,metadata,b);};
   return b;
 }
@@ -1132,44 +1253,230 @@ function ofertaDestino(x) {
     }
   return {link:link,kind:kind};
 }
+function catalogLink(raw){
+  try{var u=new URL(String(raw||""));if(u.protocol!=="https:"||u.username||u.password||u.href.length>2000)return "";u.hash="";Array.from(u.searchParams.keys()).forEach(function(k){if(/^utm_/i.test(k)||["gclid","fbclid","msclkid"].includes(k.toLowerCase()))u.searchParams.delete(k);});u.searchParams.sort();u.pathname=u.pathname.replace(/\/+$/,"")||"/";return u.href;}catch(e){return "";}
+}
+function catalogItem(x,pedido,metadata){
+  if(!x||typeof x.produto!=="string"||!x.produto.trim()||typeof x.marca!=="string"||!x.marca.trim()||typeof x.loja!=="string"||!x.loja.trim())return null;
+  var tamanho=pedido?pedido.tam:x.tamanho,tipo=pedido?pedido.tipo:x.tipo,units=Number(x.unidades),total=Number(x.preco_total),link=catalogLink(x.url);
+  if(!CAT_SIZES.includes(tamanho)||!["Descartável","Ecológica/premium","Calça (pants)"].includes(tipo)||!Number.isSafeInteger(units)||units<=0||!Number.isFinite(total)||total<=0||!link)return null;
+  var updated=Date.parse(metadata?metadata.atualizado_em:x.atualizado_em);
+  var expires=metadata?updated+CATALOG_TTL:Date.parse(x.expira_em),now=Date.now();
+  if(!Number.isFinite(updated)||!Number.isFinite(expires)||updated<now-CATALOG_AGE||updated>now+60000||expires<=updated)return null;
+  return Object.assign({},x,{tamanho:tamanho,tipo:tipo,unidades:units,preco_total:total,pu:total/units,gratis:false,fv:null,pt:null,prazo_dias:null,atualizado_em:new Date(updated).toISOString(),expira_em:new Date(expires).toISOString(),cache:metadata?metadata.cache===true:true,ao_vivo:metadata?metadata.ao_vivo===true:false,catalogKey:JSON.stringify([tamanho,tipo,link,units])});
+}
+function catalogFresh(x){return Date.parse(x.expira_em)>Date.now();}
+function catalogTime(x){return new Date(x.atualizado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}
+function catalogMerge(items,preferNew){
+  offerRecord(items);
+  var map=new Map();
+  all.concat(items).forEach(function(x){
+    if(Date.parse(x.atualizado_em)<Date.now()-CATALOG_AGE)return;
+    var old=map.get(x.catalogKey);
+    if(!old||Date.parse(x.atualizado_em)>Date.parse(old.atualizado_em)||(preferNew===true&&Date.parse(x.atualizado_em)===Date.parse(old.atualizado_em)))map.set(x.catalogKey,x);
+  });
+  all=Array.from(map.values());
+  offerMatchAlerts(all);
+}
+function catalogControls(){
+  $("go").disabled=catalogBusy||searchPending;
+  $("go").textContent=searchPending?"Pesquisando…":"Atualizar preços";
+  $("filtros").style.display=all.length?"block":"none";
+}
+async function loadCatalog(){
+  var ep=sessionEpoch,uid=currentUserId;
+  if(engAmbiente!=="producao"||!uid||catalogBusy||searchPending)return;
+  var g=++catalogEpoch;catalogBusy=true;catalogControls();$("catalog-status").textContent="Carregando ofertas consultadas…";$("catalog-reload").hidden=true;
+  try{
+    var r=await sb.functions.invoke("poupa-catalogo-prod-v39",{body:{}});
+    if(!mesmaSessao(ep,uid)||g!==catalogEpoch)return;
+    if(r.error||!Array.isArray(r.data&&r.data.itens))throw Error("catalogo");
+    catalogMerge(r.data.itens.map(function(x){return catalogItem(x,null,null);}).filter(Boolean),false);
+    catalogLastRead=Date.now();
+    $("catalog-status").textContent=all.length?"": "Nenhuma consulta recente disponível. Escolha tamanho e tipo para consultar preços.";
+  }catch(e){
+    if(!mesmaSessao(ep,uid)||g!==catalogEpoch)return;
+    $("catalog-status").textContent="Não foi possível carregar as ofertas salvas. Você pode recarregar ou consultar preços.";
+    $("catalog-reload").hidden=false;
+  }finally{
+    if(mesmaSessao(ep,uid)&&g===catalogEpoch){catalogBusy=false;catalogControls();draw();}
+  }
+}
+$("catalog-reload").onclick=loadCatalog;
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&currentUserId&&Date.now()-catalogLastRead>5*60*1000)loadCatalog();});
+$("tipo").onchange=function(){draw();};
+$("marca").onchange=function(){resultFilters.brands=[];draw();};
 $("go").onclick = async function () {
-  var ep = sessionEpoch, uid = currentUserId, ce = consentEpoch, permitido = engPermit;
-  var pedido = {tam:$("tam").value,tipo:$("tipo").value,marca:$("marca").value};
-  if(engAmbiente!=="producao"||!uid||searchPending)return;
-  searchPending=true;this.disabled=true;engTrack = null;all=[];last={};resetResultFilters();shareClose(false);closeSizeGuide();
-  $("aviso").innerHTML = ""; $("filtros").style.display = "none";
-  $("res").innerHTML = '<div class="msg">Comparando preços nas lojas. Pode levar até 90 segundos…</div>';
-  var btn = $("go"); btn.textContent = "Pesquisando…";
+  var ep=sessionEpoch,uid=currentUserId,ce=consentEpoch,permitido=engPermit;
+  var pedido={tam:$("tam").value,tipo:$("tipo").value,marca:$("marca").value};
+  if(engAmbiente!=="producao"||!uid||searchPending||catalogBusy)return;
+  if(!CAT_SIZES.includes(pedido.tam)||!pedido.tipo){$("catalog-status").textContent="Para atualizar os preços, escolha um tamanho e um tipo de fralda.";return;}
+  searchPending=true;engTrack=null;catalogControls();
+  $("catalog-status").textContent="Comparando preços nas lojas. Pode levar até 90 segundos…";
   try {
-    var r = await sb.functions.invoke("buscar-precos", { body: pedido });
-    if (!mesmaSessao(ep,uid)) return;
-    if (r.error) {
-      var m = "Não foi possível concluir a pesquisa. Tente novamente.";
-      try { var j = await r.error.context.json(); if (j && j.erro) m = j.erro; } catch (e) {}
-      if (!mesmaSessao(ep,uid)) return;
-      $("res").innerHTML = ""; $("res").appendChild(el("div", "msg", m)); return;
+    shareClose(false);closeSizeGuide();
+    var r=await sb.functions.invoke("buscar-precos", {body:pedido});
+    if(!mesmaSessao(ep,uid))return;
+    if(r.error){
+      var m="Não foi possível concluir a pesquisa. Tente novamente.";
+      try{var j=await r.error.context.json();if(j&&j.erro)m=j.erro;}catch(e){}
+      if(mesmaSessao(ep,uid))$("catalog-status").textContent=m;
+      return;
     }
-    render(r.data,pedido,ep,uid,ce,permitido);
-  } catch(e) { if(mesmaSessao(ep,uid))$("res").replaceChildren(el("div","msg","Não foi possível concluir a pesquisa. Tente novamente.")); }
-  finally { if(mesmaSessao(ep,uid)){searchPending=false;btn.disabled=false;btn.textContent = "Buscar melhor preço";} }
+    var data=r.data||{};
+    // A resposta pode vir de cache válido. Não rotular como consulta ao vivo quando não for.
+    var items=(data.ao_vivo===true||data.cache===true)&&Array.isArray(data.itens)?
+      data.itens.map(function(x){return catalogItem(x,pedido,data);}).filter(Boolean):[];
+    if(items.length){
+      catalogMerge(items,true);
+      try{engTrack=prepararEng(pedido,ep,uid,ce,permitido,items,data);}catch(e){engTrack=null;}
+      if(engTrack)registrarBuscaEng(engTrack);
+      $("catalog-status").textContent=data.cache===true?"Consulta recente recuperada do cache.":"Novas ofertas consultadas na web.";
+      if(data.aviso)$("catalog-status").textContent+=" "+data.aviso;
+    }else $("catalog-status").textContent=data.aviso||"Nenhum preço verificável retornado. As ofertas anteriores foram preservadas.";
+  }catch(e){if(mesmaSessao(ep,uid))$("catalog-status").textContent="Não foi possível concluir a pesquisa. Tente novamente.";}
+  finally{if(mesmaSessao(ep,uid)){searchPending=false;catalogControls();draw();}}
 };
 
-function render(data,pedido,ep,uid,ce,permitido) {
-  last = data || {};
-  all = (Array.isArray(last.itens) ? last.itens : []).filter(function (x) {
-    return x&&typeof x.produto==="string"&&x.produto.trim()&&Number.isInteger(Number(x.unidades))&&Number(x.unidades)>0&&Number.isFinite(Number(x.preco_total))&&Number(x.preco_total)>0;
-  }).map(function(x){return Object.assign({},x,{unidades:Number(x.unidades),preco_total:Number(x.preco_total)});});
-  all.forEach(function (x) {
-    x.pu = x.preco_total / x.unidades;
-    // Backend atual não consulta entrega. Não exibir frete/prazo como regionalizado.
-    x.gratis=false;x.fv=null;x.pt=null;x.prazo_dias=null;x.tamanho=pedido.tam;
-  });
-  resetResultFilters();
-  $("filtros").style.display = all.length ? "block" : "none";
-  try { engTrack = prepararEng(pedido,ep,uid,ce,permitido); } catch(e) { engTrack = null; }
-  draw();
-  if (engTrack) registrarBuscaEng(engTrack);
+/* Cartões reais: série observada por aparelho, sem preços estimados nem envio automático. */
+var OFFER_HIST_AGE=30*86400000,OFFER_HIST_MAX=250,OFFER_POINT_MAX=40;
+function offerStorageKey(uid){return "poupa-fralda-real-offers-v39:"+encodeURIComponent(uid);}
+function offerKey(x){return JSON.stringify([x.catalogKey,normResult(x.loja),normResult(x.marca),normResult(x.produto)]);}
+function offerValidKey(k){return typeof k==="string"&&k.length>0&&k.length<=4000;}
+function offerValidPoint(p){return p&&typeof p.at==="number"&&Number.isFinite(p.at)&&p.at<=Date.now()+60000&&p.at>=Date.now()-OFFER_HIST_AGE&&typeof p.unit==="number"&&Number.isFinite(p.unit)&&p.unit>0&&p.unit<=100000;}
+function offerValidAlert(a){return a&&offerValidKey(a.key)&&typeof a.label==="string"&&a.label.length<=500&&typeof a.store==="string"&&a.store.length<=160&&Number.isSafeInteger(a.cents)&&a.cents>=1&&a.cents<=1000000&&(a.hitAt===null||Number.isFinite(a.hitAt))&&(a.hitUnit===null||Number.isFinite(a.hitUnit)&&a.hitUnit>0);}
+function offerReadState(){
+  offerState={history:[],alerts:[]};offerHistoryOpen=new Set();offerStorageOK=true;
+  if(!currentUserId)return;
+  try{
+    var raw=localStorage.getItem(offerStorageKey(currentUserId));if(!raw)return;
+    var d=JSON.parse(raw);
+    if(!d||d.version!==1||!Array.isArray(d.history)||!Array.isArray(d.alerts)||d.history.length>OFFER_HIST_MAX||d.alerts.length>100)throw Error("dados locais");
+    offerState.history=d.history.filter(function(r){return r&&offerValidKey(r.key)&&Array.isArray(r.points);}).map(function(r){return {key:r.key,points:r.points.filter(offerValidPoint).sort(function(a,b){return a.at-b.at;}).slice(-OFFER_POINT_MAX)};}).filter(function(r){return r.points.length;});
+    offerState.alerts=d.alerts.filter(offerValidAlert);
+  }catch(e){offerStorageOK=false;}
 }
+function offerWriteState(){
+  if(!currentUserId||!offerStorageOK)return false;
+  try{localStorage.setItem(offerStorageKey(currentUserId),JSON.stringify({version:1,history:offerState.history,alerts:offerState.alerts}));return true;}catch(e){offerStorageOK=false;return false;}
+}
+function offerRecord(items){
+  if(!currentUserId||!Array.isArray(items))return;
+  var map=new Map(offerState.history.map(function(r){return [r.key,r.points.filter(offerValidPoint)];}));
+  items.forEach(function(x){
+    var k=offerKey(x),p={at:Date.parse(x.atualizado_em),unit:x.pu};
+    if(!offerValidKey(k)||!offerValidPoint(p))return;
+    var points=map.get(k)||[];
+    // Reabrir ou recuperar a mesma consulta do cache não cria nova observação.
+    if(!points.some(function(v){return v.at===p.at;}))points.push(p);
+    map.set(k,points.sort(function(a,b){return a.at-b.at;}).slice(-OFFER_POINT_MAX));
+  });
+  offerState.history=Array.from(map,function(pair){return {key:pair[0],points:pair[1]};}).filter(function(r){return r.points.length;})
+    .sort(function(a,b){return b.points[b.points.length-1].at-a.points[a.points.length-1].at;}).slice(0,OFFER_HIST_MAX);
+  offerWriteState();
+}
+function offerSummary(x){
+  var k=offerKey(x),at=Date.parse(x.atualizado_em),record=offerState.history.find(function(r){return r.key===k;});
+  var rows=(record?record.points:[]).filter(function(p){return offerValidPoint(p)&&p.at<at;}).slice(-(OFFER_POINT_MAX-1));
+  var previousMean=rows.length?rows.reduce(function(a,p){return a+p.unit;},0)/rows.length:null;
+  rows.push({at:at,unit:x.pu});
+  var values=rows.map(function(p){return p.unit;}),mean=values.reduce(function(a,v){return a+v;},0)/values.length;
+  return {rows:rows,count:rows.length,min:Math.min.apply(null,values),max:Math.max.apply(null,values),mean:mean,previousMean:previousMean,
+    delta:previousMean===null?null:Math.round((previousMean-x.pu)/previousMean*1000)/10,current:x.pu};
+}
+function offerIconButton(kind,label){
+  var b=el("button","offer-action-icon");b.type="button";b.title=label;b.setAttribute("aria-label",label);
+  var paths={
+    history:'<path d="M4 4v16h16M8 15l4-5 3 3 5-6"/><circle cx="20" cy="7" r="1" fill="currentColor"/>',
+    bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/>',
+    heart:'<path d="M20.8 8.7c0 3.9-5 7.4-8.8 10.8C8.2 16.1 3.2 12.6 3.2 8.7a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z"/>'
+  };
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[kind]+'</svg>';return b;
+}
+function offerChartNode(tag,attrs,txt){var n=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,String(attrs[k]));});if(txt!==undefined)n.textContent=txt;return n;}
+function offerPointLabel(at){return new Date(at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}
+function offerHistoryPanel(details,h){
+  details.replaceChildren(el("h3","","Histórico de preços por unidade"));
+  var rows=h.rows.slice(-12),values=rows.map(function(p){return p.unit;}),lo=Math.min.apply(null,values),hi=Math.max.apply(null,values),pad=Math.max((hi-lo)*.12,hi*.015,.01),
+      bottom=Math.max(0,lo-pad),top=hi+pad,left=63,right=319,yTop=15,yBottom=109,first=rows[0].at,lastAt=rows[rows.length-1].at;
+  function posX(i){return rows.length===1?(left+right)/2:left+(right-left)*(rows[i].at-first)/(lastAt-first);}
+  function posY(v){return yBottom-(v-bottom)/(top-bottom)*(yBottom-yTop);}
+  var panel=el("div","offer-chart"),svg=offerChartNode("svg",{viewBox:"0 0 334 141",role:"img","aria-label":"Histórico real observado neste aparelho: "+h.count+" consulta(s), menor "+brl(h.min)+", média "+brl(h.mean)+", maior "+brl(h.max)+" por unidade."});
+  for(var i=0;i<=2;i++){var v=bottom+(top-bottom)*i/2,y=posY(v);svg.append(offerChartNode("line",{x1:left,y1:y,x2:right,y2:y,class:"chart-grid"}),offerChartNode("text",{x:left-6,y:y+3.5,"text-anchor":"end",class:"chart-label"},brl(v)));}
+  if(rows.length>1){var visibleMean=values.reduce(function(a,v){return a+v;},0)/values.length;svg.append(offerChartNode("line",{x1:left,x2:right,y1:posY(visibleMean),y2:posY(visibleMean),class:"chart-average"}),offerChartNode("polyline",{points:rows.map(function(p,i){return posX(i)+","+posY(p.unit);}).join(" "),class:"chart-line"}));}
+  rows.forEach(function(p,i){var point=offerChartNode("circle",{cx:posX(i),cy:posY(p.unit),r:i===rows.length-1?4.5:3,class:i===rows.length-1?"chart-current":"chart-point"});point.appendChild(offerChartNode("title",{},offerPointLabel(p.at)+": "+brl(p.unit)+"/un."));svg.appendChild(point);});
+  (rows.length===1?[0]:[0,rows.length-1]).forEach(function(i){svg.appendChild(offerChartNode("text",{x:posX(i),y:130,"text-anchor":rows.length===1?"middle":i===0?"start":"end",class:"chart-label"},offerPointLabel(rows[i].at)));});
+  panel.appendChild(svg);details.appendChild(panel);
+  var stats=el("div","offer-chart-stats");[["Menor",h.min],["Média",h.mean],["Maior",h.max]].forEach(function(pair){var stat=el("div","offer-chart-stat");stat.append(el("span","",pair[0]),el("strong","",brl(pair[1])));stats.appendChild(stat);});details.appendChild(stats);
+  details.appendChild(el("p","offer-chart-caption",h.count+" consulta(s) real(is) registradas neste aparelho, nos últimos 30 dias. "+(rows.length>1?"Linha tracejada: média dos pontos exibidos.":"Ainda não há outra consulta para calcular a variação.")));
+  if(!offerStorageOK)details.appendChild(el("p","meta","Armazenamento local indisponível. Histórico desta sessão apenas."));
+  var valuesList=el("details","offer-chart-values");valuesList.appendChild(el("summary","","Últimas consultas ("+rows.length+")"));rows.slice().reverse().forEach(function(p){var row=el("div","check-row");row.append(el("span","",offerPointLabel(p.at)),el("strong","",brl(p.unit)+"/un."));valuesList.appendChild(row);});details.appendChild(valuesList);
+}
+function offerGetAlert(k){return offerState.alerts.find(function(a){return a.key===k;})||null;}
+function offerAlertMatches(a,x){return catalogFresh(x)&&Math.round(x.pu*100)<=a.cents;}
+function offerMatchAlerts(items){
+  var changed=false;
+  offerState.alerts.forEach(function(a){var x=items.find(function(v){return offerKey(v)===a.key;});if(x&&!a.hitAt&&offerAlertMatches(a,x)){a.hitAt=Date.parse(x.atualizado_em);a.hitUnit=x.pu;changed=true;}});
+  if(changed)offerWriteState();
+  if(currentUserId&&$("v-notice").style.display==="block")offerNoticeRender();
+}
+function offerSetAlert(x,cents){
+  if(!currentUserId||!Number.isSafeInteger(cents)||cents<1||cents>1000000)return false;
+  var k=offerKey(x),old=offerState.alerts.slice(),a={key:k,label:[x.marca,x.produto,x.tamanho,x.unidades+" un."].join(" · ").slice(0,500),store:x.loja.slice(0,160),cents:cents,hitAt:null,hitUnit:null};
+  if(!offerValidAlert(a)||(!offerGetAlert(k)&&old.length>=100))return false;
+  if(offerAlertMatches(a,x)){a.hitAt=Date.parse(x.atualizado_em);a.hitUnit=x.pu;}
+  offerState.alerts=old.filter(function(v){return v.key!==k;}).concat(a);
+  if(!offerWriteState()){offerState.alerts=old;return false;}return true;
+}
+function offerRemoveAlert(k){var old=offerState.alerts;offerState.alerts=old.filter(function(a){return a.key!==k;});if(!offerWriteState()){offerState.alerts=old;return false;}return true;}
+function offerAlertForm(x,box,button){
+  var k=offerKey(x),a=offerGetAlert(k),label=el("label","","Preço-alvo por unidade (R$)"),input=el("input"),status=el("div","meta");input.type="text";input.inputMode="decimal";input.placeholder="0,80";input.value=(a?a.cents/100:Math.max(.01,Math.floor(x.pu*90)/100)).toFixed(2).replace(".",",");label.appendChild(input);status.setAttribute("role","status");
+  var save=el("button","","Salvar alerta");save.type="button";save.onclick=function(){
+    var raw=input.value.trim();if(!/^\d{1,5}([,.]\d{1,2})?$/.test(raw)){status.textContent="Informe um preço válido, com até duas casas decimais.";return;}
+    var cents=Math.round(Number(raw.replace(",","."))*100);
+    if(!offerSetAlert(x,cents)){status.textContent="Não foi possível salvar neste aparelho. Confira o valor ou o armazenamento local.";return;}
+    draw();offerNoticeRender();
+  };
+  var cancel=el("button","outline",a?"Remover alerta":"Fechar");cancel.type="button";cancel.onclick=function(){if(a&&!offerRemoveAlert(k)){status.textContent="Não foi possível remover o alerta.";return;}if(a){draw();offerNoticeRender();}else{box.hidden=true;button.setAttribute("aria-expanded","false");button.focus();}};
+  var row=el("div","row");row.append(save,cancel);box.replaceChildren(label,el("p","meta","Aviso neste aparelho quando uma consulta recente atingir o alvo. Sem notificação automática em segundo plano."),status,row);input.focus();
+}
+function offerNoticeRender(){
+  var out=$("offer-notices");out.replaceChildren();
+  if(!currentUserId)return;
+  if(!offerStorageOK)out.appendChild(el("p","warn","Armazenamento local indisponível; os alertas não podem ser salvos neste aparelho."));
+  if(!offerState.alerts.length){out.appendChild(el("p","meta","Nenhum preço-alvo cadastrado. Toque no sino de uma oferta."));return;}
+  offerState.alerts.forEach(function(a){
+    var row=el("div","card"),remove=el("button","outline","Remover alerta"),note=el("p","meta");remove.type="button";
+    note.textContent=a.hitAt?"Alvo atingido em "+offerPointLabel(a.hitAt)+": "+brl(a.hitUnit)+"/un. Confirme o preço na loja.":"Aguardando uma consulta recente atingir "+brl(a.cents/100)+"/un.";
+    remove.onclick=function(){if(offerRemoveAlert(a.key)){offerNoticeRender();draw();}else note.textContent="Não foi possível remover o alerta.";};
+    row.append(el("strong","",a.label),el("p","meta",a.store+" · Alvo "+brl(a.cents/100)+"/un."),note,remove);out.appendChild(row);
+  });
+}
+function offerCard(x,i,count,ord){
+  var k=offerKey(x),h=offerSummary(x),article=el("article","card offer-card"+(i===0&&count>1?" best":"")),dest=ofertaDestino(x);
+  if(i===0&&count>1)article.appendChild(el("div","badge",ord==="total"?"Menor total consultado":"Menor preço/un. consultado"));
+  var link=el("a","offer-link");link.href=dest.link;link.target="_blank";link.rel="noopener noreferrer";
+  var tracking=engTrack,ofertaId=tracking&&tracking.ids.get(x);
+  function track(a){if(ofertaId){a.addEventListener("click",function(){registrarCliqueEng(tracking,ofertaId);});a.addEventListener("auxclick",function(e){if(e.button===1)registrarCliqueEng(tracking,ofertaId);});}}
+  track(link);
+  var layout=el("div","offer-v27"),photo=el("div","offer-photo","Sem foto"),body=el("div"),tags=el("div","offer-tags");
+  tags.append(el("span","offer-tag",x.tamanho),el("span","offer-tag",x.unidades+" un."));if(x.tipo!=="Descartável")tags.appendChild(el("span","offer-tag",x.tipo));
+  var product=String(x.produto||""),brand=String(x.marca||""),name=brand&&normResult(product).startsWith(normResult(brand))?product:[brand,product].filter(Boolean).join(" ");
+  var price=el("div","offer-price-line");price.append(el("div","unit-v27",brl(x.pu)+"/un."),el("div","total-v27","Total: "+brl(x.preco_total)));
+  body.append(tags,el("div","offer-store",x.loja),el("div","name",name),price,el("div","meta offer-average",h.previousMean===null?"Média anterior: aguardando novas consultas":"Média anterior: "+brl(h.previousMean)+"/un."));
+  if(h.delta!==null){var pct=Math.abs(h.delta).toFixed(1).replace(".",",")+"%",kind=h.delta>0?"good":h.delta<0?"high":"neutral";body.appendChild(el("span","offer-opportunity "+kind,h.delta>0?pct+" abaixo da média":h.delta<0?pct+" acima da média":"Na média anterior"));}
+  body.appendChild(el("div","meta offer-date"+(catalogFresh(x)?"":" stale"),(catalogFresh(x)?"Consultado em ":"Preço anterior · ")+catalogTime(x)));
+  layout.append(photo,body);link.appendChild(layout);article.appendChild(link);
+  var actions=el("div","offer-actionbar"),details=el("div","offer-history"),hist=offerIconButton("history","Histórico de preços"),a=offerGetAlert(k),bell=offerIconButton("bell",a?"Editar alerta de preço":"Criar alerta de preço"),form=el("div","offer-alert-edit");
+  details.hidden=!offerHistoryOpen.has(k);hist.setAttribute("aria-expanded",String(!details.hidden));if(!details.hidden)offerHistoryPanel(details,h);
+  hist.onclick=function(){details.hidden=!details.hidden;hist.setAttribute("aria-expanded",String(!details.hidden));if(details.hidden)offerHistoryOpen.delete(k);else{offerHistoryOpen.add(k);offerHistoryPanel(details,h);}};
+  form.hidden=true;bell.setAttribute("aria-expanded","false");if(a)bell.classList.add(a.hitAt?"is-reached":"is-active");
+  bell.onclick=function(){form.hidden=!form.hidden;bell.setAttribute("aria-expanded",String(!form.hidden));if(!form.hidden)offerAlertForm(x,form,bell);};
+  actions.append(hist,bell,prodFavButton(x),makeShareButton(x,false,{cache:x.cache,ao_vivo:x.ao_vivo&&catalogFresh(x)}));
+  var buy=el("a","action-note",a?(a.hitAt?"Alvo atingido":"Alvo "+brl(a.cents/100)):"Ver na loja ↗");buy.href=dest.link;buy.target="_blank";buy.rel="noopener noreferrer";buy.setAttribute("aria-label","Ver oferta na loja");track(buy);actions.appendChild(buy);
+  article.append(actions,details,form);return article;
+}
+
 function draw() {
   try{
   var ord=$("ford").value,itens=matchResults(resultFilters,$("result-q").value);
@@ -1177,52 +1484,20 @@ function draw() {
   $("result-count").textContent=itens.length+(itens.length===1?" resultado":" resultados");
   renderActiveResults();
   var av = $("aviso"); av.innerHTML = "";
-  if(all.length)av.appendChild(el("div","meta","Preços consultados na web. Frete e estoque não verificados; confirme na loja."));
-  if (last.aviso) av.appendChild(el("div", "warn", last.aviso));
-  if(last.cache===true&&!last.aviso)av.appendChild(el("div","warn","Preços de consulta anterior. Confirme na loja."));
-  if (last.ao_vivo !== true && last.cache !== true) av.appendChild(el("div", "warn", "Valores estimados, não confirmados em tempo real. Confira o preço na loja antes de comprar."));
+  if(all.length)av.appendChild(el("div","meta","Preços consultados na web e sujeitos a alteração. Frete e estoque não verificados; confirme na loja."));
+  if(itens.some(function(x){return !catalogFresh(x);}))av.appendChild(el("div","warn","Consultas anteriores fora da validade do cache podem estar desatualizadas."));
   var res = $("res"); res.innerHTML = "";
-  if (!itens.length) { res.appendChild(el("div", "msg", all.length ? "Nenhum preço com esses filtros. Ajuste ou limpe os filtros." : "Nenhum preço validado nesta pesquisa.")); return; }
-  var maxpu = 0, minpu = Infinity;
-  itens.forEach(function (x) { if (x.pu > maxpu) maxpu = x.pu; if (x.pu < minpu) minpu = x.pu; });
-  if (itens.length > 1 && (maxpu - minpu) * 100 >= 0.01) {
-    var eco = el("div", "eco"); eco.appendChild(el("span", "coinb", "R$"));
-    eco.appendChild(el("span", "", "Diferença potencial de " + brl((maxpu - minpu) * 100) + " a cada 100 fraldas entre os resultados exibidos."));
-    res.appendChild(eco);
-  }
-  itens.forEach(function (x, i) {
-    var destino = ofertaDestino(x), link = destino.link, kind = destino.kind;
-    var c = el("a", "card" + (i === 0 ? " best" : "")); c.href = link; c.target = "_blank"; c.rel = "noopener noreferrer";
-    var tracking = engTrack, ofertaId = tracking && tracking.ids.get(x);
-    if (ofertaId) {
-      c.addEventListener("click", function(){ registrarCliqueEng(tracking,ofertaId); });
-      c.addEventListener("auxclick", function(e){ if(e.button === 1) registrarCliqueEng(tracking,ofertaId); });
-    }
-    var it = el("div", "item"), l = el("div");
-    var n = el("div", "name"); n.appendChild(el("span", "rank", (i + 1) + "º")); n.appendChild(document.createTextNode((x.marca || "") + " " + (x.produto || "")));
-    var m = el("div", "meta", [x.loja, x.tamanho, x.unidades + " un."].filter(Boolean).join(" · "));
-    if (x.gratis) m.appendChild(el("span", "tag", "frete grátis"));
-    l.appendChild(n); l.appendChild(m);
-    if (x.observacao) l.appendChild(el("div", "meta", x.observacao));
-    var fi = [];
-    if (x.fv !== null && !x.gratis) fi.push("frete ~" + brl(x.fv));
-    if (typeof x.prazo_dias === "number" && x.prazo_dias > 0) fi.push("prazo ~" + x.prazo_dias + (x.prazo_dias === 1 ? " dia útil" : " dias úteis"));
-    if (fi.length) l.appendChild(el("div", "meta", fi.join(" · ")));
-    l.appendChild(el("div", "go", kind === "direct" ? "Ver na loja ↗" : kind === "store" ? "Buscar no site da loja ↗" : "Buscar no Google ↗"));
-    var p = el("div", "price"); p.appendChild(el("b", "", brl(x.pu))); p.appendChild(el("div", "meta", "por fralda")); p.appendChild(el("div", "meta", "pacote " + brl(x.preco_total)));
-    if (x.pt !== null && !x.gratis && x.fv > 0) p.appendChild(el("div", "meta", "com frete " + brl(x.pt) + "/un."));
-    it.appendChild(l); it.appendChild(p); c.appendChild(it);
-    if (i === 0) c.insertBefore(el("div", "badge", ord === "total" ? "Menor preço do pacote" : "Menor preço por fralda"), it);
-    var sv = maxpu > 0 ? Math.round((maxpu - x.pu) / maxpu * 100) : 0;
-    if (itens.length > 1 && sv > 0) {
-      var ind = el("div", "ind"), f2 = document.createElement("i"); f2.style.width = Math.max(sv, 4) + "%"; ind.appendChild(f2);
-      c.appendChild(ind); c.appendChild(el("div", "meta", sv + "% mais barata que a mais cara"));
-    }
-    if(shareAllowed()){
-      // O botão é irmão do link de compra: compartilhar não aciona o link nem sua telemetria.
-      var wrap=el("article","share-real-wrap");wrap.appendChild(c);wrap.appendChild(makeShareButton(x,false,last));res.appendChild(wrap);
-    }else res.appendChild(c);
+  if (!itens.length) { res.appendChild(el("div", "msg", catalogBusy?"Carregando ofertas consultadas…":all.length?"Nenhuma oferta com esses filtros. Ajuste a seleção ou consulte novos preços.":"Nenhuma oferta recente disponível. Escolha tamanho e tipo e toque em Atualizar preços.")); return; }
+  var fresh=itens.filter(catalogFresh),comparable=itens.every(function(x){return catalogFresh(x)&&x.tamanho===itens[0].tamanho&&x.tipo===itens[0].tipo;});
+  itens.forEach(function(x,i){
+    res.appendChild(offerCard(x,i,itens.length,ord));
   });
+  // Keep recommendations, but let the actual offers occupy the first screen.
+  prodRecommend(fresh,res);
+  if(comparable&&itens.length>1){
+    var minpu=Math.min.apply(null,itens.map(function(x){return x.pu;})),maxpu=Math.max.apply(null,itens.map(function(x){return x.pu;}));
+    if((maxpu-minpu)*100>=.01){var eco=el("div","eco");eco.append(el("span","coinb","R$"),el("span","","Diferença potencial de "+brl((maxpu-minpu)*100)+" a cada 100 fraldas entre os resultados exibidos."));res.appendChild(eco);}
+  }
   }finally{if(tourActive&&!tourNavigating)tourHighlight(false);}
 }
 /* Referências gerais dos fabricantes; não equivalem às medidas de cada SKU. */
@@ -1244,10 +1519,10 @@ function guideRecommendation(weight){
 }
 function renderSizeChips(){
   var out=$("size-chips");out.replaceChildren();
-  CAT_SIZES.forEach(function(size){
-    var b=el("button","cat-chip",size);b.type="button";
+  [""].concat(CAT_SIZES).forEach(function(size){
+    var label=size||"Todos",b=el("button","cat-chip",label);b.type="button";
     b.setAttribute("aria-pressed",String($("tam").value===size));
-    b.onclick=function(){ $("tam").value=size;renderSizeChips();var next=Array.from(out.children).find(function(n){return n.textContent===size;});if(next)next.focus(); };
+    b.onclick=function(){ $("tam").value=size;renderSizeChips();draw();var next=Array.from(out.children).find(function(n){return n.textContent===label;});if(next)next.focus(); };
     out.appendChild(b);
   });
 }
@@ -1262,7 +1537,7 @@ function renderSizeGuide(){
     var chips=el("div","guide-sizes");
     rec.sizes.forEach(function(size){
       var b=el("button","guide-size",size);b.type="button";b.setAttribute("aria-label","Selecionar tamanho "+size);
-      b.onclick=function(){if(!currentUserId||!$("size-guide").open)return;$("tam").value=size;closeSizeGuide();renderSizeChips();$("guide-open").focus();};chips.appendChild(b);
+      b.onclick=function(){if(!currentUserId||!$("size-guide").open)return;$("tam").value=size;closeSizeGuide();renderSizeChips();draw();$("guide-open").focus();};chips.appendChild(b);
     });out.appendChild(chips);
   }else{out.appendChild(el("p","meta","Nenhum tamanho disponível na busca para esta faixa. Consulte a tabela de cada modelo."));}
   rec.references.forEach(function(r){var line=el("div","guide-reference");line.append(el("strong","",r.name),el("span","",r.sizes.length?r.sizes.join(" · "):"Sem correspondência nesta tabela"));out.appendChild(line);});
@@ -1280,10 +1555,10 @@ function normResult(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u
 function emptyResultFilters(){return {brands:[],stores:[],min:null,max:null,units:null,total:null};}
 function copyResultFilters(f){return Object.assign({},f,{brands:f.brands.slice(),stores:f.stores.slice()});}
 function matchResults(f,q){
-  var words=normResult(q).split(/\s+/).filter(Boolean);
+  var words=normResult(q).split(/\s+/).filter(Boolean),size=$("tam").value,tipo=$("tipo").value,brand=f.brands.length?"":normResult($("marca").value);
   return all.filter(function(x){
-    var hay=normResult([x.produto,x.marca,x.loja,x.tamanho].join(" ")),cents=Math.round(x.pu*100);
-    return (!f.brands.length||f.brands.includes(normResult(x.marca)))&&(!f.stores.length||f.stores.includes(normResult(x.loja)))&&words.every(function(w){return w.length===1?hay.split(/[^a-z0-9]+/).includes(w):hay.includes(w);})&&(f.min===null||cents>=Math.round(f.min*100))&&(f.max===null||cents<=Math.round(f.max*100))&&(f.units===null||x.unidades>=f.units)&&(f.total===null||x.preco_total<=f.total);
+    var hay=normResult([x.produto,x.marca,x.loja,x.tamanho,x.tipo].join(" ")),cents=Math.round(x.pu*100);
+    return Date.parse(x.atualizado_em)>=Date.now()-CATALOG_AGE&&(!size||x.tamanho===size)&&(!tipo||x.tipo===tipo)&&(!brand||normResult(x.marca)===brand)&&(!f.brands.length||f.brands.includes(normResult(x.marca)))&&(!f.stores.length||f.stores.includes(normResult(x.loja)))&&words.every(function(w){return w.length===1?hay.split(/[^a-z0-9]+/).includes(w):hay.includes(w);})&&(f.min===null||cents>=Math.round(f.min*100))&&(f.max===null||cents<=Math.round(f.max*100))&&(f.units===null||x.unidades>=f.units)&&(f.total===null||x.preco_total<=f.total);
   });
 }
 function resultOptions(prop){
@@ -1341,11 +1616,11 @@ $("result-filter-open").onclick=function(){if(!currentUserId||!all.length||searc
 $("filter-close").onclick=closeFilterPanel;
 $("filter-panel").addEventListener("cancel",function(){resultDraft=null;});
 $("filter-clear").onclick=function(){if(resultDraft){resultDraft=emptyResultFilters();renderResultDraft();}};
-$("filter-apply").onclick=function(){if(!resultDraft)return;previewResultFilters();if(this.disabled)return;resultFilters=copyResultFilters(resultDraft);closeFilterPanel();draw();$("result-filter-open").focus();};
+$("filter-apply").onclick=function(){if(!resultDraft)return;previewResultFilters();if(this.disabled)return;resultFilters=copyResultFilters(resultDraft);if(resultFilters.brands.length)$("marca").value="";closeFilterPanel();draw();$("result-filter-open").focus();};
 Object.values(RESULT_FIELDS).forEach(function(id){$(id).addEventListener("input",previewResultFilters);});
 $("result-q").addEventListener("input",draw);
 $("ford").addEventListener("change",draw);
-$("result-clear").onclick=function(){resetResultFilters();draw();};
+$("result-clear").onclick=function(){resetResultFilters();$("tam").value="";$("tipo").value="";$("marca").value="";renderSizeChips();draw();};
 
 /* ---------- histórico ---------- */
 function fdate(s) { var p = String(s || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
@@ -1353,8 +1628,12 @@ function today() { var t = new Date(); return t.getFullYear() + "-" + String(t.g
 function showTab(t) {
   if(tourActive&&!tourNavigating)tourFinish(false,false);
   shareClose(false);closeFilterPanel();closeSizeGuide();
-  t=t==="hist"?"hist":"busca";
-  ["busca","hist"].forEach(function(v){$("v-"+v).style.display=v===t?"block":"none";$("n-"+v).className="tab"+(v===t?" on":"");$("n-"+v).setAttribute("aria-pressed",String(v===t));});
+  t=["hist","econ","stock","fav","notice"].includes(t)?t:"busca";
+  ["busca","hist","econ","stock","fav","notice"].forEach(function(v){$("v-"+v).style.display=v===t?"block":"none";$("n-"+v).className="tab"+(v===t?" on":"");$("n-"+v).setAttribute("aria-pressed",String(v===t));});
+  if(t==="econ")loadEconomy();
+  if(t==="stock")prodStockRender();
+  if(t==="fav")prodFavRender();
+  if(t==="notice")prodNoticeRender();
   if(t==="hist"){if(!$("h-data").value)$("h-data").value=today();renderHist();}
 }
 $("n-busca").onclick=function(){showTab("busca");};
@@ -1409,6 +1688,164 @@ $("h-add").onclick = function () { run(this, async function () {
   m.textContent = "Compra salva."; m.style.color = "var(--ac)"; renderHist();
 }); };
 
+/* V3.0 — resumo somente de compras registradas; projeções de referência explícita. */
+function econDateValid(value){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));
+  if(!m)return false;
+  var y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),dt=new Date(Date.UTC(y,mo-1,d));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d;
+}
+function econMoneyCents(raw){
+  var v=String(raw==null?"":raw).trim();
+  if(!/^\d{1,5}(?:[,.]\d{1,2})?$/.test(v))return null;
+  var n=Math.round(Number(v.replace(",","."))*100);
+  return Number.isSafeInteger(n)&&n>0?n:null;
+}
+function econDailyUnits(raw){
+  var v=String(raw==null?"":raw).trim();
+  if(!/^\d{1,3}$/.test(v))return null;
+  var n=Number(v);return n>0&&n<=100?n:null;
+}
+function econNormalize(rows,limitDate){
+  return rows.reduce(function(out,r){
+    if(!r||typeof r!=="object")return out;
+    var data=String(r.data||"").slice(0,10),un=Number(r.un),price=Number(r.preco);
+    var cents=Math.round(price*100);
+    if(econDateValid(data)&&data<=limitDate&&Number.isSafeInteger(un)&&un>0&&Number.isFinite(price)&&price>0&&Number.isSafeInteger(cents)&&cents>0)out.push({data:data,un:un,cents:cents});
+    return out;
+  },[]);
+}
+function econSummarize(rows,month){
+  var selected=month?rows.filter(function(r){return r.data.slice(0,7)===month;}):rows;
+  return selected.reduce(function(a,r){a.cents+=r.cents;a.units+=r.un;a.count++;return a;},{cents:0,units:0,count:0});
+}
+function econPreviousMonth(key,back){
+  var parts=key.split("-"),n=Number(parts[0])*12+Number(parts[1])-1-back;
+  return String(Math.floor(n/12)).padStart(4,"0")+"-"+String(n%12+1).padStart(2,"0");
+}
+function econMonthLabel(key,short){
+  var p=key.split("-"),names=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  return names[Number(p[1])-1]+"/"+(short?p[0].slice(2):p[0]);
+}
+function econProjection(daily,reference,target){
+  if(daily===null||reference===null||target===null)return null;
+  return {units30:daily*30,units365:daily*365,ref30:daily*30*reference,new30:daily*30*target,delta30:daily*30*(reference-target),ref365:daily*365*reference,new365:daily*365*target,delta365:daily*365*(reference-target)};
+}
+function econCompare(summary,ref){
+  if(ref===null||!summary.units)return null;
+  return {refCents:summary.units*ref,actualCents:summary.cents,delta:summary.units*ref-summary.cents};
+}
+function econCash(cents){return brl(cents/100);}
+function econQuantity(n){return n.toLocaleString("pt-BR");}
+function econRow(label,value){
+  var row=el("div","econ-compare-row");row.append(el("span","",label),el("strong","",value));return row;
+}
+function econMetric(label,value){
+  var m=el("div","econ-metric");m.append(el("span","",label),el("strong","",value));return m;
+}
+function resetEconomy(){
+  econGeneration++;econLoading=false;econRows=null;econMonth=null;
+  ["econ-daily","econ-reference","econ-target"].forEach(function(id){$(id).value="";});
+  ["econ-month","econ-dashboard","econ-status","econ-projection","econ-history-compare"].forEach(function(id){$(id).replaceChildren();});
+  $("econ-month").disabled=true;$("econ-refresh").disabled=false;
+}
+function renderEconomyCalculator(){
+  var daily=econDailyUnits($("econ-daily").value),reference=econMoneyCents($("econ-reference").value),target=econMoneyCents($("econ-target").value);
+  var out=$("econ-projection"),hist=$("econ-history-compare");out.replaceChildren();hist.replaceChildren();
+  var p=econProjection(daily,reference,target);
+  if(!p)out.appendChild(el("p","meta","Preencha consumo de 1 a 100 fraldas/dia e os dois preços positivos (até 2 casas decimais)."));
+  if(p){
+    var favorable=p.delta30>=0,box=el("div","econ-out"+(favorable?"":" negative"));
+    box.append(el("div","meta",p.delta30>0?"Economia mensal estimada":p.delta30<0?"Aumento mensal estimado":"Sem diferença estimada"),el("div","econ-big",econCash(Math.abs(p.delta30))),el("p","meta",econQuantity(p.units30)+" fraldas em 30 dias"),econRow("Gasto habitual/mês",econCash(p.ref30)),econRow("Gasto novo/mês",econCash(p.new30)),econRow(p.delta365<0?"Aumento anual estimado":"Economia anual estimada",econCash(Math.abs(p.delta365))),econRow("Gasto novo/ano",econCash(p.new365)),el("p","meta","Projeção de 30 e 365 dias, supondo consumo e preços constantes. Não inclui frete separado."));
+    out.appendChild(box);
+  }
+  if(econRows!==null&&reference!==null){
+    var all=econSummarize(econRows,null),comp=econCompare(all,reference);
+    if(comp){
+      hist.appendChild(el("h3","","Comparação de todas as compras"));
+      hist.append(econRow("Total registrado",econCash(comp.actualCents)),econRow("Ao preço habitual informado",econCash(comp.refCents)),econRow(comp.delta>=0?"Diferença hipotética a favor":"Diferença hipotética acima",econCash(Math.abs(comp.delta))),el("p","meta","Referência: "+econCash(reference)+"/un. × "+econQuantity(all.units)+" fraldas. Comparação hipotética, não economia efetivamente comprovada; considere marcas, tamanhos e condições diferentes."));
+    }
+  }
+}
+function renderEconomyDashboard(){
+  var out=$("econ-dashboard");out.replaceChildren();
+  if(econRows===null){renderEconomyCalculator();return;}
+  var m=econMonth||today().slice(0,7),summary=econSummarize(econRows,m);
+  var cards=el("div","econ-metrics");
+  cards.append(econMetric("Gasto no mês",econCash(summary.cents)),econMetric("Fraldas",econQuantity(summary.units)),econMetric("Média/unidade",summary.units?econCash(summary.cents/summary.units):"—"));out.appendChild(cards);
+  out.appendChild(el("p","meta",summary.count?summary.count+(summary.count===1?" compra registrada":" compras registradas")+" · média ponderada pelo número de fraldas.":"Nenhuma compra registrada neste mês."));
+  var months=Array.from({length:6},function(_,i){return econPreviousMonth(m,5-i);}),series=months.map(function(key){return {key:key,cents:econSummarize(econRows,key).cents};});
+  var max=Math.max.apply(null,series.map(function(p){return p.cents;})),chart=el("div","econ-months");
+  chart.setAttribute("role","list");chart.setAttribute("aria-label","Gastos registrados nos seis meses até "+econMonthLabel(m,false));
+  out.appendChild(el("h3","","Evolução dos gastos · 6 meses"));
+  series.forEach(function(p){
+    var row=el("div","econ-bar-row"+(p.key===m?" selected":"")),track=el("div","econ-bar-track"),bar=el("div","econ-bar-fill");
+    row.setAttribute("role","listitem");track.setAttribute("aria-hidden","true");bar.style.width=(max>0?p.cents/max*100:0)+"%";
+    track.appendChild(bar);row.append(el("span","",econMonthLabel(p.key,true)),track,el("b","",econCash(p.cents)));chart.appendChild(row);
+  });out.appendChild(chart);
+  out.appendChild(el("p","meta","Somente compras registradas no histórico; zero indica ausência de gasto registrado, não necessariamente ausência de consumo."));
+  renderEconomyCalculator();
+}
+async function loadEconomy(){
+  if(engAmbiente!=="producao"||!currentUserId)return;
+  var ep=sessionEpoch,uid=currentUserId,g=++econGeneration;econLoading=true;econRows=null;
+  $("econ-month").disabled=true;$("econ-refresh").disabled=true;
+  $("econ-status").textContent="Consultando compras registradas…";renderEconomyDashboard();
+  try{
+    // Mesma tabela e sessão autenticada usadas pelo Histórico; leitura apenas dos campos necessários.
+    var raw=[],size=500,complete=false,limitDate=today();
+    for(var page=0;page<20;page++){
+      var r=await sb.from("compras").select("id,data,un,preco").lte("data",limitDate).order("data",{ascending:true}).order("id",{ascending:true}).range(page*size,(page+1)*size-1);
+      if(!mesmaSessao(ep,uid)||g!==econGeneration)return;
+      if(r.error||!Array.isArray(r.data))throw Error("compras");
+      raw=raw.concat(r.data);
+      if(r.data.length<size){complete=true;break;}
+    }
+    if(!complete)throw Error("limit");
+    econRows=econNormalize(raw,limitDate);
+    var now=limitDate.slice(0,7),recent=Array.from({length:12},function(_,i){return econPreviousMonth(now,i);}),months=Array.from(new Set(recent.concat(econRows.map(function(p){return p.data.slice(0,7);}))))
+      .sort().reverse();
+    if(!econMonth||!months.includes(econMonth))econMonth=now;
+    var selector=$("econ-month");selector.replaceChildren();
+    months.forEach(function(m){var opt=el("option","",econMonthLabel(m,false));opt.value=m;selector.appendChild(opt);});selector.value=econMonth;selector.disabled=false;
+    var ignored=raw.length-econRows.length;
+    $("econ-status").textContent=ignored?ignored+" registro(s) inválido(s) não incluído(s).":"";
+    renderEconomyDashboard();
+  }catch(e){
+    if(!mesmaSessao(ep,uid)||g!==econGeneration)return;
+    econRows=null;
+    $("econ-status").textContent=e.message==="limit"?"Histórico muito extenso para calcular o total com segurança.":"Não foi possível carregar as compras. Tente atualizar.";
+    renderEconomyDashboard();
+  }finally{if(mesmaSessao(ep,uid)&&g===econGeneration){econLoading=false;$("econ-refresh").disabled=false;}}
+}
+$("n-econ").onclick=function(){showTab("econ");};
+$("econ-refresh").onclick=function(){loadEconomy();};
+$("econ-month").onchange=function(){econMonth=this.value;renderEconomyDashboard();};
+["econ-daily","econ-reference","econ-target"].forEach(function(id){$(id).addEventListener("input",renderEconomyCalculator);});
+var prodStockSizes=["RN","P","M","G","XG","XXG"];
+function prodStockKey(){if(!currentUserId)throw Error("sessao");return "poupa-fralda-producao-stock-v39:"+encodeURIComponent(currentUserId);}
+function prodStockRead(){var raw=localStorage.getItem(prodStockKey());if(!raw)return {profiles:[{id:"casa",label:"Casa",entries:{}}]};var d=JSON.parse(raw);if(!d||!Array.isArray(d.profiles)||!d.profiles.length||d.profiles.some(function(p){return !p||typeof p.id!=="string"||typeof p.label!=="string"||!p.entries||typeof p.entries!=="object";}))throw Error("estoque");return d;}
+function prodStockWrite(d){localStorage.setItem(prodStockKey(),JSON.stringify(d));}
+function prodStockRender(){var out=$("stock-list");out.replaceChildren();try{var d=prodStockRead(),sel=$("stock-profile"),prev=sel.value;sel.replaceChildren();d.profiles.forEach(function(p){var o=el("option","",p.label);o.value=p.id;sel.appendChild(o);});if(d.profiles.some(function(p){return p.id===prev;}))sel.value=prev;var p=d.profiles.find(function(p){return p.id===sel.value;}),h=Number($("stock-days").value);prodStockSizes.forEach(function(size){var e=p.entries[size];if(!e)return;var elapsed=Math.max(0,Math.floor((Date.parse(today()+"T00:00:00Z")-Date.parse(e.date+"T00:00:00Z"))/86400000)),remaining=Math.max(0,e.qty-e.daily*elapsed),days=e.daily?remaining/e.daily:null,need=Math.max(0,e.daily*h-remaining);out.appendChild(el("p","",size+" · "+remaining+" un. estimadas · "+(days===null?"sem consumo previsto":days.toFixed(1)+" dias"+(days<=e.limit?" · Repor em breve":""))+" · Comprar "+need+" un. para "+h+" dias"));});if(!out.children.length)out.appendChild(el("p","meta","Nenhuma contagem registrada."));}catch(e){$("stock-status").textContent="Não foi possível acessar o estoque local.";}}
+$("stock-add").onclick=function(){try{var d=prodStockRead(),label=$("stock-name").value.trim();if(!label||label.length>40||d.profiles.length>=9)throw Error();var id=crypto.randomUUID();d.profiles.push({id:id,label:label,entries:{}});prodStockWrite(d);$("stock-name").value="";prodStockRender();$("stock-profile").value=id;prodStockRender();}catch(e){$("stock-status").textContent="Não foi possível adicionar o perfil.";}}; 
+$("stock-save").onclick=function(){try{var d=prodStockRead(),p=d.profiles.find(function(p){return p.id===$("stock-profile").value;}),size=$("stock-size").value,v=["stock-qty","stock-daily","stock-limit"].map(function(id){return $(id).value.trim();});if(!p||!prodStockSizes.includes(size)||v.some(function(x){return !/^\d+$/.test(x);}))throw Error();var q=Number(v[0]),c=Number(v[1]),t=Number(v[2]);if(q>100000||c>100||t<1||t>30)throw Error();p.entries[size]={qty:q,daily:c,limit:t,date:today()};prodStockWrite(d);$("stock-status").textContent="Contagem salva.";prodStockRender();}catch(e){$("stock-status").textContent="Confira os valores ou o armazenamento local.";}}; 
+$("stock-profile").onchange=prodStockRender;$("stock-days").onchange=prodStockRender;$("n-stock").onclick=function(){showTab("stock");};
+function prodStockReset(){["stock-profile","stock-list","stock-status"].forEach(function(id){$(id).replaceChildren();});["stock-name","stock-qty","stock-daily"].forEach(function(id){$(id).value="";});$("stock-limit").value="3";}
+function prodFavKey(){if(!currentUserId)throw Error("sessao");return "poupa-fralda-producao-fav-v39:"+encodeURIComponent(currentUserId);}
+function prodFavRead(){var d=JSON.parse(localStorage.getItem(prodFavKey())||"[]");if(!Array.isArray(d)||d.some(function(x){return !x||typeof x.key!=="string"||typeof x.label!=="string";}))throw Error("favoritos");return d;}
+function prodFavWrite(d){localStorage.setItem(prodFavKey(),JSON.stringify(d));}
+function prodFavItem(x){var fields=[x.marca,x.produto,x.tamanho].map(function(v){return String(v||"").trim().slice(0,200);});return {key:JSON.stringify(fields.map(function(v){return v.toLowerCase();})),label:fields.filter(Boolean).join(" · ")};}
+function prodFavButton(x){var item=prodFavItem(x),b=offerIconButton("heart","Salvar favorito");function refresh(){try{var on=prodFavRead().some(function(f){return f.key===item.key;});b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Remover favorito":"Salvar favorito");b.title=on?"Remover favorito":"Salvar favorito";}catch(e){b.disabled=true;}}b.onclick=function(){try{var d=prodFavRead(),i=d.findIndex(function(f){return f.key===item.key;});if(i>=0)d.splice(i,1);else{if(d.length>=100)throw Error();d.push(item);}prodFavWrite(d);refresh();}catch(e){b.setAttribute("aria-label","Erro ao salvar favorito");b.title="Erro ao salvar favorito";}};refresh();return b;}
+function prodFavRender(){var out=$("fav-list");out.replaceChildren();try{var d=prodFavRead();if(!d.length)out.appendChild(el("p","meta","Nenhum favorito salvo."));d.forEach(function(f){var row=el("div","card"),b=el("button","outline","Remover");b.type="button";b.onclick=function(){try{prodFavWrite(prodFavRead().filter(function(x){return x.key!==f.key;}));prodFavRender();}catch(e){$("fav-status").textContent="Não foi possível remover.";}};row.append(el("p","",f.label),b);out.appendChild(row);});}catch(e){$("fav-status").textContent="Favoritos locais indisponíveis.";}}
+$("n-fav").onclick=function(){showTab("fav");};
+function prodRecommend(items,out){if(!items.length)return;var groups=new Map();items.forEach(function(x){var k=prodFavItem(x).key+"|"+x.tipo;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});var best=null;groups.forEach(function(g){if(g.length<2)return;var sorted=g.slice().sort(function(a,b){return a.pu-b.pu;});var delta=sorted[sorted.length-1].pu-sorted[0].pu;if(delta>0&&(!best||delta>best.delta))best={x:sorted[0],delta:delta};});if(!best)return;var card=el("div","card");card.append(el("strong","","Oportunidade nas ofertas consultadas"),el("p","",prodFavItem(best.x).label+" · "+best.x.loja+" · "+brl(best.x.pu)+"/un."),el("p","meta","Diferença de "+brl(best.delta*100)+" a cada 100 unidades frente à oferta mais cara do mesmo produto e tamanho, entre as consultas recentes. Frete e estoque não confirmados."));out.appendChild(card);}
+function prodNoticeRender(){offerNoticeRender();var out=$("notice-list");out.replaceChildren();try{var d=prodStockRead(),count=0;d.profiles.forEach(function(p){prodStockSizes.forEach(function(size){var e=p.entries[size];if(!e||!Number.isFinite(e.daily)||e.daily<=0||!Number.isFinite(e.qty)||!Number.isFinite(e.limit))return;var elapsed=Math.max(0,Math.floor((Date.parse(today()+"T00:00:00Z")-Date.parse(e.date+"T00:00:00Z"))/86400000)),remaining=Math.max(0,e.qty-e.daily*elapsed),days=remaining/e.daily;if(!Number.isFinite(days)||days>e.limit)return;count++;var row=el("div","card"),b=el("button","outline","Revisar estoque");b.type="button";b.onclick=function(){showTab("stock");$("stock-profile").value=p.id;prodStockRender();};row.append(el("strong","",p.label+" · "+size),el("p","",remaining+" fraldas estimadas · "+days.toFixed(1)+" dias restantes"),b);out.appendChild(row);});});if(!count)out.appendChild(el("p","meta","Nenhuma reposição urgente estimada. Mantenha suas contagens atualizadas."));}catch(e){out.appendChild(el("p","warn","Não foi possível consultar o estoque local."));}}
+$("n-notice").onclick=function(){showTab("notice");};
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&currentUserId&&$("v-notice").style.display==="block")prodNoticeRender();});
+var prodSyncTable="poupa_sync_producao_v39",prodSyncBusy=false;
+function prodSyncValid(d){return d&&d.schema===1&&d.stock&&Array.isArray(d.stock.profiles)&&d.stock.profiles.length>=1&&d.stock.profiles.length<=9&&d.stock.profiles.every(function(p){return p&&typeof p.id==="string"&&typeof p.label==="string"&&p.label.length<=40&&p.entries&&typeof p.entries==="object"&&Object.keys(p.entries).every(function(k){var e=p.entries[k];return prodStockSizes.includes(k)&&e&&Number.isInteger(e.qty)&&e.qty>=0&&e.qty<=100000&&Number.isInteger(e.daily)&&e.daily>=0&&e.daily<=100&&Number.isInteger(e.limit)&&e.limit>=1&&e.limit<=30&&typeof e.date==="string"&&Number.isFinite(Date.parse(e.date));});})&&Array.isArray(d.favorites)&&d.favorites.length<=100&&d.favorites.every(function(f){return f&&typeof f.key==="string"&&typeof f.label==="string"&&f.key.length<=1500&&f.label.length<=650;});}
+async function prodSyncAction(mode){if(prodSyncBusy||!currentUserId)return;var uid=currentUserId,st=$("sync-status"),ids=["sync-save","sync-restore","sync-delete"];prodSyncBusy=true;ids.forEach(function(id){$(id).disabled=true;});st.textContent="Consultando nuvem...";try{var r=await sb.from(prodSyncTable).select("version_token,payload,updated_at").eq("user_id",uid).maybeSingle();if(r.error)throw r.error;if(currentUserId!==uid)return;var old=r.data;if(mode==="save"){var payload={schema:1,stock:prodStockRead(),favorites:prodFavRead()};if(!prodSyncValid(payload))throw Error("dados inválidos");if(!confirm(old?"Substituir a cópia existente na nuvem?":"Enviar estoque, perfis e favoritos para sua conta na nuvem?")){st.textContent="Cancelado.";return;}var row={user_id:uid,version_token:crypto.randomUUID(),payload:payload,updated_at:new Date().toISOString()};var q=old?sb.from(prodSyncTable).update(row).eq("user_id",uid).eq("version_token",old.version_token):sb.from(prodSyncTable).insert(row);var w=await q.select("version_token").single();if(w.error||!w.data)throw Error("conflito");if(currentUserId===uid)st.textContent="Cópia salva na nuvem.";}else if(!old){st.textContent="Nenhuma cópia encontrada.";}else if(mode==="restore"){if(!prodSyncValid(old.payload))throw Error("cópia inválida");if(!confirm("Substituir estoque, perfis e favoritos deste aparelho pela cópia da nuvem?")){st.textContent="Cancelado.";return;}if(currentUserId!==uid)return;var sk=prodStockKey(),fk=prodFavKey(),a=localStorage.getItem(sk),b=localStorage.getItem(fk);try{prodStockWrite(old.payload.stock);prodFavWrite(old.payload.favorites);}catch(e){if(a===null)localStorage.removeItem(sk);else localStorage.setItem(sk,a);if(b===null)localStorage.removeItem(fk);else localStorage.setItem(fk,b);throw e;}prodNoticeRender();st.textContent="Cópia restaurada.";}else if(mode==="delete"){if(!confirm("Excluir a cópia na nuvem? Os dados deste aparelho serão mantidos.")){st.textContent="Cancelado.";return;}var z=await sb.from(prodSyncTable).delete().eq("user_id",uid).eq("version_token",old.version_token).select("version_token").single();if(z.error||!z.data)throw Error("conflito");if(currentUserId===uid)st.textContent="Cópia excluída.";}}catch(e){if(currentUserId===uid)st.textContent="Não foi possível concluir. Confira a conexão e tente novamente.";}finally{prodSyncBusy=false;ids.forEach(function(id){$(id).disabled=false;});}}
+$("sync-save").onclick=function(){prodSyncAction("save");};$("sync-restore").onclick=function(){prodSyncAction("restore");};$("sync-delete").onclick=function(){prodSyncAction("delete");};
 /* ---------- início ---------- */
 if (sb) sb.auth.onAuthStateChange(function(event, session) {
   if (currentUserId && (event === "SIGNED_OUT" || (session && session.user && session.user.id !== currentUserId))) {
