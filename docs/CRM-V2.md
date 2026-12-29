@@ -16,3 +16,8 @@ Base auditada: admin.html (CRM V1.6) da branch main. A prévia independente admi
 - V2.5: auditoria, segurança, testes e relatórios. A publicação oficial requer autorização.
 ## Coordenação
 Trabalhar apenas em crm-v2, verificar as branches de desenvolvimento e integração e seus contratos antes de cada alteração. Não aplicar migrações sobre produção, não expor segredos ou dados pessoais, não utilizar serviços pagos. Dados indisponíveis são sinalizados, nunca inventados. Registrar alterações e testes neste arquivo.
+
+## Segunda rodada — prévia navegável
+- Criada demonstração offline independente para revisão visual, sem credenciais, rede, SDK externo ou dados reais. Cliente simulado e dados explicitamente fictícios; sintaxe, links/IDs, ausência de recursos externos e renderização dos módulos em DOM simulado aprovados. A demonstração é um arquivo separado disponibilizado ao proprietário, não uma página autenticada.
+- Inspecionado o workflow compartilhado Pages. A variante em crm-v2 permanece manual e adiciona /crm-v2/ ao pacote existente, sem alterar main nem teste-v2. Inclui comparação byte a byte dos arquivos oficiais, validação da prévia e execução dos testes já existentes. Não foi disparada; antes de publicar, atualizar a variante caso main tenha mudanças e confirmar autorização para republicar o pacote compartilhado. A URL prospectiva não está validada e não deve ser distribuída como ativa. Nenhuma alteração de configuração de Pages ou Supabase.
+- Validação visual real e login autorizado pendentes; teste de navegador local não disponível.
