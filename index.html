@@ -157,6 +157,7 @@ button.outline{background:var(--card);color:var(--ac);border:1px solid var(--ros
 .offer-actions button{width:auto;min-height:44px}
 .offer-history{border-top:1px solid var(--bd);padding-top:10px;margin-top:8px}
  #shopee-results .shopee-result-card{padding:12px;margin:8px 0;border-radius:12px;box-shadow:none}#shopee-results .shopee-result-card .offer-v27 .name{font-size:15px;line-height:1.25;margin:3px 0}#shopee-results .shopee-result-card .offer-v27 .offer-store{font-size:12px}#shopee-results .shopee-result-card .offer-v27 .unit-v27{font-size:21px;margin-top:2px}#shopee-results .shopee-result-card .offer-v27 .total-v27{font-size:12px;margin-top:0}#shopee-results .shopee-result-card .offer-history summary{min-height:28px;font-size:13px;padding-top:0}#shopee-results .shopee-result-card .shopee-time{font-size:11px;margin:4px 0 8px}#shopee-results .shopee-result-card .shopee-offer-link{display:block;text-align:center;border-radius:9px;padding:10px 8px;color:white;background:var(--ac);font-size:13px;font-weight:700;text-decoration:none}#shopee-photo-tools{margin-top:10px;font-size:13px;color:var(--mut)}#shopee-photo-tools summary{cursor:pointer}
+#shopee-v40 .shopee-fav-switch,#shopee-v40 .shopee-real-actions{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}#shopee-v40 .shopee-fav-switch button{flex:1;width:auto;font-size:13px;padding:8px;min-height:44px}#shopee-v40 .shopee-fav-switch button[aria-pressed=true],#shopee-v40 .shopee-real-actions button[aria-pressed=true]{background:var(--ac);color:white}#shopee-v40 .shopee-real-actions button{width:auto;flex:1;font-size:12px;min-height:44px;padding:7px}#shopee-v40 .shopee-target{font-size:13px;margin:8px 0}#shopee-v40 .shopee-target input{margin:4px 0}#shopee-v40 .shopee-target button{margin:4px 0;font-size:13px;min-height:44px}#shopee-v40 .shopee-target-hit{color:var(--coin);font-weight:700}
 .offer-history summary{cursor:pointer;font-weight:700;color:var(--tx);min-height:36px;padding-top:5px}
 .check-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px}
 .alert-form{margin-top:10px;padding:12px;background:var(--soft);border-radius:12px}
@@ -679,13 +680,14 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
 <section id="shopee-v40" class="card" aria-labelledby="shopee-title">
-<h2 id="shopee-title">Shopee · ofertas reais V4.2</h2>
+<h2 id="shopee-title">Shopee · ofertas reais V4.3</h2>
 <p class="meta">Homologação restrita à conta administradora. Consulta manual; preços e disponibilidade podem mudar. Frete não informado e links comissionados.</p>
 <label for="shopee-brand-query">Buscar na Shopee por marca</label><select id="shopee-brand-query"><option value="">Busca geral</option> <option>Babysec</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Personal</option><option>Cremer</option></select><p class="meta">Uma consulta por vez. As ofertas de marcas e páginas consultadas nesta sessão podem ser comparadas juntas.</p><label><input type="checkbox" id="shopee-photos"> Solicitar fotos reais</label><button id="shopee-load" type="button">Consultar ofertas reais</button><button id="shopee-more" type="button" class="outline" hidden>Carregar mais ofertas</button><button id="shopee-legacy" type="button" class="lnk">Alternativa V4.0 (busca geral sem fotos)</button>
 <details id="shopee-photo-tools"><summary>Diagnóstico de fotos (teste)</summary><p class="meta">Consulta isolada de uma imagem à API oficial; não altera suas ofertas.</p><button id="shopee-photo-test" type="button" class="outline">Testar campo de imagem</button><p id="shopee-photo-status" class="meta" role="status" aria-live="polite"></p></details>
-<p class="meta">Histórico de preços real neste aparelho, por conta e anúncio, a partir das consultas realizadas. Sem registro de preços anteriores.</p><button id="shopee-history-clear" type="button" class="lnk">Limpar histórico local Shopee</button><p id="shopee-history-status" class="meta" role="status" aria-live="polite"></p>
+<p class="meta">Histórico de preços real neste aparelho, por conta e anúncio, a partir das consultas realizadas. Sem registro de preços anteriores. Os favoritos salvos ficam disponíveis após uma consulta autorizada.</p><button id="shopee-history-clear" type="button" class="lnk">Limpar histórico local Shopee</button><p id="shopee-history-status" class="meta" role="status" aria-live="polite"></p>
 <p id="shopee-status" class="meta" role="status" aria-live="polite">Nenhuma consulta realizada nesta sessão.</p>
 <div id="shopee-filters" hidden>
+<div class="shopee-fav-switch" role="group" aria-label="Visualização Shopee"><button id="shopee-all" type="button" class="outline" aria-pressed="true">Ofertas consultadas</button><button id="shopee-fav" type="button" class="outline" aria-pressed="false">Favoritos Shopee (0)</button></div><p id="shopee-fav-status" class="meta" role="status" aria-live="polite"></p><p id="shopee-target-status" class="meta" role="status" aria-live="polite"></p>
 <div class="row"><div><label for="shopee-brand">Marca</label><select id="shopee-brand"><option value="">Todas</option></select></div><div><label for="shopee-size">Tamanho</label><select id="shopee-size"><option value="">Todos</option></select></div></div>
 <label for="shopee-query">Produto ou loja</label><input id="shopee-query" type="search" placeholder="Buscar ofertas Shopee" autocomplete="off">
 <div class="row"><div><label for="shopee-min">Preço/un. mínimo (R$)</label><input id="shopee-min" type="number" min="0" step=".01" inputmode="decimal"></div><div><label for="shopee-max">Preço/un. máximo (R$)</label><input id="shopee-max" type="number" min="0" step=".01" inputmode="decimal"></div></div>
@@ -1432,7 +1434,7 @@ $("h-del").onclick = async function () {
   if (!mesmaSessao(ep,uid)) return;
   armed = false; this.textContent = "Excluir minha conta e dados";
   if (r.error) { alert("Não foi possível excluir a conta."); return; }
-  var localCleared=clearStockForAccount(uid);var planCleared=clearPlanForAccount(uid);var favCleared=clearFavForAccount(uid),familyCleared=clearFamilyForAccount(uid);var shopeeCleared=shopeeHistoryClear(uid);localCleared=localCleared&&planCleared&&favCleared&&familyCleared&&shopeeCleared;
+  var localCleared=clearStockForAccount(uid);var planCleared=clearPlanForAccount(uid);var favCleared=clearFavForAccount(uid),familyCleared=clearFamilyForAccount(uid);var shopeeCleared=shopeeHistoryClear(uid);var shopeeFavCleared=shopeeFavoritesClear(uid);shopeeCleared=shopeeCleared&&shopeeFavCleared;localCleared=localCleared&&planCleared&&favCleared&&familyCleared&&shopeeCleared;
   resetSessao(null); await sb.auth.signOut(); show("login");
   msg(localCleared?"Conta e dados excluídos.":"Conta excluída. Não foi possível limpar todos os dados locais deste navegador.", localCleared);
 };
@@ -3227,7 +3229,91 @@ function shopeeHistoryRender(details,layout,x){
  var table=el("ul","meta");h.points.slice().reverse().forEach(function(p){table.appendChild(el("li","",formatDay(p.at)+" — "+brl(p.cents/100/x.quantidade)+"/un."));});panel.appendChild(table);details.appendChild(panel);
 }
 
+
+var shopeeFavoriteState=new Map(),shopeeFavoriteView=false,shopeeFavoriteReady=false,shopeeFavoriteWritable=false,shopeeTargetHits=new Set(),SHOPEE_FAVORITES_MAX=100;
+function shopeeFavoritesKey(uid){return "poupa-fralda:teste:shopee-real-favorites:v1:"+uid;}
+function shopeeFavoritesClear(uid){if(!uid)return true;try{localStorage.removeItem(shopeeFavoritesKey(uid));return true;}catch(e){return false;}}
+function shopeeFavoriteSnapshot(x){
+ if(!x||!Number.isSafeInteger(Math.round(x.total*100))||Math.round(x.total*100)>1000000000||typeof x.consultado_em!=="string"||!Number.isFinite(Date.parse(x.consultado_em))||Date.parse(x.consultado_em)>Date.now()+300000)return null;
+ var row=shopeeNormalize({nome:x.nome,marca:x.marca,tamanho:x.tamanho,quantidade:x.quantidade,moeda:"BRL",preco_centavos:Math.round(x.total*100),link_afiliado:x.link,imagem_url:x.imagem_url});
+ if(!row||shopeeHistoryIdentity(row).length>2500)return null;
+ row.consultado_em=x.consultado_em;return row;
+}
+function shopeeFavoritesRead(uid){
+ var map=new Map();
+ try{var raw=localStorage.getItem(shopeeFavoritesKey(uid));if(!raw)return {ok:true,map:map};
+  var obj=JSON.parse(raw);if(!obj||obj.version!==1||!Array.isArray(obj.list))return {ok:false,map:map};
+  obj.list.slice(0,SHOPEE_FAVORITES_MAX).forEach(function(e){var x=shopeeFavoriteSnapshot(e&&e.offer);if(!x)return;
+   var t=e.target;if(t!==null&&(!Number.isSafeInteger(t)||t<1||t>100000))return;
+   map.set(shopeeHistoryIdentity(x),{offer:x,target:t});});
+  return {ok:true,map:map};
+ }catch(e){return {ok:false,map:map};}
+}
+function shopeeFavoritesSave(map){
+ if(!shopeeFavoriteReady||!shopeeFavoriteWritable||engAmbiente!=="teste"||!currentUserId)return false;
+ try{localStorage.setItem(shopeeFavoritesKey(currentUserId),JSON.stringify({version:1,list:Array.from(map.values())}));shopeeFavoriteState=map;return true;}catch(e){return false;}
+}
+function shopeeTargetCents(raw){
+ var v=String(raw).trim();if(!v)return null;
+ if(!/^\d{1,4}(?:[,.]\d{1,2})?$/.test(v))return NaN;
+ var n=Math.round(Number(v.replace(",","."))*100);return n>=1&&n<=100000?n:NaN;
+}
+function shopeeTargetReached(x,target){return Number.isSafeInteger(target)&&target>0&&Math.round(x.total*100)<=target*x.quantidade;}
+function shopeeFavoritesRefresh(uid,batch,fresh){
+ if(engAmbiente!=="teste"||!uid||uid!==currentUserId)return;
+ var saved=shopeeFavoritesRead(uid);shopeeFavoriteReady=true;shopeeFavoriteWritable=saved.ok;shopeeFavoriteState=saved.map;shopeeTargetHits=new Set();
+ if(!saved.ok){$("shopee-fav-status").textContent="Favoritos locais indisponíveis neste aparelho.";return;}
+ var next=new Map(saved.map);
+ batch.forEach(function(x){var k=shopeeHistoryIdentity(x),old=next.get(k),row=shopeeFavoriteSnapshot(x);if(!old||!row||Date.parse(row.consultado_em)<Date.parse(old.offer.consultado_em))return;
+  next.set(k,{offer:row,target:old.target});
+  if(fresh&&shopeeTargetReached(row,old.target))shopeeTargetHits.add(k);
+ });
+ if(!shopeeFavoritesSave(next)){$("shopee-fav-status").textContent="Não foi possível salvar favoritos locais.";}else{$("shopee-fav-status").textContent="Favoritos e metas ficam nesta conta e neste aparelho.";}
+ $("shopee-target-status").textContent=shopeeTargetHits.size?shopeeTargetHits.size+" meta(s) atingida(s) nesta consulta. Confira os favoritos.":fresh?"Nenhuma meta atingida nesta consulta.":"Consulta anterior ou sem confirmação de atualização: metas não avaliadas.";
+}
+function shopeeFavoriteToggle(x){
+ if(!shopeeFavoriteReady||engAmbiente!=="teste"||!currentUserId)return;
+ var k=shopeeHistoryIdentity(x),next=new Map(shopeeFavoriteState),removed=next.has(k);
+ if(removed)next.delete(k);else{var row=shopeeFavoriteSnapshot(x);if(!row||next.size>=SHOPEE_FAVORITES_MAX){$("shopee-fav-status").textContent="Limite de 100 favoritos ou anúncio inválido.";return;}next.set(k,{offer:row,target:null});}
+ if(!shopeeFavoritesSave(next)){$("shopee-fav-status").textContent="Não foi possível salvar favoritos.";return;}
+ shopeeTargetHits.delete(k);$("shopee-target-status").textContent="Metas são avaliadas em novas consultas, sem avisos externos.";$("shopee-fav-status").textContent=removed?"Favorito e meta removidos.":"Oferta adicionada aos favoritos.";shopeeDraw();
+}
+function shopeeFavoriteTarget(k,raw){
+ var t=shopeeTargetCents(raw),old=shopeeFavoriteState.get(k);
+ if(!old||Number.isNaN(t)){$("shopee-fav-status").textContent="Digite uma meta válida em reais por unidade (0,01 a 1.000,00), ou deixe vazio para remover.";return;}
+ var next=new Map(shopeeFavoriteState);next.set(k,{offer:old.offer,target:t});
+ if(!shopeeFavoritesSave(next)){$("shopee-fav-status").textContent="Não foi possível salvar a meta.";return;}
+ shopeeTargetHits.delete(k);$("shopee-fav-status").textContent=t===null?"Meta removida.":"Meta salva. Será avaliada em uma nova consulta real deste anúncio.";shopeeDraw();
+}
+function shopeeShareMessage(x){
+ return ["POUPA FRALDA | Oferta Shopee",shareField(x.nome,300),"Tamanho "+x.tamanho+" · "+x.quantidade+" unidades",brl(x.unit)+"/un. · Pacote "+brl(x.total),"Preço consultado em "+new Date(x.consultado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}),"Confirme preço, frete e disponibilidade na loja. Link comissionado:",x.link].join("\n");
+}
+function shopeeShare(x,origin){
+ if(!shopeeFavoriteReady||!shareAllowed()||$("share-panel").open)return;
+ var row=shopeeFavoriteSnapshot(x);if(!row)return;
+ var message=shopeeShareMessage(row);shareClose(false);
+ shareSession={ep:sessionEpoch,uid:currentUserId,generation:shareGeneration,text:message};shareOrigin=origin||null;
+ $("share-preview").value=message;$("share-wa").href="https://wa.me/?text="+encodeURIComponent(message);
+ $("share-note").textContent="Oferta real com data da consulta e link comissionado. Confira o preço antes de compartilhar.";$("share-panel").showModal();
+}
+function shopeeFavoriteControls(card,x){
+ var k=shopeeHistoryIdentity(x),saved=shopeeFavoriteState.get(k),actions=el("div","shopee-real-actions");
+ var fav=el("button","outline",saved?"♥ Favorito":"♡ Favoritar");fav.type="button";fav.setAttribute("aria-pressed",String(!!saved));fav.disabled=!shopeeFavoriteWritable;fav.onclick=function(){shopeeFavoriteToggle(x);};
+ var share=el("button","outline","Compartilhar");share.type="button";share.onclick=function(){shopeeShare(x,share);};actions.append(fav,share);card.appendChild(actions);
+ if(!saved)return;
+ var details=el("details","shopee-target"),summary=el("summary","",saved.target===null?"Definir meta de preço":"Meta: "+brl(saved.target/100)+"/un.");details.appendChild(summary);
+ var label=el("label","","Preço desejado por fralda (R$)"),input=el("input");input.type="text";input.inputMode="decimal";input.maxLength=7;input.placeholder="Ex.: 0,99";input.value=saved.target===null?"":(saved.target/100).toFixed(2).replace(".",",");label.appendChild(input);details.appendChild(label);
+ var b=el("button","outline","Salvar meta");b.type="button";b.onclick=function(){shopeeFavoriteTarget(k,input.value);};details.append(b,el("p","meta","Deixe vazio para remover. Verificada somente quando este anúncio voltar em uma consulta nova."));
+ card.appendChild(details);
+ if(shopeeTargetHits.has(k))card.appendChild(el("p","meta shopee-target-hit","Meta atingida na consulta mais recente."));
+}
+function shopeeFavoriteSwitch(only){
+ if(!shopeeFavoriteReady)return;
+ shopeeFavoriteView=only;["shopee-brand","shopee-size","shopee-query","shopee-min","shopee-max"].forEach(function(id){$(id).value="";});shopeeDraw();
+}
+
 function shopeeReset(){
+ shopeeFavoriteState=new Map();shopeeFavoriteView=false;shopeeFavoriteReady=false;shopeeFavoriteWritable=false;shopeeTargetHits=new Set();$("shopee-fav-status").textContent="";$("shopee-target-status").textContent="";$("shopee-all").setAttribute("aria-pressed","true");$("shopee-fav").setAttribute("aria-pressed","false");$("shopee-fav").textContent="Favoritos Shopee (0)";
  shopeeRows=[];shopeeBusy=false;shopeeNext=0;shopeeHistoryState=new Map();$("shopee-history-status").textContent="";$("shopee-history-clear").disabled=false;shopeeBatches.clear();shopeePages.clear();$("shopee-brand-query").value="";$("shopee-photos").checked=false;$("shopee-photo-status").textContent="";$("shopee-photo-tools").open=false;$("shopee-photo-test").disabled=false;$("shopee-more").hidden=true;$("shopee-more").disabled=false;$("shopee-photos").disabled=false;$("shopee-brand-query").disabled=false;$("shopee-legacy").disabled=false;
  $("shopee-load").disabled=false;$("shopee-load").textContent="Consultar ofertas reais";
  $("shopee-status").textContent="Nenhuma consulta realizada nesta sessão.";
@@ -3248,16 +3334,19 @@ function shopeeFilter(rows,f){
  return rows.filter(function(x){return (!f.brand||x.marca===f.brand)&&(!f.size||x.tamanho===f.size)&&(!f.query||normCat(x.nome+" "+x.marca+" Shopee").includes(normCat(f.query)))&&(!Number.isFinite(f.min)||x.unit>=f.min)&&(!Number.isFinite(f.max)||x.unit<=f.max);}).sort(function(a,b){return f.sort==="total"?a.total-b.total:a.unit-b.unit;});
 }
 function shopeeDraw(){
+ var rows=shopeeFavoriteView&&shopeeFavoriteReady?Array.from(shopeeFavoriteState.values()).map(function(e){return e.offer;}):shopeeRows;
+ $("shopee-all").setAttribute("aria-pressed",String(!shopeeFavoriteView));$("shopee-fav").setAttribute("aria-pressed",String(shopeeFavoriteView));$("shopee-fav").textContent="Favoritos Shopee ("+shopeeFavoriteState.size+")";
+ shopeeOptions("shopee-brand",rows.map(function(x){return x.marca;}),"Todas");shopeeOptions("shopee-size",rows.map(function(x){return x.tamanho;}),"Todos");
  var f={brand:$("shopee-brand").value,size:$("shopee-size").value,query:$("shopee-query").value,min:parseFloat($("shopee-min").value),max:parseFloat($("shopee-max").value),sort:$("shopee-sort").value};
- var list=shopeeFilter(shopeeRows,f),out=$("shopee-results");out.replaceChildren();
- $("shopee-count").textContent=list.length+" de "+shopeeRows.length+" ofertas reais";
- if(!list.length){out.appendChild(el("p","meta","Nenhuma oferta corresponde à seleção."));return;}
+ var list=shopeeFilter(rows,f),out=$("shopee-results");out.replaceChildren();
+ $("shopee-count").textContent=list.length+" de "+rows.length+(shopeeFavoriteView?" favoritos salvos · preços da última consulta, não atualizados automaticamente":" ofertas reais");
+ if(!list.length){out.appendChild(el("p","meta",shopeeFavoriteView?"Nenhum favorito corresponde à seleção.":"Nenhuma oferta corresponde à seleção."));return;}
  list.forEach(function(x){
   var card=el("article","card shopee-result-card");
   var layout=offerLayoutV27({produto:x.nome,marca:normCat(x.nome).includes(normCat(x.marca))?"":x.marca,tamanho:x.tamanho,unidades:x.quantidade,loja:"Shopee",preco_total:x.total,pu:x.unit,imagem_url:x.imagem_url},false);
   var details=el("details","offer-history"),summary=el("summary","","Evolução do preço");details.append(summary);shopeeHistoryRender(details,layout,x);
   var a=el("a","shopee-offer-link","Ver oferta na Shopee");a.href=x.link;a.target="_blank";a.rel="noopener noreferrer sponsored";
-  card.append(layout.layout,details,el("p","meta shopee-time","Preço consultado em "+new Date(x.consultado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+". Frete e disponibilidade: confirme na loja."),a);out.appendChild(card);
+  card.append(layout.layout,details,el("p","meta shopee-time","Preço consultado em "+new Date(x.consultado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+". Frete e disponibilidade: confirme na loja."),a);if(shopeeFavoriteReady)shopeeFavoriteControls(card,x);out.appendChild(card);
  });
 }
 function shopeeOptions(id,values,label){var select=$(id),v=select.value;select.replaceChildren();var first=el("option","",label);first.value="";select.appendChild(first);Array.from(new Set(values)).sort().forEach(function(value){var o=el("option","",value);o.value=value;select.appendChild(o);});if(Array.from(select.options).some(function(o){return o.value===v;}))select.value=v;}
@@ -3273,14 +3362,15 @@ async function shopeeLoad(legacy,more){
   var token=session.data&&session.data.session&&session.data.session.access_token;if(!token)throw Error("Sessão expirada. Entre novamente.");
   var r=await fetch(SUPABASE_URL+"/functions/v1/"+(legacy?"shopee-interface-teste-v40":"shopee-interface-teste-v41"),{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+token},body:legacy?"{}":JSON.stringify({marca:brand,pagina:page,fotos:photos}),signal:AbortSignal.timeout(30000)});
   if(!mesmaSessao(ep,uid))return;
-  if(r.status===403)throw Error("Homologação restrita à conta administradora.");
-  if(r.status===401)throw Error("Sessão expirada. Entre novamente.");
+  if(r.status===403){shopeeReset();shareClose(false);throw Error("Homologação restrita à conta administradora.");}
+  if(r.status===401){shopeeReset();shareClose(false);throw Error("Sessão expirada. Entre novamente.");}
   if(r.status===429)throw Error("Limite de teste atingido. Aguarde antes de consultar novamente.");
-  if(!r.ok)throw Error(legacy?"Shopee temporariamente indisponível.":"Consulta V4.2 indisponível. Se solicitou fotos, desmarque essa opção e tente novamente manualmente.");
+  if(!r.ok)throw Error(legacy?"Shopee temporariamente indisponível.":"Consulta V4.3 indisponível. Se solicitou fotos, desmarque essa opção e tente novamente manualmente.");
   var data=await r.json();if(!mesmaSessao(ep,uid))return;
   if(data.sucesso!==true||data.ambiente!=="teste"||!Array.isArray(data.ofertas)||data.ofertas.length>20||!Number.isFinite(Date.parse(data.consultado_em)))throw Error("Resposta Shopee inválida.");
   if(!legacy&&(data.versao!=="4.1"||data.busca!==brand||data.pagina!==page||data.fotos_solicitadas!==photos))throw Error("Resposta da marca inválida.");
   var batch=data.ofertas.map(shopeeNormalize).filter(Boolean).filter(function(x){return !brand||x.marca===brand;}).map(function(x){return Object.assign(x,{consultado_em:data.consultado_em});});
+  shopeeFavoritesRefresh(uid,batch,data.cache===false);
   var persisted=shopeeHistoryRecord(uid,batch,Date.now());$("shopee-history-status").textContent=persisted?"Histórico local atualizado com os preços consultados.":"Não foi possível salvar o histórico local; os preços atuais continuam disponíveis.";
   if(!more){for(var batchKey of shopeeBatches.keys()){if(JSON.parse(batchKey)[0]===brand)shopeeBatches.delete(batchKey);}for(var pageKey of shopeePages.keys()){if(JSON.parse(pageKey)[0]===brand)shopeePages.delete(pageKey);}}
   shopeeBatches.set(JSON.stringify([brand,page]),batch);if(!legacy&&data.tem_proxima===true&&page<5)shopeePages.set(key,page+1);else shopeePages.delete(key);
@@ -3289,7 +3379,7 @@ async function shopeeLoad(legacy,more){
   shopeeOptions("shopee-brand",shopeeRows.map(function(x){return x.marca;}),"Todas");shopeeOptions("shopee-size",shopeeRows.map(function(x){return x.tamanho;}),"Todos");
   $("shopee-filters").hidden=false;shopeeDraw();
   $("shopee-status").textContent=(data.cache?"Consulta anterior (cache): ":"Consultado em: ")+new Date(data.consultado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})+" · "+(brand||"Busca geral")+": "+"página "+page+": "+batch.length+" ofertas válidas de "+(Number.isInteger(data.consultadas)?data.consultadas:"uma consulta")+"; "+batch.filter(function(x){return x.imagem_url;}).length+" com foto. "+shopeeRows.length+" ofertas nesta sessão.";
- }catch(e){if(mesmaSessao(ep,uid)){$("shopee-status").textContent=(e instanceof TypeError||e.name==="TimeoutError"?"Conexão indisponível.":e.message||"Falha na consulta.")+(shopeeRows.length?" Ofertas anteriores; não atualizadas.":"");}}
+ }catch(e){if(mesmaSessao(ep,uid)){shopeeTargetHits=new Set();$("shopee-target-status").textContent=shopeeFavoriteReady?"Consulta indisponível: metas não avaliadas.":"";if(shopeeFavoriteReady)shopeeDraw();$("shopee-status").textContent=(e instanceof TypeError||e.name==="TimeoutError"?"Conexão indisponível.":e.message||"Falha na consulta.")+(shopeeRows.length?" Ofertas anteriores; não atualizadas.":"");}}
  finally{if(mesmaSessao(ep,uid)){shopeeBusy=false;$("shopee-load").disabled=false;$("shopee-legacy").disabled=false;$("shopee-photo-test").disabled=false;$("shopee-photos").disabled=false;$("shopee-brand-query").disabled=false;shopeeMoreState();$("shopee-load").textContent="Consultar novamente";}}
 }
 async function shopeePhotoTest(){
@@ -3312,6 +3402,7 @@ async function shopeePhotoTest(){
  finally{if(mesmaSessao(ep,uid)){shopeeBusy=false;shopeeNext=Date.now()+15000;["shopee-load","shopee-legacy","shopee-photos","shopee-brand-query","shopee-photo-test"].forEach(function(id){$(id).disabled=false;});shopeeMoreState();}}
 }
 $("shopee-history-clear").onclick=function(){if(engAmbiente!=="teste"||!currentUserId||shopeeBusy)return;if(!confirm("Apagar somente o histórico local de preços reais da Shopee desta conta neste aparelho?"))return;var ok=shopeeHistoryClear(currentUserId);if(ok){shopeeHistoryState=new Map();shopeeDraw();}$("shopee-history-status").textContent=ok?"Histórico local apagado.":"Não foi possível apagar o histórico local.";};
+$("shopee-all").onclick=function(){shopeeFavoriteSwitch(false);};$("shopee-fav").onclick=function(){shopeeFavoriteSwitch(true);};
 $("shopee-photo-test").onclick=shopeePhotoTest;
 $("shopee-load").onclick=function(){shopeeLoad(false,false);};$("shopee-more").onclick=function(){shopeeLoad(false,true);};$("shopee-legacy").onclick=function(){shopeeLoad(true,false);};$("shopee-brand-query").onchange=shopeeMoreState;$("shopee-photos").onchange=shopeeMoreState;
 ["shopee-brand","shopee-size","shopee-query","shopee-min","shopee-max","shopee-sort"].forEach(function(id){$(id).addEventListener(id==="shopee-query"||id==="shopee-min"||id==="shopee-max"?"input":"change",shopeeDraw);});
