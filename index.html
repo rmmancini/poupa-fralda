@@ -680,7 +680,7 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
 <section id="shopee-v40" class="card" aria-labelledby="shopee-title">
-<h2 id="shopee-title">Shopee · ofertas reais V4.3</h2>
+<h2 id="shopee-title">Shopee · ofertas reais V4.3.1</h2>
 <p class="meta">Homologação restrita à conta administradora. Consulta manual; preços e disponibilidade podem mudar. Frete não informado e links comissionados.</p>
 <label for="shopee-brand-query">Buscar na Shopee por marca</label><select id="shopee-brand-query"><option value="">Busca geral</option> <option>Babysec</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Personal</option><option>Cremer</option></select><p class="meta">Uma consulta por vez. As ofertas de marcas e páginas consultadas nesta sessão podem ser comparadas juntas.</p><label><input type="checkbox" id="shopee-photos"> Solicitar fotos reais</label><button id="shopee-load" type="button">Consultar ofertas reais</button><button id="shopee-more" type="button" class="outline" hidden>Carregar mais ofertas</button><button id="shopee-legacy" type="button" class="lnk">Alternativa V4.0 (busca geral sem fotos)</button>
 <details id="shopee-photo-tools"><summary>Diagnóstico de fotos (teste)</summary><p class="meta">Consulta isolada de uma imagem à API oficial; não altera suas ofertas.</p><button id="shopee-photo-test" type="button" class="outline">Testar campo de imagem</button><p id="shopee-photo-status" class="meta" role="status" aria-live="polite"></p></details>
@@ -3286,7 +3286,7 @@ function shopeeFavoriteTarget(k,raw){
  shopeeTargetHits.delete(k);$("shopee-fav-status").textContent=t===null?"Meta removida.":"Meta salva. Será avaliada em uma nova consulta real deste anúncio.";shopeeDraw();
 }
 function shopeeShareMessage(x){
- return ["POUPA FRALDA | Oferta Shopee",shareField(x.nome,300),"Tamanho "+x.tamanho+" · "+x.quantidade+" unidades",brl(x.unit)+"/un. · Pacote "+brl(x.total),"Preço consultado em "+new Date(x.consultado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}),"Confirme preço, frete e disponibilidade na loja. Link comissionado:",x.link].join("\n");
+ return ["POUPA FRALDA | Oferta Shopee",shareField(x.nome,300),"Tamanho "+x.tamanho+" · "+x.quantidade+" unidades",brl(x.unit)+"/un. · Pacote "+brl(x.total),"Preço consultado em "+new Date(x.consultado_em).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}),"Confirme preço, frete e disponibilidade na loja. Ver oferta na Shopee:",x.link].join("\n");
 }
 function shopeeShare(x,origin){
  if(!shopeeFavoriteReady||!shareAllowed()||$("share-panel").open)return;
@@ -3365,7 +3365,7 @@ async function shopeeLoad(legacy,more){
   if(r.status===403){shopeeReset();shareClose(false);throw Error("Homologação restrita à conta administradora.");}
   if(r.status===401){shopeeReset();shareClose(false);throw Error("Sessão expirada. Entre novamente.");}
   if(r.status===429)throw Error("Limite de teste atingido. Aguarde antes de consultar novamente.");
-  if(!r.ok)throw Error(legacy?"Shopee temporariamente indisponível.":"Consulta V4.3 indisponível. Se solicitou fotos, desmarque essa opção e tente novamente manualmente.");
+  if(!r.ok)throw Error(legacy?"Shopee temporariamente indisponível.":"Consulta V4.3.1 indisponível. Se solicitou fotos, desmarque essa opção e tente novamente manualmente.");
   var data=await r.json();if(!mesmaSessao(ep,uid))return;
   if(data.sucesso!==true||data.ambiente!=="teste"||!Array.isArray(data.ofertas)||data.ofertas.length>20||!Number.isFinite(Date.parse(data.consultado_em)))throw Error("Resposta Shopee inválida.");
   if(!legacy&&(data.versao!=="4.1"||data.busca!==brand||data.pagina!==page||data.fotos_solicitadas!==photos))throw Error("Resposta da marca inválida.");
