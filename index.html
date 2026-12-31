@@ -3449,6 +3449,7 @@ $("shopee-all").onclick=function(){shopeeFavoriteSwitch(false);};$("shopee-fav")
 function shopeeFeedResultText(d){
  var states={aguardando_limite:"Aguardando confirmação do limite oficial de paginação. Nenhuma consulta à Shopee foi iniciada.",pronto:"Diagnóstico liberado. Até cinco consultas; não realize outras buscas Shopee enquanto estiver em andamento.",em_andamento:"Diagnóstico em andamento no servidor. Você pode consultar o resultado novamente, sem iniciar outra execução.",concluido:"Diagnóstico concluído.",interrompido:"Diagnóstico interrompido ou incompleto. Não inicie outra execução."};
  var messages=[states[d.estado]||"Estado não reconhecido."],r=d.resultado;
+ if(d.estado==="pronto"&&Number.isInteger(d.limitePorCatalogo)&&d.limitePorCatalogo>=1&&d.limitePorCatalogo<=20)messages.push("Até "+d.limitePorCatalogo+" itens por catálogo; máximo de cinco chamadas externas.");
  if(!r||!Number.isInteger(r.consultas)||r.consultas<0||r.consultas>5||r.publicou!==false||!Array.isArray(r.amostras)||r.amostras.length>4)return messages.join(" ");
  messages.push("Consultas à Shopee: "+r.consultas+".");
  if(r.lista&&Number.isInteger(r.lista.feedCount)&&r.lista.feedCount>=0&&r.lista.feedCount<=1000)messages.push("Catálogos: "+r.lista.feedCount+".");

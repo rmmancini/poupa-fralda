@@ -4,7 +4,9 @@ import {chooseFeeds,inspectSample} from './shopee-feed-v46.mjs';
 
 const TABLE='poupa_shopee_feed_teste_v47_journal';
 const MAX_CALLS=5, MAX_PAGE=20, WAIT=15000;
-export const APPROVED_PAGE_LIMIT=0; // Bloqueado até confirmação da documentação brasileira de limite/paginação.
+// Documentação brasileira (captura enviada em 31/12/2026): máximo oficial 500 itens/página.
+// Guarda local de homologação: 20 por catálogo (até 80 linhas, cinco chamadas).
+export const APPROVED_PAGE_LIMIT=20;
 const knownBrands=['Pampers','Huggies','Babysec','MamyPoko','Turma da Mônica','Pom Pom','Personal','Cremer'];
 const aliases=new Set(['productname','itemname','name','title','price','pricemin','pricemax','saleprice','imageurl','image','imageurls','imagepath','imagelink','imgurl','offerlink','productlink','affiliatelink','url','itemurl','trackinglink','deeplink','itemid','productid','shopid','category','categoryname','productcategory','productcategoryname','itemcategory','itemcategoryname']);
 const formats=['vazio','json_array','json_objeto','json_escalar','texto_possivelmente_delimitado','texto'];
