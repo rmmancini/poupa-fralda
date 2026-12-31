@@ -33,3 +33,6 @@ jobs:
           Path("/tmp/interface.js").write_text("\n".join(scripts))
           PY
           node --check /tmp/interface.js
+
+      - name: Validar preparação privada de catálogos
+        run: node --test catalogo-v47/preview.test.mjs catalogo-v47/shopee-feed-probe.test.mjs
