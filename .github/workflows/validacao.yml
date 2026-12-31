@@ -35,4 +35,4 @@ jobs:
           node --check /tmp/interface.js
 
       - name: Validar preparação privada de catálogos
-        run: node --test catalogo-v47/preview.test.mjs catalogo-v47/shopee-feed-probe.test.mjs
+        run: node --test catalogo-v47/*.test.mjs
