@@ -61,7 +61,7 @@ jobs:
       - name: Baixar revisao validada CRM V2
         uses: actions/checkout@v4
         with:
-          ref: 7b477d61d3576d60a243e04187406c58994bda0c
+          ref: ccc38403472b0192c54a73553e056ed73beb07c7
           path: crm
           persist-credentials: false
 
