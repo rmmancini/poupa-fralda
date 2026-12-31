@@ -61,7 +61,7 @@ jobs:
       - name: Baixar revisao validada CRM V2
         uses: actions/checkout@v4
         with:
-          ref: ccc38403472b0192c54a73553e056ed73beb07c7
+          ref: fab7b4cd8de817f2e46efbe3c0cca683be25cf87
           path: crm
           persist-credentials: false
 
@@ -237,7 +237,7 @@ jobs:
           cmp producao/admin.html public/admin.html
           cmp crm/admin-v2-teste.html public/crm-v2/index.html
           cmp producao/icon-192.png public/crm-v2/icon-192.png
-          (cd crm && node tests/crm-v20-static.cjs && node tests/crm-v21-activity.cjs && node tests/crm-v22-premium.cjs)
+          (cd crm && node tests/crm-v20-static.cjs && node tests/crm-v21-activity.cjs && node tests/crm-v22-premium.cjs && node tests/crm-v23-affiliates.cjs)
           python3 - <<'PY'
           import re
           from pathlib import Path
