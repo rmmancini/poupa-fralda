@@ -21,7 +21,7 @@ export function inspectSample(raw){
  // Marcas apenas se nome/categoria indicar fraldas; não confirma fralda infantil.
  if(result.fraldaNoNome||result.fraldaNaCategoria)result.marcas=brands.filter(([,re])=>names.some(x=>re.test(normalized(x)))).map(([name])=>name);
  result.precoNumerico=fields(['price','pricemin','pricemax','saleprice']).some(numericPrice);
- result.fotoHttps=fields(['imageurl','image','imageurls','imagepath']).some(x=>Array.isArray(x)?x.some(safeHttps):safeHttps(x));
+ result.fotoHttps=fields(['imageurl','image','imageurls','imagepath','imagelink']).some(x=>Array.isArray(x)?x.some(safeHttps):safeHttps(x));
  result.linkHttps=fields(['offerlink','productlink','affiliatelink','url']).some(safeHttps);
  result.linkOfertaHttps=fields(['offerlink','affiliatelink']).some(safeHttps);
  return result;

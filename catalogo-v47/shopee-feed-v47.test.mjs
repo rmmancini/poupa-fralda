@@ -48,3 +48,13 @@ test('limite homologado de 20: cinco chamadas e 80 linhas no máximo, sem persis
 test('limite local permanece 20 mesmo se a API permite 500',async()=>{
  for(const limit of [21,500]){const x=fixture({limit});assert.equal((await x.handler(req('iniciar-v47'))).status,409);assert.equal(x.provider().length,0);assert.equal(x.journal.size,0);}
 });
+
+// Regressão: os campos observados no diário real incluem imageLink e productLink.
+// Valores abaixo são sintéticos; nenhum produto ou URL real foi recuperado.
+test('reconhece imageLink sem confundir productLink com oferta afiliada',()=>{
+ const p=page(2);p.data.getItemFeedData.rows=[{columns:JSON.stringify({title:'Fralda Pampers G 60 un fictícia',price:'80',salePrice:'75',itemId:'synthetic-id',imageLink:'https://example.test/image',productLink:'https://example.test/product'}),updateType:'FAKE'},{columns:JSON.stringify({title:'Fralda Huggies fictícia',price:'80',image_link:'https://example.test/image',product_link:'https://example.test/product'}),updateType:'FAKE'}];
+ const a=summarizePage(p,2);assert.equal(a.ok,true);assert.equal(a.comFoto,2);assert.equal(a.comLink,2);assert.equal(a.comLinkOferta,0);assert.equal(a.fraldasNome,2);assert.deepEqual(a.marcas,['Pampers','Huggies']);assert.ok(!JSON.stringify(a).includes('example.test'));
+});
+test('imageLink ausente ou não HTTPS não conta como foto',()=>{
+ for(const imageLink of [null,'','http://example.test/image','javascript:alert(1)','https://user:pass@example.test/image']){const p=page(2);p.data.getItemFeedData.rows=Array.from({length:2},()=>({columns:JSON.stringify({title:'Produto fictício',price:'5',imageLink}),updateType:'FAKE'}));const a=summarizePage(p,2);assert.equal(a.ok,true);assert.equal(a.comFoto,0);}
+});
