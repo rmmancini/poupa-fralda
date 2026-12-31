@@ -88,3 +88,6 @@ export function createHandler({env,net=fetch,now=Date.now,pause=ms=>new Promise(
   }
  };
 }
+
+// Compartilhados com o diagnóstico V4.6; comportamento V4.5 preservado.
+export {ORIGIN,BASE,PROVIDER,CORS,response,digest,smallJSON,detectShape};
