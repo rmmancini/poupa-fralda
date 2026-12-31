@@ -22,7 +22,7 @@ const detectShape=raw=>{
   if(v&&typeof v==='object'){
    // Sinais apenas: não confirmam a semântica, preço, disponibilidade ou permissão de exibição.
    const keys=new Set(Object.keys(v).map(k=>k.toLowerCase().replace(/[_-]/g,'')));
-   const groups={nome:['productname','itemname','name','title'],preco:['price','pricemin','pricemax','saleprice'],foto:['imageurl','image','imageurls','imagepath'],link:['offerlink','productlink','affiliatelink','url'],identificador:['itemid','productid','shopid']};
+   const groups={nome:['productname','itemname','name','title'],preco:['price','pricemin','pricemax','saleprice'],foto:['imageurl','image','imageurls','imagepath','imagelink'],link:['offerlink','productlink','affiliatelink','url'],identificador:['itemid','productid','shopid']};
    return {format:'json_objeto',signals:Object.keys(groups).filter(k=>groups[k].some(x=>keys.has(x)))};
   }
   return {format:'json_escalar',signals:[]};

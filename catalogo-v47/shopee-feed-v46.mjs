@@ -10,7 +10,7 @@ const brands=[['Pampers',/\bpampers\b/],['Huggies',/\bhuggies\b/],['Babysec',/\b
 const safeHttps=x=>typeof x==='string'&&x.length<=2048&&(()=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}})();
 const numericPrice=x=>(typeof x==='number'||typeof x==='string'&&/^\d+(?:\.\d{1,4})?$/.test(x))&&Number.isFinite(Number(x))&&Number(x)>0;
 export function inspectSample(raw){
- const shape=detectShape(raw), result={...shape,fraldaNoNome:false,fraldaNaCategoria:false,marcas:[],precoNumerico:false,fotoHttps:false,linkHttps:false,linkOfertaHttps:false};
+ const shape=detectShape(raw), result={...shape,fraldaNoNome:false,fraldaNaCategoria:false,marcas:[],precoNumerico:false,fotoHttps:false,linkHttps:false,linkOfertaHttps:false,precoVendaNumerico:false,vendaAbaixoPreco:false};
  if(shape.format!=='json_objeto')return result;
  const values=new Map(Object.entries(JSON.parse(raw)).map(([k,v])=>[normalized(k).replace(/[_-]/g,''),v]));
  const fields=keys=>keys.map(k=>values.get(k));
@@ -21,14 +21,16 @@ export function inspectSample(raw){
  // Marcas apenas se nome/categoria indicar fraldas; não confirma fralda infantil.
  if(result.fraldaNoNome||result.fraldaNaCategoria)result.marcas=brands.filter(([,re])=>names.some(x=>re.test(normalized(x)))).map(([name])=>name);
  result.precoNumerico=fields(['price','pricemin','pricemax','saleprice']).some(numericPrice);
+ result.precoVendaNumerico=numericPrice(values.get('saleprice'));
+ result.vendaAbaixoPreco=result.precoVendaNumerico&&numericPrice(values.get('price'))&&Number(values.get('saleprice'))<Number(values.get('price'));
  result.fotoHttps=fields(['imageurl','image','imageurls','imagepath','imagelink']).some(x=>Array.isArray(x)?x.some(safeHttps):safeHttps(x));
  result.linkHttps=fields(['offerlink','productlink','affiliatelink','url']).some(safeHttps);
  result.linkOfertaHttps=fields(['offerlink','affiliatelink']).some(safeHttps);
  return result;
 }
-export function chooseFeeds(payload){
+export function chooseFeeds(payload,offset=0){
  return payload.data.listItemFeeds.feeds.map((f,i)=>({id:f.datafeedId,ordem:i+1,registros:String(f.totalCount),metadadosFralda:diaper(f.datafeedName+' '+f.description)}))
- .filter(f=>f.registros!=='0').sort((a,b)=>Number(b.metadadosFralda)-Number(a.metadadosFralda)||a.ordem-b.ordem).slice(0,MAX_CALLS-1);
+ .filter(f=>BigInt(f.registros)>BigInt(offset)).sort((a,b)=>Number(b.metadadosFralda)-Number(a.metadadosFralda)||a.ordem-b.ordem).slice(0,MAX_CALLS-1);
 }
 export function createV46Handler({env,net=fetch,now=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms)),log=console.log}={}){
  let attempted=false;
