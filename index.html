@@ -681,13 +681,16 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
 <section id="shopee-v40" class="card" aria-labelledby="shopee-title">
-<h2 id="shopee-title">Shopee · ofertas reais V4.9</h2>
+<h2 id="shopee-title">Shopee · catálogo V5.0 em preparação</h2>
 <p class="meta">Homologação restrita à conta administradora. Consulta manual; preços e disponibilidade podem mudar. Frete não informado e links comissionados.</p>
+<section id="shopee-catalog-v50" hidden aria-labelledby="shopee-catalog-v50-title"><h3 id="shopee-catalog-v50-title">Catálogo de fraldas</h3><p class="meta">Preparação de ofertas a partir do catálogo oficial. As consultas diretas anteriores estão suspensas após o erro 10000. A importação real e a conversão dos links ainda dependem de validação.</p><button id="shopee-catalog-v50-status" type="button" class="outline">Ver status do catálogo</button><p id="shopee-catalog-v50-result" role="status" aria-live="polite" class="meta">Nenhuma consulta à Shopee será executada nesta etapa.</p></section>
+<div id="shopee-legacy-controls" hidden inert>
 <details id="shopee-feed-tools" hidden><summary>Busca por categoria Shopee (V4.9)</summary><p class="meta">Fraldas descartáveis infantis · categoria oficial 101003. Até duas páginas de 20 itens, com fotos e links de afiliado retornados pela Shopee. Não use as outras buscas durante este teste. A segunda página só será liberada se houver mais resultados.</p><button id="shopee-feed-status-check" type="button" class="outline">Ver status e resultado</button><button id="shopee-feed-test" type="button" disabled>Consultar categoria de fraldas</button><p id="shopee-feed-status" class="meta" role="status" aria-live="polite">Consulte o status antes de iniciar.</p></details>
 <label for="shopee-brand-query">Buscar na Shopee por marca</label><select id="shopee-brand-query"><option value="">Busca geral</option> <option>Babysec</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Personal</option><option>Cremer</option></select><p class="meta">Uma consulta por vez. As ofertas de marcas e páginas consultadas nesta sessão podem ser comparadas juntas.</p><label><input type="checkbox" id="shopee-photos"> Solicitar fotos reais</label><label><input type="checkbox" id="shopee-brand-only" disabled> Busca alternativa pelo nome da marca</label><p class="meta">Use a busca alternativa se a consulta padrão falhar. Os resultados continuam restritos a fraldas da marca selecionada.</p><button id="shopee-load" type="button">Consultar ofertas reais</button><button id="shopee-more" type="button" class="outline" hidden>Carregar mais ofertas</button><button id="shopee-legacy" type="button" class="lnk">Alternativa V4.0 (busca geral sem fotos)</button>
 <details id="shopee-photo-tools"><summary>Diagnóstico de fotos (teste)</summary><p class="meta">Consulta isolada de uma imagem à API oficial; não altera suas ofertas.</p><button id="shopee-photo-test" type="button" class="outline">Testar campo de imagem</button><p id="shopee-photo-status" class="meta" role="status" aria-live="polite"></p></details>
 <p class="meta">Histórico de preços real neste aparelho, por conta e anúncio, a partir das consultas realizadas. Sem registro de preços anteriores. Os favoritos salvos ficam disponíveis após uma consulta autorizada.</p><button id="shopee-history-clear" type="button" class="lnk">Limpar histórico local Shopee</button><p id="shopee-history-status" class="meta" role="status" aria-live="polite"></p>
 <p id="shopee-status" class="meta" role="status" aria-live="polite">Nenhuma consulta realizada nesta sessão.</p>
+</div>
 <section id="shopee-coverage" hidden aria-labelledby="shopee-coverage-title"><details id="shopee-coverage-details"><summary id="shopee-coverage-title">Comparar marcas</summary><p class="meta">Resultados válidos reunidos nesta sessão, inclusive os da busca geral. Uma busca sem resultados válidos não comprova falta de estoque.</p><ul id="shopee-coverage-list"></ul></details><button id="shopee-next-brand" type="button" class="outline" hidden>Consultar próxima marca</button></section>
 <div id="shopee-filters" hidden>
 <div class="shopee-fav-switch" role="group" aria-label="Visualização Shopee"><button id="shopee-all" type="button" class="outline" aria-pressed="true">Ofertas consultadas</button><button id="shopee-fav" type="button" class="outline" aria-pressed="false">Favoritos Shopee (0)</button></div><p id="shopee-fav-status" class="meta" role="status" aria-live="polite"></p><p id="shopee-target-status" class="meta" role="status" aria-live="polite"></p>
@@ -3157,6 +3160,7 @@ $("price-push-enable").onclick=function(){pricePushPreference("enable");};
 $("price-push-disable").onclick=function(){pricePushPreference("disable");};
 $("price-push-check").onclick=function(){pricePushPreference("status");};
 /* ===== Shopee V4.0: real, isolated, on demand ===== */
+var SHOPEE_V50_PREP=true;
 var shopeeCategoryPage=0,shopeeFeedInFlight=false;
 var shopeeRows=[],shopeeBusy=false,shopeeNext=0,shopeeBatches=new Map(),shopeePages=new Map(),shopeeHistoryState=new Map();
 
@@ -3351,6 +3355,10 @@ function shopeeCoverageQueryNext(){
 }
 
 function shopeeReset(){
+ $("shopee-catalog-v50").hidden=engAmbiente!=="teste"||!currentUserId;
+ $("shopee-catalog-v50-status").disabled=false;
+ $("shopee-catalog-v50-result").textContent="Nenhuma consulta à Shopee será executada nesta etapa.";
+
  shopeeCategoryPage=0;shopeeFeedInFlight=false;
  $("shopee-feed-tools").hidden=engAmbiente!=="teste"||!currentUserId;$("shopee-feed-tools").open=true;$("shopee-feed-test").disabled=true;$("shopee-feed-status-check").disabled=false;$("shopee-feed-status").textContent="Consulte o status antes de iniciar.";
  $("shopee-coverage").hidden=true;$("shopee-coverage-details").open=false;$("shopee-coverage-list").replaceChildren();$("shopee-coverage-title").textContent="Comparar marcas";$("shopee-next-brand").hidden=true;$("shopee-next-brand").disabled=false;
@@ -3395,6 +3403,7 @@ function shopeePageKey(brand,photos,strategy){return JSON.stringify([brand,photo
 function shopeeStrategy(){return $("shopee-brand-query").value&&$("shopee-brand-only").checked?"marca":"padrao";}
 function shopeeMoreState(){var brand=$("shopee-brand-query").value;if(!brand)$("shopee-brand-only").checked=false;$("shopee-brand-only").disabled=!brand||shopeeBusy;var page=shopeePages.get(shopeePageKey(brand,$("shopee-photos").checked,shopeeStrategy()));$("shopee-more").hidden=!page;$("shopee-more").disabled=shopeeBusy;}
 async function shopeeLoad(legacy,more){
+ if(SHOPEE_V50_PREP)return;
  if(engAmbiente!=="teste"||!currentUserId||!sb||shopeeBusy)return;
  if(Date.now()<shopeeNext){$("shopee-status").textContent="Aguarde antes de consultar novamente. As ofertas exibidas não foram atualizadas.";return;}
  var ep=sessionEpoch,uid=currentUserId,brand=legacy?"":$("shopee-brand-query").value,photos=!legacy&&$("shopee-photos").checked,strategy=legacy?"padrao":shopeeStrategy(),key=shopeePageKey(brand,photos,strategy),page=more?shopeePages.get(key):1;if(!page)return;
@@ -3425,6 +3434,7 @@ async function shopeeLoad(legacy,more){
  finally{if(mesmaSessao(ep,uid)){shopeeBusy=false;$("shopee-load").disabled=false;$("shopee-legacy").disabled=false;$("shopee-photo-test").disabled=false;$("shopee-photos").disabled=false;$("shopee-brand-query").disabled=false;shopeeMoreState();shopeeCoverageDraw();$("shopee-load").textContent="Consultar novamente";}}
 }
 async function shopeePhotoTest(){
+ if(SHOPEE_V50_PREP)return;
  if(engAmbiente!=="teste"||!currentUserId||!sb||shopeeBusy)return;
  var status=$("shopee-photo-status");if(Date.now()<shopeeNext){status.textContent="Aguarde 15 segundos entre consultas.";return;}
  var ep=sessionEpoch,uid=currentUserId,brand=$("shopee-brand-query").value;
@@ -3446,6 +3456,24 @@ async function shopeePhotoTest(){
 $("shopee-history-clear").onclick=function(){if(engAmbiente!=="teste"||!currentUserId||shopeeBusy)return;if(!confirm("Apagar somente o histórico local de preços reais da Shopee desta conta neste aparelho?"))return;var ok=shopeeHistoryClear(currentUserId);if(ok){shopeeHistoryState=new Map();shopeeDraw();}$("shopee-history-status").textContent=ok?"Histórico local apagado.":"Não foi possível apagar o histórico local.";};
 $("shopee-next-brand").onclick=shopeeCoverageQueryNext;
 $("shopee-all").onclick=function(){shopeeFavoriteSwitch(false);};$("shopee-fav").onclick=function(){shopeeFavoriteSwitch(true);};
+async function shopeeCatalogV50Status(){
+ if(engAmbiente!=="teste"||!currentUserId||!sb)return;
+ var button=$("shopee-catalog-v50-status"),status=$("shopee-catalog-v50-result");
+ if(button.disabled)return;
+ var ep=sessionEpoch,uid=currentUserId;
+ button.disabled=true;status.textContent="Consultando o catálogo de teste…";
+ try{
+  var admin=await sb.rpc("crm_is_admin");
+  if(!mesmaSessao(ep,uid))return;
+  if(admin.error||admin.data!==true){status.textContent="Homologação restrita à conta administradora.";return;}
+  var r=await sb.from("poupa_shopee_catalog_teste_v50").select("publicavel",{count:"exact",head:true});
+  if(!mesmaSessao(ep,uid))return;
+  if(r.error||!Number.isSafeInteger(r.count)||r.count<0)throw Error("status");
+  status.textContent=r.count+" candidato(s) em preparação. Nenhuma oferta publicável. Não consultamos a API da Shopee.";
+ }catch(e){if(mesmaSessao(ep,uid))status.textContent="Status indisponível. Nenhuma consulta à Shopee foi realizada.";}
+ finally{if(mesmaSessao(ep,uid))button.disabled=false;}
+}
+$("shopee-catalog-v50-status").onclick=shopeeCatalogV50Status;
 function shopeeCategorySummary(d){
  var states={pronto:"Consulta liberada.",aguardando:"Aguarde pelo menos 15 segundos e consulte o status novamente.",em_andamento:"Consulta reservada. Verifique o status; não repita.",concluido:"Teste concluído. Não repita.",interrompido:"Teste interrompido. Não repita."};
  var msgs=[states[d.estado]||"Estado não reconhecido."];
@@ -3475,6 +3503,7 @@ function shopeeCategoryAccept(d,uid,page){
  return batch.length;
 }
 async function shopeeFeedRequest(start){
+ if(start&&SHOPEE_V50_PREP)return;
  if(engAmbiente!=="teste"||!currentUserId||!sb||shopeeBusy||shopeeFeedInFlight||(start&&(!shopeeCategoryPage||Date.now()<shopeeNext)))return;
  var ep=sessionEpoch,uid=currentUserId,status=$("shopee-feed-status"),button=$("shopee-feed-test"),check=$("shopee-feed-status-check"),page=shopeeCategoryPage;
  shopeeCategoryPage=0;shopeeFeedInFlight=true;shopeeBusy=true;button.disabled=true;check.disabled=true;
