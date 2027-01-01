@@ -681,9 +681,9 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
 <section id="shopee-v40" class="card" aria-labelledby="shopee-title">
-<h2 id="shopee-title">Shopee · catálogo V5.0 em preparação</h2>
+<h2 id="shopee-title">Shopee · catálogo V5.1 em homologação</h2>
 <p class="meta">Homologação restrita à conta administradora. Consulta manual; preços e disponibilidade podem mudar. Frete não informado e links comissionados.</p>
-<section id="shopee-catalog-v50" hidden aria-labelledby="shopee-catalog-v50-title"><h3 id="shopee-catalog-v50-title">Catálogo de fraldas</h3><p class="meta">Preparação de ofertas a partir do catálogo oficial. As consultas diretas anteriores estão suspensas após o erro 10000. A importação real e a conversão dos links ainda dependem de validação.</p><button id="shopee-catalog-v50-status" type="button" class="outline">Ver status do catálogo</button><p id="shopee-catalog-v50-result" role="status" aria-live="polite" class="meta">Nenhuma consulta à Shopee será executada nesta etapa.</p></section>
+<section id="shopee-catalog-v51" hidden aria-labelledby="shopee-catalog-v51-title"><h3 id="shopee-catalog-v51-title">Catálogo de fraldas</h3><p class="meta">Busca pelo catálogo oficial, sem novas consultas diretas por marca. Importação bloqueada até autorização de teste. Produtos, preços e links ainda não validados não são ofertas.</p><button id="shopee-catalog-v51-status" class="outline" type="button">Ver status e candidatos</button><p id="shopee-catalog-v51-result" class="meta" role="status" aria-live="polite">Aguardando autorização da importação.</p><div id="shopee-catalog-v51-list"></div></section><section id="shopee-catalog-v50" hidden inert aria-labelledby="shopee-catalog-v50-title"><h3 id="shopee-catalog-v50-title">Catálogo de fraldas</h3><p class="meta">Preparação de ofertas a partir do catálogo oficial. As consultas diretas anteriores estão suspensas após o erro 10000. A importação real e a conversão dos links ainda dependem de validação.</p><button id="shopee-catalog-v50-status" type="button" class="outline">Ver status do catálogo</button><p id="shopee-catalog-v50-result" role="status" aria-live="polite" class="meta">Nenhuma consulta à Shopee será executada nesta etapa.</p></section>
 <div id="shopee-legacy-controls" hidden inert>
 <details id="shopee-feed-tools" hidden><summary>Busca por categoria Shopee (V4.9)</summary><p class="meta">Fraldas descartáveis infantis · categoria oficial 101003. Até duas páginas de 20 itens, com fotos e links de afiliado retornados pela Shopee. Não use as outras buscas durante este teste. A segunda página só será liberada se houver mais resultados.</p><button id="shopee-feed-status-check" type="button" class="outline">Ver status e resultado</button><button id="shopee-feed-test" type="button" disabled>Consultar categoria de fraldas</button><p id="shopee-feed-status" class="meta" role="status" aria-live="polite">Consulte o status antes de iniciar.</p></details>
 <label for="shopee-brand-query">Buscar na Shopee por marca</label><select id="shopee-brand-query"><option value="">Busca geral</option> <option>Babysec</option><option>Pampers</option><option>Huggies</option><option>MamyPoko</option><option>Turma da Mônica</option><option>Pom Pom</option><option>Personal</option><option>Cremer</option></select><p class="meta">Uma consulta por vez. As ofertas de marcas e páginas consultadas nesta sessão podem ser comparadas juntas.</p><label><input type="checkbox" id="shopee-photos"> Solicitar fotos reais</label><label><input type="checkbox" id="shopee-brand-only" disabled> Busca alternativa pelo nome da marca</label><p class="meta">Use a busca alternativa se a consulta padrão falhar. Os resultados continuam restritos a fraldas da marca selecionada.</p><button id="shopee-load" type="button">Consultar ofertas reais</button><button id="shopee-more" type="button" class="outline" hidden>Carregar mais ofertas</button><button id="shopee-legacy" type="button" class="lnk">Alternativa V4.0 (busca geral sem fotos)</button>
@@ -3355,7 +3355,11 @@ function shopeeCoverageQueryNext(){
 }
 
 function shopeeReset(){
- $("shopee-catalog-v50").hidden=engAmbiente!=="teste"||!currentUserId;
+ $("shopee-catalog-v51").hidden=engAmbiente!=="teste"||!currentUserId;
+ $("shopee-catalog-v51-status").disabled=false;
+ $("shopee-catalog-v51-result").textContent="Aguardando autorização da importação.";
+ $("shopee-catalog-v51-list").replaceChildren();
+ $("shopee-catalog-v50").hidden=true;
  $("shopee-catalog-v50-status").disabled=false;
  $("shopee-catalog-v50-result").textContent="Nenhuma consulta à Shopee será executada nesta etapa.";
 
@@ -3456,6 +3460,29 @@ async function shopeePhotoTest(){
 $("shopee-history-clear").onclick=function(){if(engAmbiente!=="teste"||!currentUserId||shopeeBusy)return;if(!confirm("Apagar somente o histórico local de preços reais da Shopee desta conta neste aparelho?"))return;var ok=shopeeHistoryClear(currentUserId);if(ok){shopeeHistoryState=new Map();shopeeDraw();}$("shopee-history-status").textContent=ok?"Histórico local apagado.":"Não foi possível apagar o histórico local.";};
 $("shopee-next-brand").onclick=shopeeCoverageQueryNext;
 $("shopee-all").onclick=function(){shopeeFavoriteSwitch(false);};$("shopee-fav").onclick=function(){shopeeFavoriteSwitch(true);};
+async function shopeeCatalogV51Status(){
+ if(engAmbiente!=="teste"||!currentUserId||!sb)return;
+ var b=$("shopee-catalog-v51-status"),s=$("shopee-catalog-v51-result"),list=$("shopee-catalog-v51-list");
+ if(b.disabled)return;var ep=sessionEpoch,uid=currentUserId;b.disabled=true;list.replaceChildren();s.textContent="Consultando status de homologação…";
+ try{
+  var session=await sb.auth.getSession();if(!mesmaSessao(ep,uid))return;
+  var token=session.data?.session?.access_token;if(!token)throw Error("Sessão expirada.");
+  var r=await fetch(SUPABASE_URL+"/functions/v1/shopee-catalog-teste-v51",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token},body:JSON.stringify({acao:"status"}),signal:AbortSignal.timeout(15000)});
+  if(!mesmaSessao(ep,uid))return;
+  if(r.status===401||r.status===403){s.textContent="Homologação restrita à conta administradora.";return;}if(!r.ok)throw Error("status");
+  var d=await r.json();if(!mesmaSessao(ep,uid))return;
+  var states={aguardando_autorizacao:"Importação aguardando autorização.",pronto:"Importação preparada.",em_andamento:"Importação em andamento.",concluido:"Importação de teste concluída.",interrompido:"Importação interrompida; não repita."};
+  if(d.sucesso!==true||d.ambiente!=="teste"||d.versao!=="5.1"||d.publicou!==false||!states[d.estado]||!Number.isInteger(d.chamadasReservadas)||d.chamadasReservadas<0||d.chamadasReservadas>5||!Number.isInteger(d.linhas)||d.linhas<0||d.linhas>2000||!Number.isInteger(d.totalCandidatos)||d.totalCandidatos<0||d.totalCandidatos>d.linhas||!Array.isArray(d.candidatos)||d.candidatos.length>150||d.candidatos.length>d.totalCandidatos)throw Error("status");
+  s.textContent=states[d.estado]+" Chamadas reservadas: "+d.chamadasReservadas+"/5. Registros analisados: "+d.linhas+". Candidatos: "+d.totalCandidatos+". Nenhuma oferta publicada.";
+  if(d.estado!=="concluido")return;
+  d.candidatos.forEach(function(x){
+   if(!x||typeof x.nome!=="string"||x.nome.length>300||!["Babysec","Pampers","Huggies","MamyPoko","Turma da Mônica","Pom Pom","Personal","Cremer"].includes(x.marca)||!["RN","P","M","G","GG","XG","XGG","XXG"].includes(x.tamanho)||!Number.isInteger(x.quantidade)||x.quantidade<1||x.quantidade>2000)return;
+   var card=el("article","card shopee-result-card");card.append(el("strong","",x.nome),el("p","meta",x.marca+" · "+x.tamanho+" · "+x.quantidade+" unidades"),el("p","meta","Preço e link em validação"));list.appendChild(card);
+  });
+ }catch(e){if(mesmaSessao(ep,uid))s.textContent="Status indisponível. Nenhuma nova consulta à Shopee foi solicitada.";}
+ finally{if(mesmaSessao(ep,uid))b.disabled=false;}
+}
+$("shopee-catalog-v51-status").onclick=shopeeCatalogV51Status;
 async function shopeeCatalogV50Status(){
  if(engAmbiente!=="teste"||!currentUserId||!sb)return;
  var button=$("shopee-catalog-v50-status"),status=$("shopee-catalog-v50-result");
