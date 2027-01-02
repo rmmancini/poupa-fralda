@@ -1,0 +1,40 @@
+<section id="v60-panel" class="card" hidden aria-labelledby="v60-title">
+<h2 id="v60-title">Catálogo de ofertas · V6.0</h2>
+<p class="meta">Compare lojas pelo preço de cada fralda. A loja pode ter link direto ou de afiliado. Somente ofertas conferidas nas últimas 24 horas entram no ranking.</p>
+<button id="v60-open" type="button" class="outline">Abrir catálogo de homologação</button>
+<p id="v60-msg" class="meta" role="status" aria-live="polite"></p>
+<div id="v60-admin" hidden>
+<div id="v60-counts" class="meta" role="status"></div>
+<div class="row"><div><label for="v60-brand">Marca</label><select id="v60-brand"></select></div><div><label for="v60-size">Tamanho</label><select id="v60-size"></select></div></div>
+<label for="v60-store">Loja</label><select id="v60-store"></select>
+<div id="v60-offers"></div>
+<details id="v60-admin-tools"><summary>Adicionar e conferir ofertas</summary>
+<p class="meta">Nesta versão os registros são locais, neste aparelho e conta. Não há importação automática, sincronização com servidor nem publicação em produção.</p>
+<button id="v60-saved" type="button" class="outline">Recuperar candidatos Shopee já consultados</button>
+<p class="meta">Leitura do resultado salvo V5.7; nenhuma nova consulta à Shopee.</p>
+<button id="v60-template" type="button" class="outline">Baixar modelo CSV</button>
+<label for="v60-file">Importar CSV autorizado de lojas ou redes</label><input id="v60-file" type="file" accept=".csv,text/csv">
+<p class="meta">Use o modelo com marca, tamanho e quantidade exatos. Importações entram em revisão, não como ofertas.</p>
+<div id="v60-review-list"></div>
+<form id="v60-review">
+<h3 id="v60-review-title">Cadastrar oferta direta</h3>
+<label for="v60-loja">Loja</label><input id="v60-loja" required maxlength="80">
+<label for="v60-nome">Produto</label><input id="v60-nome" required maxlength="300">
+<div class="row"><div><label for="v60-marca">Marca</label><input id="v60-marca" required maxlength="80"></div><div><label for="v60-tamanho">Tamanho</label><select id="v60-tamanho"></select></div></div>
+<label for="v60-quantidade">Fraldas por pacote ou kit</label><input id="v60-quantidade" required type="number" min="1" max="10000" step="1">
+<label for="v60-link">Link original do produto</label><input id="v60-link" type="url" required placeholder="https://">
+<p id="v60-reference" class="meta"></p>
+<label for="v60-pix">Preço Pix (R$)</label><input id="v60-pix" inputmode="decimal" placeholder="Opcional">
+<label for="v60-card">Preço cartão (R$)</label><input id="v60-card" inputmode="decimal" placeholder="Opcional">
+<label for="v60-other">Outro preço disponível (R$)</label><input id="v60-other" inputmode="decimal" placeholder="Opcional">
+<label for="v60-method">Condição do outro preço</label><select id="v60-method"><option>Boleto</option><option>Outro meio</option><option>Não especificado</option></select>
+<label for="v60-affiliate">Link de afiliado (opcional)</label><input id="v60-affiliate" type="url" placeholder="https://">
+<label><input id="v60-affiliate-ok" type="checkbox"> Confirmei o link de afiliado autorizado para este anúncio</label>
+<label><input id="v60-check" type="checkbox" required> Conferi agora na loja a variante, quantidade, estoque e preços em reais, sem frete ou cupom pessoal.</label>
+<button type="submit">Salvar oferta conferida</button>
+<button id="v60-cancel" type="button" class="outline">Limpar formulário</button>
+</form>
+<p id="v60-action-msg" class="meta" role="status" aria-live="polite"></p>
+</details>
+</div>
+</section>
