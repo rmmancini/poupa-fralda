@@ -683,22 +683,25 @@ button.size-help{background:transparent;border:0;color:var(--ac);font-weight:700
 <section id="v-cat" style="display:none">
 <div class="catalog-head"><h1>Encontre o melhor preço</h1></div>
 <section id="v60-panel" class="card" hidden aria-labelledby="v60-title">
-<h2 id="v60-title">Catálogo de ofertas · V6.0</h2>
+<h2 id="v60-title">Catálogo de ofertas · V6.1</h2>
 <p class="meta">Compare lojas pelo preço de cada fralda. A loja pode ter link direto ou de afiliado. Somente ofertas conferidas nas últimas 24 horas entram no ranking.</p>
 <button id="v60-open" type="button" class="outline">Abrir catálogo de homologação</button>
 <p id="v60-msg" class="meta" role="status" aria-live="polite"></p>
 <div id="v60-admin" hidden>
 <div id="v60-counts" class="meta" role="status"></div>
+<button id="v61-refresh" type="button" class="outline">Atualizar catálogo do servidor</button>
+<p id="v61-sync" class="meta" role="status" aria-live="polite"></p>
+<p id="v61-sources" class="meta"></p>
 <div class="row"><div><label for="v60-brand">Marca</label><select id="v60-brand"></select></div><div><label for="v60-size">Tamanho</label><select id="v60-size"></select></div></div>
 <label for="v60-store">Loja</label><select id="v60-store"></select>
 <div id="v60-offers"></div>
 <details id="v60-admin-tools"><summary>Adicionar e conferir ofertas</summary>
-<p class="meta">Nesta versão os registros são locais, neste aparelho e conta. Não há importação automática, sincronização com servidor nem publicação em produção.</p>
-<button id="v60-saved" type="button" class="outline">Recuperar candidatos Shopee já consultados</button>
+<p class="meta">Catálogo central de homologação, vinculado à conta administradora. Importações entram em revisão; nenhuma oferta é publicada em produção.</p>
+<button id="v60-saved" type="button" class="outline">Atualizar candidatos Shopee salvos</button>
 <p class="meta">Leitura do resultado salvo V5.7; nenhuma nova consulta à Shopee.</p>
 <button id="v60-template" type="button" class="outline">Baixar modelo CSV</button>
-<label for="v60-file">Importar CSV autorizado de lojas ou redes</label><input id="v60-file" type="file" accept=".csv,text/csv">
-<p class="meta">Use o modelo com marca, tamanho e quantidade exatos. Importações entram em revisão, não como ofertas.</p>
+<label for="v60-file">Importar CSV autorizado (Poupa Fralda ou Awin)</label><input id="v60-file" type="file" accept=".csv,text/csv">
+<p class="meta">O CSV da Awin é reconhecido automaticamente quando contém nome, loja e link direto. Produtos ambíguos são rejeitados. Importações entram em revisão; feeds comerciais dependem de autorização.</p>
 <div id="v60-review-list"></div>
 <form id="v60-review">
 <h3 id="v60-review-title">Cadastrar oferta direta</h3>
@@ -3847,11 +3850,125 @@ function createV60Model(){
 }
 if(typeof module!=='undefined')module.exports=createV60Model;
 
-/* V6.0 browser integration — same account, test-only, local catalog. */
+/* V6.1 — optimistic compare-and-swap; preserve latest reviewed price. */
+function createV61Sync(model,adapter){
+ const MAX_BYTES=1900000;
+ function merge(base,delta){
+  let rows=model.restore(base);
+  for(const r of model.restore(delta)){
+   const old=rows.find(x=>x.key===r.key);
+   // Do not replace a central candidate with another stale import or overwrite a tie.
+   if(old&&(r.status!=='conferido'||old.status==='conferido'&&Date.parse(old.observado_em)>=Date.parse(r.observado_em)))continue;
+   rows=model.merge(rows,r);
+  }
+  if(new TextEncoder().encode(JSON.stringify(rows)).length>MAX_BYTES)throw Error('Catálogo de teste excede o limite de armazenamento.');
+  return rows;
+ }
+ async function read(uid){
+  const v=await adapter.read(uid);
+  if(!v)return {revision:0,records:[],updated_at:null};
+  if(!Number.isSafeInteger(v.revision)||v.revision<1)throw Error('Revisão do catálogo inválida.');
+  return {revision:v.revision,records:model.restore(v.records),updated_at:v.updated_at};
+ }
+ async function save(uid,delta,active=()=>true){
+  for(let attempt=0;attempt<3;attempt++){
+   if(!active())throw Error('Sessão encerrada.');
+   const current=await read(uid);
+   if(!active())throw Error('Sessão encerrada.');
+   const records=merge(current.records,delta);
+   if(JSON.stringify(records)===JSON.stringify(current.records))return current;
+   const result=await adapter.cas(uid,current.revision,records);
+   if(!active())throw Error('Sessão encerrada.');
+   if(result)return {revision:result.revision,records:model.restore(result.records),updated_at:result.updated_at};
+  }
+  throw Error('Catálogo atualizado em outro aparelho. Tente novamente; nenhuma versão foi sobrescrita.');
+ }
+ return {read,save,merge};
+}
+if(typeof module!=='undefined')module.exports=createV61Sync;
+
+/* Read-only adapters for authorized files; no network or automatic publication. */
+function createV61Feed(model){
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const brands=['Pampers','Huggies','MamyPoko','Turma da Mônica','Pom Pom','Babysec','Personal','Cremer'];
+ function table(input){
+  const t=String(input).replace(/^\uFEFF/,'');if(t.length>1000000)throw Error('CSV excede 1 MB.');
+  const sep=t.split(/\r?\n/,1)[0].includes(';')?';':',',rows=[];let row=[],val='',q=false,closed=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){val+='"';i++;}else{q=false;closed=true;}}else val+=c;continue;}
+   if(c===sep){row.push(val);val='';closed=false;continue;}
+   if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(val);if(row.some(v=>v.trim()))rows.push(row);row=[];val='';closed=false;continue;}
+   if(closed)throw Error('CSV com aspas inválidas.');if(c==='"'){if(val)throw Error('CSV com aspas inválidas.');q=true;}else val+=c;
+  }
+  if(q)throw Error('CSV com aspas não fechadas.');row.push(val);if(row.some(v=>v.trim()))rows.push(row);
+  const head=(rows.shift()||[]).map(s=>s.trim().toLowerCase());if(new Set(head).size!==head.length)throw Error('Cabeçalhos duplicados.');
+  if(rows.length>1000)throw Error('Importe até 1.000 registros por arquivo.');return {head,rows};
+ }
+ function infer(name,brand){
+  const n=norm(name);
+  if(!/\bfraldas?\b/.test(n)||/\b(?:adult[oa]s?|geriatrica[s]?|incontinencia|len[cç]os|absorvente[s]?|reutilizave[li]s?|pano|kit|combo|pacotes|variados?)\b/.test(n)||/\b\d+\s*[x×]\s*\d+\b/.test(n))throw Error('Tipo ou kit não confirmado.');
+  const brandMatches=brands.filter(b=>new RegExp('(?:^|[^a-z0-9])'+norm(b).replace(/ /g,'[ -]?')+'(?:$|[^a-z0-9])').test(n));
+  const explicit=brands.find(b=>norm(b)===norm(brand));
+  if(brandMatches.length!==1||explicit&&explicit!==brandMatches[0]||brand&&!explicit)throw Error('Marca ambígua.');
+  const sizes=[...new Set([...n.matchAll(/(?:^|[^a-z0-9])(xxxg|xxg|xg|rn|p|m|g)(?=$|[^a-z0-9])/g)].map(x=>x[1].toUpperCase()))];
+  const qty=[...new Set([...n.matchAll(/\b(\d{1,4})\s*(?:unidades?\b|un\b|fraldas?\b)/g)].map(x=>Number(x[1])))];
+  if(sizes.length!==1||qty.length!==1||qty[0]<1)throw Error('Tamanho ou quantidade ambíguos.');
+  return {marca:brandMatches[0],tamanho:sizes[0],quantidade:qty[0]};
+ }
+ function importCsv(input){
+  const {head,rows}=table(input);
+  if(head.includes('loja'))return {...model.csv(input),format:'Poupa Fralda'};
+  const required=['product_name','merchant_name','merchant_deep_link'];
+  if(required.some(k=>!head.includes(k)))throw Error('Formato não reconhecido. Use o modelo Poupa Fralda ou CSV Awin com nome, loja e link direto.');
+  const accepted=[],errors=[];
+  rows.forEach((r,i)=>{try{
+   if(r.length!==head.length)throw Error('Número de colunas diferente do cabeçalho.');
+   const o=Object.fromEntries(head.map((k,j)=>[k,r[j]])),v=infer(o.product_name,o.brand_name);
+   const price=model.cents(o.search_price);
+   accepted.push(model.candidate({loja:o.merchant_name,nome:o.product_name,...v,link:o.merchant_deep_link,fonte:'Awin · CSV autorizado',referencia:price?String(price/100)+' · '+(o.currency==='BRL'?'BRL do feed':'moeda não confirmada'):'',afiliadoSugerido:o.aw_deep_link}));
+  }catch(e){errors.push({linha:i+2,motivo:e.message});}});
+  return {accepted,errors,format:'Awin'};
+ }
+ return {importCsv,infer};
+}
+if(typeof module!=='undefined')module.exports=createV61Feed;
+
+/* V6.1 browser integration — same account, test-only, central catalog. */
 const v60Model=createV60Model();
-let v60Rows=[],v60Uid=null,v60Selected=null;
+const v61Feed=createV61Feed(v60Model);
+let v60Rows=[],v60Uid=null,v60Selected=null,v61Busy=false;
+const v61Table="poupa_catalogo_teste_v61";
+const v61Sync=createV61Sync(v60Model,{
+ async read(uid){
+  const r=await sb.from(v61Table).select("revision,records,updated_at").eq("owner_id",uid).maybeSingle();
+  if(r.error)throw Error("Servidor do catálogo indisponível.");return r.data;
+ },
+ async cas(uid,revision,records){
+  const q=revision===0?sb.from(v61Table).insert({owner_id:uid,revision:1,records}):sb.from(v61Table).update({revision:revision+1,records}).eq("owner_id",uid).eq("revision",revision);
+  const r=await q.select("revision,records,updated_at").maybeSingle();
+  if(r.error){if(["23505","40001"].includes(r.error.code))return null;throw Error("Gravação não confirmada pelo servidor.");}
+  return r.data;
+ }
+});
+function v61SetBusy(value){
+ v61Busy=value;
+ ["v61-refresh","v60-saved","v60-file","v60-cancel"].forEach(id=>$(id).disabled=value);
+ for(const e of $("v60-review").elements)e.disabled=value;
+}
+function v61Apply(result){
+ v60Rows=result.records;
+ $("v61-sync").textContent=result.updated_at?"Sincronizado · revisão "+result.revision+" · "+new Date(result.updated_at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}):"Catálogo ainda vazio no servidor.";
+ v60Draw();
+}
+async function v61Save(delta,ep,uid){
+ if(!v60Active()||!mesmaSessao(ep,uid))throw Error("Sessão encerrada.");
+ const result=await v61Sync.save(uid,delta,()=>v60Active()&&mesmaSessao(ep,uid));
+ if(!mesmaSessao(ep,uid)||!v60Active())throw Error("Sessão encerrada.");
+ v61Apply(result);return result;
+}
+
 function v60Reset(){
- v60Rows=[];v60Uid=null;v60Selected=null;
+ v60Rows=[];v60Uid=null;v60Selected=null;v61SetBusy(false);
+ $("v61-sync").textContent="";$("v61-sources").textContent="";
  $("v60-panel").hidden=engAmbiente!=="teste"||!currentUserId;
  $("v60-admin").hidden=true;$("v60-open").hidden=false;$("v60-open").disabled=false;
  $("v60-msg").textContent="";$("v60-action-msg").textContent="";
@@ -3863,7 +3980,6 @@ function v60Clear(){
 }
 function v60Active(){return engAmbiente==="teste"&&!!v60Uid&&v60Uid===currentUserId&&!$("v60-admin").hidden;}
 function v60Key(){return "poupa.catalogo.v60.teste."+v60Uid;}
-function v60Save(rows){if(!v60Active())throw Error("Sessão encerrada.");localStorage.setItem(v60Key(),JSON.stringify(rows));v60Rows=rows;v60Draw();}
 function v60Options(id,values,first){const s=$(id),old=s.value;s.replaceChildren();if(first)s.append(new Option(first,""));values.forEach(v=>s.append(new Option(v,v)));if([...s.options].some(o=>o.value===old))s.value=old;}
 function v60Draw(){
  if(!v60Active())return;
@@ -3873,6 +3989,8 @@ function v60Draw(){
  v60Options("v60-store",[...new Set(all.map(r=>r.loja))].sort(),"Todas");
  const visible=all.filter(r=>(!$("v60-brand").value||r.marca===$("v60-brand").value)&&(!$("v60-size").value||r.tamanho===$("v60-size").value)&&(!$("v60-store").value||r.loja===$("v60-store").value));
  const review=v60Rows.filter(r=>!validKeys.has(r.key));
+ const sources=new Map();v60Rows.forEach(r=>sources.set(r.loja,(sources.get(r.loja)||0)+1));
+ $("v61-sources").textContent=sources.size?"Registros por loja: "+[...sources].map(([k,v])=>k+" · "+v).join(" | "):"Nenhuma fonte com registros neste catálogo.";
  $("v60-counts").textContent=all.length+" ofertas conferidas · "+new Set(all.map(r=>r.loja)).size+" lojas · "+review.length+" em revisão ou desatualizadas.";
  const list=$("v60-offers");list.replaceChildren();
  if(!visible.length)list.append(el("p","meta","Nenhuma oferta conferida para estes filtros. Adicione ou revise candidatos abaixo."));
@@ -3893,55 +4011,69 @@ function v60Draw(){
  });
 }
 function v60Select(r){
- if(!v60Active())return;v60Clear();v60Selected=r;
+ if(!v60Active()||v61Busy)return;v60Clear();v60Selected=r;
  ["loja","nome","marca","tamanho","quantidade","link"].forEach(k=>$("v60-"+k).value=r[k]);
  $("v60-affiliate").value=r.afiliado||r.afiliadoSugerido||"";
  $("v60-reference").textContent=r.referencia?"Referência não confirmada: "+r.referencia:"Confira o preço atual na loja.";
  $("v60-review-title").textContent="Conferir oferta";$("v60-admin-tools").open=true;$("v60-review").scrollIntoView({block:"start"});
 }
 $("v60-open").onclick=async function(){
- if(engAmbiente!=="teste"||!currentUserId||!sb)return;
+ if(engAmbiente!=="teste"||!currentUserId||!sb||this.disabled)return;
  const ep=sessionEpoch,uid=currentUserId;this.disabled=true;$("v60-msg").textContent="Verificando acesso...";
  try{
   const r=await sb.rpc("crm_is_admin");if(!mesmaSessao(ep,uid))return;
   if(r.error||r.data!==true){$("v60-msg").textContent="Acesso restrito à administração de homologação.";return;}
-  v60Uid=uid;let stored=localStorage.getItem(v60Key());v60Rows=stored?v60Model.restore(JSON.parse(stored)):[];
-  $("v60-open").hidden=true;$("v60-admin").hidden=false;$("v60-msg").textContent="Catálogo local de homologação. Nenhuma consulta externa automática.";
-  v60Options("v60-tamanho",v60Model.sizes);v60Draw();
- }catch(e){if(mesmaSessao(ep,uid)){$("v60-msg").textContent="Não foi possível carregar com segurança o catálogo local.";v60Uid=null;}}
+  v60Uid=uid;const active=()=>mesmaSessao(ep,uid)&&engAmbiente==="teste";
+  let result=await v61Sync.read(uid);if(!active())return;
+  let migrationWarning="";
+  // Preserve the old V6.0 local copy; merge only valid records, never overwrite newer server prices.
+  try{const stored=localStorage.getItem(v60Key());if(stored){const local=v60Model.restore(JSON.parse(stored));if(local.length)result=await v61Sync.save(uid,local,active);}}
+  catch(e){migrationWarning=" Cópia antiga local preservada; migração não concluída.";}
+  if(!active())return;
+  $("v60-open").hidden=true;$("v60-admin").hidden=false;$("v60-msg").textContent="Catálogo central de homologação."+migrationWarning;
+  v60Options("v60-tamanho",v60Model.sizes);v61Apply(result);
+ }catch(e){if(mesmaSessao(ep,uid)){$("v60-msg").textContent="Não foi possível abrir o catálogo central. Nenhuma alteração local foi perdida.";v60Uid=null;}}
  finally{if(mesmaSessao(ep,uid))this.disabled=false;}
 };
+$("v61-refresh").onclick=async function(){
+ if(!v60Active()||v61Busy)return;
+ const ep=sessionEpoch,uid=currentUserId;v61SetBusy(true);
+ try{const result=await v61Sync.read(uid);if(mesmaSessao(ep,uid)&&v60Active())v61Apply(result);}
+ catch(e){if(mesmaSessao(ep,uid))$("v61-sync").textContent="Falha de atualização; dados exibidos são da última leitura.";}
+ finally{if(mesmaSessao(ep,uid))v61SetBusy(false);}
+};
 $("v60-saved").onclick=async function(){
- if(!v60Active()||this.disabled)return;
- const ep=sessionEpoch,uid=currentUserId;this.disabled=true;$("v60-action-msg").textContent="Lendo resultados salvos...";
+ if(!v60Active()||v61Busy)return;
+ const ep=sessionEpoch,uid=currentUserId;v61SetBusy(true);$("v60-action-msg").textContent="Lendo resultados salvos...";
  try{
   const session=await sb.auth.getSession();if(!mesmaSessao(ep,uid)||!v60Active())return;
   const token=session.data?.session?.access_token;if(!token)throw Error("Sessão expirada.");
   const r=await fetch(SUPABASE_URL+"/functions/v1/shopee-catalog-teste-v57",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+token},body:'{"acao":"status"}',signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error("Leitura indisponível.");const d=await r.json();if(!mesmaSessao(ep,uid)||!v60Active())return;
-  const candidates=v60Model.savedShopee(d);let rows=v60Rows;for(const c of candidates)rows=v60Model.merge(rows,c);v60Save(rows);
-  $("v60-action-msg").textContent=candidates.length+" candidatos recuperados; nenhuma chamada nova à Shopee.";
- }catch(e){if(mesmaSessao(ep,uid)&&v60Active())$("v60-action-msg").textContent="Falha na leitura do diário salvo; nenhuma nova consulta solicitada.";}
- finally{if(mesmaSessao(ep,uid))this.disabled=false;}
+  const candidates=v60Model.savedShopee(d);await v61Save(candidates,ep,uid);
+  if(mesmaSessao(ep,uid))$("v60-action-msg").textContent=candidates.length+" candidatos recuperados do diário; nenhuma chamada nova à Shopee.";
+ }catch(e){if(mesmaSessao(ep,uid)&&v60Active())$("v60-action-msg").textContent="Falha na leitura ou sincronização; nenhuma nova consulta solicitada.";}
+ finally{if(mesmaSessao(ep,uid))v61SetBusy(false);}
 };
-$("v60-template").onclick=function(){if(!v60Active())return;const b=new Blob(["loja;nome;marca;tamanho;quantidade;link;fonte;referencia;afiliadoSugerido\r\n"],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(b),a=el("a","");a.href=u;a.download="poupa-fralda-v60-modelo.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+$("v60-template").onclick=function(){if(!v60Active())return;const b=new Blob(["loja;nome;marca;tamanho;quantidade;link;fonte;referencia;afiliadoSugerido\r\n"],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(b),a=el("a","");a.href=u;a.download="poupa-fralda-v61-modelo.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 $("v60-file").onchange=async function(){
- if(!v60Active())return;const f=this.files[0];if(!f)return;const ep=sessionEpoch,uid=currentUserId;
+ if(!v60Active()||v61Busy)return;const f=this.files[0];if(!f)return;const ep=sessionEpoch,uid=currentUserId;v61SetBusy(true);
  try{if(f.size>1000000)throw Error("CSV excede 1 MB.");const content=await f.text();if(!mesmaSessao(ep,uid)||!v60Active())return;
- const result=v60Model.csv(content);let rows=v60Rows;for(const c of result.accepted)rows=v60Model.merge(rows,c);v60Save(rows);
- $("v60-action-msg").textContent=result.accepted.length+" linhas recebidas para revisão; "+result.errors.length+" rejeitadas."+result.errors.slice(0,3).map(e=>" Linha "+e.linha+": "+e.motivo).join("");
+ const result=v61Feed.importCsv(content);await v61Save(result.accepted,ep,uid);if(!mesmaSessao(ep,uid))return;
+ $("v60-action-msg").textContent=result.format+": "+result.accepted.length+" linhas recebidas para revisão; "+result.errors.length+" rejeitadas."+result.errors.slice(0,3).map(e=>" Linha "+e.linha+": "+e.motivo).join("");
  }catch(e){if(mesmaSessao(ep,uid)&&v60Active())$("v60-action-msg").textContent=e.message;}
- finally{if(mesmaSessao(ep,uid))this.value="";}
+ finally{if(mesmaSessao(ep,uid)){this.value="";v61SetBusy(false);}}
 };
-$("v60-review").onsubmit=function(e){
- e.preventDefault();if(!v60Active())return;
+$("v60-review").onsubmit=async function(e){
+ e.preventDefault();if(!v60Active()||v61Busy)return;const ep=sessionEpoch,uid=currentUserId;v61SetBusy(true);
  try{const x={};["loja","nome","marca","tamanho","quantidade","link"].forEach(k=>x[k]=$("v60-"+k).value);
  if(v60Selected){x.fonte=v60Selected.fonte;x.referencia=v60Selected.referencia;x.afiliadoSugerido=v60Selected.afiliadoSugerido;}
  const precos=[];[["v60-pix","Pix"],["v60-card","Cartão"],["v60-other",$("v60-method").value]].forEach(([id,metodo])=>{if($(id).value.trim()){const centavos=v60Model.cents($(id).value);if(!centavos)throw Error("Preço inválido. Use reais e centavos.");precos.push({metodo,centavos});}});
  const record=v60Model.confirm({...x,precos,moeda:"BRL",observado_em:new Date().toISOString(),conferido:$("v60-check").checked,disponivel:$("v60-check").checked,afiliado:$("v60-affiliate").value,afiliadoValidado:$("v60-affiliate-ok").checked});
  if(v60Selected&&record.key!==v60Selected.key)throw Error("A identidade da variante mudou. Cadastre como nova oferta.");
- v60Save(v60Model.merge(v60Rows,record));v60Clear();$("v60-action-msg").textContent="Oferta conferida, salva neste aparelho.";
- }catch(e){$("v60-action-msg").textContent=e.message;}
+ const saved=await v61Save([record],ep,uid);if(!mesmaSessao(ep,uid))return;v60Clear();$("v60-action-msg").textContent=saved.records.some(r=>r.key===record.key&&r.observado_em===record.observado_em)?"Oferta conferida e salva no servidor de homologação.":"O servidor manteve a conferência mais recente.";
+ }catch(e){if(mesmaSessao(ep,uid))$("v60-action-msg").textContent=e.message;}
+ finally{if(mesmaSessao(ep,uid))v61SetBusy(false);}
 };
 $("v60-cancel").onclick=v60Clear;
 ["v60-brand","v60-size","v60-store"].forEach(id=>$(id).onchange=v60Draw);
